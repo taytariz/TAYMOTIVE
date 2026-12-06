@@ -1,6 +1,4 @@
-
 using System;
-using System.Collections.Generic;
 using TaymotiveController.Data;
 using TaymotiveController.Security;
 using TaymotiveModels.Models;
@@ -9,22 +7,38 @@ namespace TaymotiveController.Controllers
 {
     public class LoginController
     {
-        private readonly FileHandler<User> _fileHandler;
+        private readonly IUserRepository repository;
 
-        // Usuario que inició sesión
+        // Usuario que inicio sesion.
         public User? CurrentUser { get; private set; }
 
-        public LoginController(string filePath)
+        // Constructor para V2 con MySQL.
+        public LoginController()
+            : this(new UserRepository())
         {
-            _fileHandler = new FileHandler<User>(filePath);
         }
 
-        // Validar credenciales del usuario
+        // Compatibilidad temporal con V1.
+        public LoginController(string filePath)
+            : this(new FileUserRepository(filePath))
+        {
+        }
+
+        // Inyeccion de dependencias para testing.
+        public LoginController(IUserRepository repository)
+        {
+            this.repository = repository
+                ?? throw new ArgumentNullException(
+                    nameof(repository)
+                );
+        }
+
+        // Validar credenciales del usuario.
         public bool ValidateUser(
             string username,
             string password)
         {
-            // Limpiar cualquier sesión anterior
+            // Limpiar cualquier sesion anterior.
             CurrentUser = null;
 
             if (string.IsNullOrWhiteSpace(username) ||
@@ -33,56 +47,48 @@ namespace TaymotiveController.Controllers
                 return false;
             }
 
-            List<User> users = _fileHandler.Read();
+            User? user =
+                repository.GetUserByUsername(
+                    username.Trim()
+                );
 
-            foreach (User user in users)
+            if (user == null)
             {
-                if (!string.Equals(
-                    user.Username,
-                    username.Trim(),
-                    StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                // Las cuentas sin contraseña
-                // todavía no pueden iniciar sesión
-                if (string.IsNullOrWhiteSpace(user.Password))
-                {
-                    return false;
-                }
-
-                // Compatibilidad con cuentas existentes
-                bool accountEnabled =
-                    user.IsActivated ||
-                    !string.IsNullOrWhiteSpace(user.Password);
-
-                if (!accountEnabled)
-                {
-                    return false;
-                }
-
-                bool validPassword =
-                    PasswordHelper.VerifyPassword(
-                        password,
-                        user.Password
-                    );
-
-                if (!validPassword)
-                {
-                    return false;
-                }
-
-                // Conservar el usuario autenticado
-                CurrentUser = user;
-
-                return true;
+                return false;
             }
 
-            return false;
+            // Impedir el acceso a cuentas desactivadas.
+            if (!user.IsActive)
+            {
+                return false;
+            }
+
+            // Las cuentas sin contrasena no pueden
+            // iniciar sesion.
+            if (string.IsNullOrWhiteSpace(user.Password))
+            {
+                return false;
+            }
+
+            // Verificar la contrasena protegida.
+            bool validPassword =
+                PasswordHelper.VerifyPassword(
+                    password,
+                    user.Password
+                );
+
+            if (!validPassword)
+            {
+                return false;
+            }
+
+            // Conservar el usuario autenticado.
+            CurrentUser = user;
+
+            return true;
         }
 
-        // Cerrar sesión
+        // Cerrar sesion.
         public void Logout()
         {
             CurrentUser = null;

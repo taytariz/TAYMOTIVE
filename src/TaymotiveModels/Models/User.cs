@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 
@@ -12,24 +11,45 @@ namespace TaymotiveModels.Models
 
         public string Goal { get; set; } = string.Empty;
 
-        // Identificar cuentas administrativas
-        public bool IsAdmin { get; set; } = false;
+    
+        public string Role { get; set; } = "User";
 
-        // Código de activación protegido
+       
+        public bool IsAdmin
+        {
+            get => Role == "Admin";
+            set
+            {
+                if (value)
+                {
+                    Role = "Admin";
+                }
+                else if (Role == "Admin")
+                {
+                    Role = "User";
+                }
+            }
+        }
+
+  
+        public bool IsPaymentAdmin => Role == "PaymentAdmin";
+
+        // Estado de la cuenta.
+        public bool IsActive { get; set; } = true;
+
+        // Codigo de activacion protegido.
         public string ActivationCodeHash { get; set; } =
             string.Empty;
 
-        // Fecha de vencimiento del código
+        // Fecha de vencimiento del codigo.
         public DateTime? ActivationCodeExpiration
         {
             get;
             set;
         }
 
-        // Estado de activación
-        public bool IsActivated { get; set; } = false;
+             public bool IsActivated { get; set; } = false;
 
-        // Rutinas asignadas al usuario
         public List<Routine> Routines { get; set; } =
             new List<Routine>();
 
@@ -52,10 +72,9 @@ namespace TaymotiveModels.Models
             Password = password;
             Goal = goal;
 
-            IsAdmin = false;
+            Role = "User";
+            IsActive = true;
 
-            // Las cuentas creadas con contraseña
-            // ya tienen sus credenciales configuradas
             IsActivated =
                 !string.IsNullOrWhiteSpace(password);
 

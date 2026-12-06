@@ -1,7 +1,5 @@
-
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using TaymotiveController.Data;
 using TaymotiveModels.Models;
 
@@ -9,34 +7,44 @@ namespace TaymotiveController.Controllers
 {
     public class TrainersController
     {
-        private readonly FileHandler<Trainer> fileHandler;
+        private readonly ITrainerRepository repository;
 
-        public TrainersController(string filePath)
+        // Constructor para MySQL.
+        public TrainersController()
+            : this(new TrainerRepository())
         {
-            fileHandler = new FileHandler<Trainer>(filePath);
         }
 
-        // Obtener todos los entrenadores
+        // Compatibilidad temporal con Windows Forms.
+        public TrainersController(string filePath)
+            : this(new FileTrainerRepository(filePath))
+        {
+        }
+
+        // Inyeccion de dependencias.
+        public TrainersController(
+            ITrainerRepository repository)
+        {
+            this.repository = repository
+                ?? throw new ArgumentNullException(
+                    nameof(repository));
+        }
+
         public List<Trainer> GetTrainers()
         {
-            return fileHandler.Read();
+            return repository.GetTrainers();
         }
 
-        // Obtener cantidad total de entrenadores
         public int GetTotalTrainers()
         {
             return GetTrainers().Count;
         }
 
-        // Buscar entrenador por ID
         public Trainer? GetTrainerById(int id)
         {
-            return GetTrainers().FirstOrDefault(
-                trainer => trainer.Id == id
-            );
+            return repository.GetTrainerById(id);
         }
 
-        // Registrar un nuevo entrenador
         public bool RegisterTrainer(
             string name,
             int age,
@@ -45,23 +53,18 @@ namespace TaymotiveController.Controllers
             string specialty,
             bool isPersonalTrainer)
         {
-            if (string.IsNullOrWhiteSpace(name) ||
-                string.IsNullOrWhiteSpace(specialty) ||
-                age <= 0 ||
-                weight <= 0 ||
-                height <= 0)
+            if (!IsValidTrainer(
+                name,
+                age,
+                weight,
+                height,
+                specialty))
             {
                 return false;
             }
 
-            List<Trainer> trainers = GetTrainers();
-
-            int newId = trainers.Count == 0
-                ? 1
-                : trainers.Max(trainer => trainer.Id) + 1;
-
-            Trainer newTrainer = new Trainer(
-                newId,
+            Trainer trainer = new Trainer(
+                0,
                 name.Trim(),
                 age,
                 weight,
@@ -70,14 +73,9 @@ namespace TaymotiveController.Controllers
                 isPersonalTrainer
             );
 
-            trainers.Add(newTrainer);
-
-            fileHandler.Save(trainers);
-
-            return true;
+            return repository.AddTrainer(trainer);
         }
 
-        // Modificar un entrenador existente
         public bool UpdateTrainer(
             int id,
             string name,
@@ -87,57 +85,65 @@ namespace TaymotiveController.Controllers
             string specialty,
             bool isPersonalTrainer)
         {
-            if (string.IsNullOrWhiteSpace(name) ||
-                string.IsNullOrWhiteSpace(specialty) ||
-                age <= 0 ||
-                weight <= 0 ||
-                height <= 0)
+            if (id <= 0 ||
+                !IsValidTrainer(
+                    name,
+                    age,
+                    weight,
+                    height,
+                    specialty))
             {
                 return false;
             }
 
-            List<Trainer> trainers = GetTrainers();
+            Trainer? trainer =
+                repository.GetTrainerById(id);
 
-            Trainer? trainerToUpdate = trainers.FirstOrDefault(
-                trainer => trainer.Id == id
-            );
-
-            if (trainerToUpdate == null)
+            if (trainer == null)
             {
                 return false;
             }
 
-            trainerToUpdate.Name = name.Trim();
-            trainerToUpdate.Age = age;
-            trainerToUpdate.Weight = weight;
-            trainerToUpdate.Height = height;
-            trainerToUpdate.Specialty = specialty.Trim();
-            trainerToUpdate.IsPersonalTrainer = isPersonalTrainer;
+            trainer.Name = name.Trim();
 
-            fileHandler.Save(trainers);
+            trainer.Age = age;
 
-            return true;
+            trainer.Weight = weight;
+
+            trainer.Height = height;
+
+            trainer.Specialty = specialty.Trim();
+
+            trainer.IsPersonalTrainer =
+                isPersonalTrainer;
+
+            return repository.UpdateTrainer(trainer);
         }
 
-        // Eliminar un entrenador existente
         public bool DeleteTrainer(int id)
         {
-            List<Trainer> trainers = GetTrainers();
-
-            Trainer? trainerToDelete = trainers.FirstOrDefault(
-                trainer => trainer.Id == id
-            );
-
-            if (trainerToDelete == null)
+            if (id <= 0)
             {
                 return false;
             }
 
-            trainers.Remove(trainerToDelete);
+            return repository.DeleteTrainer(id);
+        }
 
-            fileHandler.Save(trainers);
-
-            return true;
+        private static bool IsValidTrainer(
+            string name,
+            int age,
+            double weight,
+            double height,
+            string specialty)
+        {
+            return !string.IsNullOrWhiteSpace(name) &&
+                   !string.IsNullOrWhiteSpace(specialty) &&
+                   age > 0 &&
+                   double.IsFinite(weight) &&
+                   double.IsFinite(height) &&
+                   weight > 0 &&
+                   height > 0;
         }
     }
 }

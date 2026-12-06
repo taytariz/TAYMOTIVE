@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,23 +8,47 @@ namespace TaymotiveController.Controllers
 {
     public class RoutinesController
     {
-        private readonly FileHandler<User> fileHandler;
+        private readonly IRoutineRepository repository;
+        private readonly IUserRepository userRepository;
 
-        public RoutinesController(string filePath)
+        // Constructor para MySQL.
+        public RoutinesController()
+            : this(
+                new RoutineRepository(),
+                new UserRepository())
         {
-            fileHandler = new FileHandler<User>(filePath);
+        }
+
+        // Compatibilidad temporal con Windows Forms.
+        public RoutinesController(string filePath)
+            : this(
+                new FileRoutineRepository(filePath),
+                new FileUserRepository(filePath))
+        {
+        }
+
+        // Inyeccion de dependencias.
+        public RoutinesController(
+            IRoutineRepository repository,
+            IUserRepository userRepository)
+        {
+            this.repository = repository
+                ?? throw new ArgumentNullException(
+                    nameof(repository));
+
+            this.userRepository = userRepository
+                ?? throw new ArgumentNullException(
+                    nameof(userRepository));
         }
 
         public List<User> GetUsers()
         {
-            return fileHandler.Read();
+            return userRepository.GetUsers();
         }
 
         public List<Routine> GetRoutines()
         {
-            return GetUsers()
-                .SelectMany(user => user.Routines)
-                .ToList();
+            return repository.GetRoutines();
         }
 
         public int GetTotalRoutines()
@@ -35,20 +58,15 @@ namespace TaymotiveController.Controllers
 
         public List<Routine> GetRoutinesByUser(int userId)
         {
-            User? user = GetUsers()
-                .FirstOrDefault(u => u.Id == userId);
-
-            return user?.Routines ?? new List<Routine>();
+            return repository.GetRoutinesByUser(userId);
         }
 
         public Routine? GetRoutineById(int routineId)
         {
-            return GetRoutines()
-                .FirstOrDefault(r => r.Id == routineId);
+            return repository.GetRoutineById(routineId);
         }
 
-        // Constructor de registro original.
-        // Se conserva para mantener compatibilidad.
+        // Registro original.
         public bool RegisterRoutine(
             int userId,
             string name,
@@ -81,35 +99,26 @@ namespace TaymotiveController.Controllers
             int repetitions)
         {
             if (userId <= 0 ||
-                string.IsNullOrWhiteSpace(name) ||
-                duration <= 0 ||
-                endDate.Date < startDate.Date ||
-                sets < 0 ||
-                repetitions < 0 ||
-                (sets == 0 && repetitions > 0) ||
-                (sets > 0 && repetitions == 0))
+                !IsValidRoutine(
+                    name,
+                    duration,
+                    startDate,
+                    endDate) ||
+                !IsValidExercise(sets, repetitions))
             {
                 return false;
             }
 
-            List<User> users = GetUsers();
-
-            User? user = users
-                .FirstOrDefault(u => u.Id == userId);
+            User? user =
+                userRepository.GetUserById(userId);
 
             if (user == null)
             {
                 return false;
             }
 
-            int newId = users
-                .SelectMany(u => u.Routines)
-                .Select(r => r.Id)
-                .DefaultIfEmpty(0)
-                .Max() + 1;
-
             Routine routine = new Routine(
-                newId,
+                0,
                 name.Trim(),
                 description?.Trim() ?? string.Empty,
                 duration,
@@ -120,13 +129,13 @@ namespace TaymotiveController.Controllers
                 repetitions
             );
 
-            user.Routines.Add(routine);
-            fileHandler.Save(users);
-
-            return true;
+            return repository.AddRoutine(
+                userId,
+                routine
+            );
         }
 
-        // Edición original.
+        // Edicion original.
         public bool UpdateRoutine(
             int routineId,
             string name,
@@ -135,36 +144,36 @@ namespace TaymotiveController.Controllers
             DateTime startDate,
             DateTime endDate)
         {
-            if (string.IsNullOrWhiteSpace(name) ||
-                duration <= 0 ||
-                endDate.Date < startDate.Date)
+            if (!IsValidRoutine(
+                name,
+                duration,
+                startDate,
+                endDate))
             {
                 return false;
             }
 
-            List<User> users = GetUsers();
-
-            Routine? routine = users
-                .SelectMany(u => u.Routines)
-                .FirstOrDefault(r => r.Id == routineId);
+            Routine? routine =
+                repository.GetRoutineById(routineId);
 
             if (routine == null)
             {
                 return false;
             }
 
-            routine.Name = name.Trim();
-            routine.Description = description?.Trim() ?? string.Empty;
-            routine.Duration = duration;
-            routine.StartDate = startDate;
-            routine.EndDate = endDate;
+            UpdateRoutineInformation(
+                routine,
+                name,
+                description,
+                duration,
+                startDate,
+                endDate
+            );
 
-            fileHandler.Save(users);
-
-            return true;
+            return repository.UpdateRoutine(routine);
         }
 
-        // Edición con series y repeticiones.
+        // Edicion con series y repeticiones.
         public bool UpdateRoutine(
             int routineId,
             string name,
@@ -175,69 +184,47 @@ namespace TaymotiveController.Controllers
             int sets,
             int repetitions)
         {
-            if (sets < 0 ||
-                repetitions < 0 ||
-                (sets == 0 && repetitions > 0) ||
-                (sets > 0 && repetitions == 0))
+            if (!IsValidRoutine(
+                name,
+                duration,
+                startDate,
+                endDate) ||
+                !IsValidExercise(sets, repetitions))
             {
                 return false;
             }
 
-            List<User> users = GetUsers();
+            Routine? routine =
+                repository.GetRoutineById(routineId);
 
-            Routine? routine = users
-                .SelectMany(u => u.Routines)
-                .FirstOrDefault(r => r.Id == routineId);
-
-            if (routine == null ||
-                string.IsNullOrWhiteSpace(name) ||
-                duration <= 0 ||
-                endDate.Date < startDate.Date)
+            if (routine == null)
             {
                 return false;
             }
 
-            routine.Name = name.Trim();
-            routine.Description = description?.Trim() ?? string.Empty;
-            routine.Duration = duration;
-            routine.StartDate = startDate;
-            routine.EndDate = endDate;
+            UpdateRoutineInformation(
+                routine,
+                name,
+                description,
+                duration,
+                startDate,
+                endDate
+            );
+
             routine.Sets = sets;
             routine.Repetitions = repetitions;
 
-            fileHandler.Save(users);
-
-            return true;
+            return repository.UpdateRoutine(routine);
         }
 
         public bool DeleteRoutine(int routineId)
         {
-            List<User> users = GetUsers();
-
-            List<Routine>? userRoutines = users
-                .Select(user => user.Routines)
-                .FirstOrDefault(routines =>
-                    routines.Any(routine =>
-                        routine.Id == routineId));
-
-            if (userRoutines == null)
+            if (routineId <= 0)
             {
                 return false;
             }
 
-            Routine? routineToDelete = userRoutines
-                .FirstOrDefault(routine =>
-                    routine.Id == routineId);
-
-            if (routineToDelete == null)
-            {
-                return false;
-            }
-
-            userRoutines.Remove(routineToDelete);
-            fileHandler.Save(users);
-
-            return true;
+            return repository.DeleteRoutine(routineId);
         }
 
         public bool AssignTrainerToRoutine(
@@ -249,33 +236,22 @@ namespace TaymotiveController.Controllers
                 return false;
             }
 
-            List<User> users = GetUsers();
-
-            Routine? routine = users
-                .SelectMany(user => user.Routines)
-                .FirstOrDefault(r => r.Id == routineId);
-
-            if (routine == null)
-            {
-                return false;
-            }
-
-            routine.TrainerId = trainerId;
-            fileHandler.Save(users);
-
-            return true;
+            return repository.AssignTrainerToRoutine(
+                routineId,
+                trainerId
+            );
         }
 
-        public List<Routine> GetRoutinesByTrainer(int trainerId)
+        public List<Routine> GetRoutinesByTrainer(
+            int trainerId)
         {
             if (trainerId <= 0)
             {
                 return new List<Routine>();
             }
 
-            return GetRoutines()
-                .Where(routine =>
-                    routine.TrainerId == trainerId)
+            return repository
+                .GetRoutinesByTrainer(trainerId)
                 .OrderBy(routine => routine.EndDate)
                 .ToList();
         }
@@ -291,7 +267,9 @@ namespace TaymotiveController.Controllers
             }
 
             DateTime today = DateTime.Today;
-            DateTime limitDate = today.AddDays(daysBeforeExpiration);
+
+            DateTime limitDate =
+                today.AddDays(daysBeforeExpiration);
 
             return GetRoutinesByTrainer(trainerId)
                 .Where(routine =>
@@ -299,6 +277,52 @@ namespace TaymotiveController.Controllers
                     routine.EndDate.Date <= limitDate)
                 .OrderBy(routine => routine.EndDate)
                 .ToList();
+        }
+
+        // Validaciones generales de la rutina.
+        private static bool IsValidRoutine(
+            string name,
+            int duration,
+            DateTime startDate,
+            DateTime endDate)
+        {
+            return !string.IsNullOrWhiteSpace(name) &&
+                   duration > 0 &&
+                   endDate.Date >= startDate.Date;
+        }
+
+        // Validaciones de series y repeticiones.
+        private static bool IsValidExercise(
+            int sets,
+            int repetitions)
+        {
+            return sets >= 0 &&
+                   repetitions >= 0 &&
+                   (
+                       (sets == 0 && repetitions == 0) ||
+                       (sets > 0 && repetitions > 0)
+                   );
+        }
+
+        // Actualizar informacion general.
+        private static void UpdateRoutineInformation(
+            Routine routine,
+            string name,
+            string description,
+            int duration,
+            DateTime startDate,
+            DateTime endDate)
+        {
+            routine.Name = name.Trim();
+
+            routine.Description =
+                description?.Trim() ?? string.Empty;
+
+            routine.Duration = duration;
+
+            routine.StartDate = startDate;
+
+            routine.EndDate = endDate;
         }
     }
 }

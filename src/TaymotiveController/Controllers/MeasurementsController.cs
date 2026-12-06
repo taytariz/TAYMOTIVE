@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,74 +8,77 @@ namespace TaymotiveController.Controllers
 {
     public class MeasurementsController
     {
-        private readonly FileHandler<Measurement> fileHandler;
+        private readonly IMeasurementRepository repository;
 
-        public MeasurementsController(string filePath)
+        // Constructor para MySQL.
+        public MeasurementsController()
+            : this(new MeasurementRepository())
         {
-            fileHandler = new FileHandler<Measurement>(filePath);
         }
 
-        // Obtener todas las mediciones
+        // Compatibilidad temporal con Windows Forms.
+        public MeasurementsController(string filePath)
+            : this(new FileMeasurementRepository(filePath))
+        {
+        }
+
+        // Inyeccion de dependencias.
+        public MeasurementsController(
+            IMeasurementRepository repository)
+        {
+            this.repository = repository
+                ?? throw new ArgumentNullException(
+                    nameof(repository));
+        }
+
         public List<Measurement> GetMeasurements()
         {
-            return fileHandler.Read();
+            return repository.GetMeasurements();
         }
 
-        // Obtener mediciones de un usuario
-        public List<Measurement> GetMeasurementsByUser(int userId)
+        public List<Measurement> GetMeasurementsByUser(
+            int userId)
         {
-            return fileHandler.Read()
-                .Where(measurement =>
-                    measurement.UserId == userId)
-                .OrderByDescending(measurement =>
-                    measurement.MeasurementDate)
+            if (userId <= 0)
+            {
+                return new List<Measurement>();
+            }
+
+            return repository
+                .GetMeasurementsByUser(userId)
+                .OrderByDescending(
+                    m => m.MeasurementDate)
                 .ToList();
         }
 
-        // Buscar una medición por ID
         public Measurement? GetMeasurementById(int id)
         {
-            List<Measurement> measurements = fileHandler.Read();
-
-            return measurements.FirstOrDefault(
-                measurement => measurement.Id == id
-            );
+            return repository.GetMeasurementById(id);
         }
 
-        // Registrar una nueva medición
         public bool RegisterMeasurement(
             int userId,
             DateTime measurementDate,
             double weight,
             double height)
         {
-            if (userId <= 0 || weight <= 0 || height <= 0)
+            if (!IsValidMeasurement(
+                userId, weight, height))
             {
                 return false;
             }
 
-            List<Measurement> measurements = fileHandler.Read();
-
-            int newId = measurements.Count > 0
-                ? measurements.Max(m => m.Id) + 1
-                : 1;
-
-            Measurement newMeasurement = new Measurement(
-                newId,
+            Measurement measurement = new Measurement(
+                0,
                 userId,
                 measurementDate,
                 weight,
                 height
             );
 
-            measurements.Add(newMeasurement);
-
-            fileHandler.Save(measurements);
-
-            return true;
+            return repository.AddMeasurement(measurement);
         }
 
-        // Modificar una medición existente
         public bool UpdateMeasurement(
             int id,
             int userId,
@@ -84,16 +86,15 @@ namespace TaymotiveController.Controllers
             double weight,
             double height)
         {
-            if (userId <= 0 || weight <= 0 || height <= 0)
+            if (id <= 0 ||
+                !IsValidMeasurement(
+                    userId, weight, height))
             {
                 return false;
             }
 
-            List<Measurement> measurements = fileHandler.Read();
-
-            Measurement? measurement = measurements.FirstOrDefault(
-                m => m.Id == id
-            );
+            Measurement? measurement =
+                repository.GetMeasurementById(id);
 
             if (measurement == null)
             {
@@ -101,36 +102,44 @@ namespace TaymotiveController.Controllers
             }
 
             measurement.UserId = userId;
-            measurement.MeasurementDate = measurementDate;
+
+            measurement.MeasurementDate =
+                measurementDate;
+
             measurement.Weight = weight;
+
             measurement.Height = height;
 
-            measurement.BMI = measurement.CalculateBMI();
+            measurement.BMI =
+                measurement.CalculateBMI();
 
-            fileHandler.Save(measurements);
-
-            return true;
+            return repository.UpdateMeasurement(
+                measurement);
         }
 
-        // Eliminar una medición
         public bool DeleteMeasurement(int id)
         {
-            List<Measurement> measurements = fileHandler.Read();
-
-            Measurement? measurement = measurements.FirstOrDefault(
-                m => m.Id == id
-            );
-
-            if (measurement == null)
+            if (id <= 0)
             {
                 return false;
             }
 
-            measurements.Remove(measurement);
+            return repository.DeleteMeasurement(id);
+        }
 
-            fileHandler.Save(measurements);
-
-            return true;
+        private static bool IsValidMeasurement(
+            int userId,
+            double weight,
+            double height)
+        {
+            return userId > 0 &&
+                   double.IsFinite(weight) &&
+                   double.IsFinite(height) &&
+                   weight > 0 &&
+                   height > 0 &&
+                   double.IsFinite(
+                       weight / (height * height)) &&
+                   weight / (height * height) > 0;
         }
     }
 }

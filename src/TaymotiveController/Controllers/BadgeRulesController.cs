@@ -1,4 +1,3 @@
-
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -21,14 +20,24 @@ namespace TaymotiveController.Controllers
             UsersController? usersController = null,
             MeasurementsController? measurementsController = null)
         {
-            this.badgesController = badgesController;
-            this.visitsController = visitsController;
-            this.goalsController = goalsController;
+            this.badgesController = badgesController
+                ?? throw new ArgumentNullException(
+                    nameof(badgesController));
+
+            this.visitsController = visitsController
+                ?? throw new ArgumentNullException(
+                    nameof(visitsController));
+
+            this.goalsController = goalsController
+                ?? throw new ArgumentNullException(
+                    nameof(goalsController));
+
             this.usersController = usersController;
-            this.measurementsController = measurementsController;
+
+            this.measurementsController =
+                measurementsController;
         }
 
-        // Evaluar las insignias de un usuario
         public void EvaluateUserBadges(int userId)
         {
             if (userId <= 0)
@@ -36,7 +45,6 @@ namespace TaymotiveController.Controllers
                 return;
             }
 
-            // Excluir cuentas administrativas
             if (usersController != null)
             {
                 User? user =
@@ -47,18 +55,21 @@ namespace TaymotiveController.Controllers
                     return;
                 }
 
-                if (user.IsAdmin)
+                if (user.IsAdmin || user.IsPaymentAdmin)
                 {
                     RemoveBadgeIfExists(
                         userId,
-                        "Baja asistencia"
-                    );
+                        "Baja asistencia");
 
                     RemoveBadgeIfExists(
                         userId,
-                        "Progreso desactualizado"
-                    );
+                        "Progreso desactualizado");
 
+                    return;
+                }
+
+                if (!user.IsActive)
+                {
                     return;
                 }
             }
@@ -69,11 +80,10 @@ namespace TaymotiveController.Controllers
             EvaluateMeasurementBadge(userId);
         }
 
-        // Evaluar insignias positivas por visitas
         private void EvaluateVisitBadges(int userId)
         {
-            int totalVisits = visitsController.GetVisits()
-                .Count(visit => visit.UserId == userId);
+            int totalVisits =
+                visitsController.CountVisitsByUser(userId);
 
             if (totalVisits >= 1)
             {
@@ -81,8 +91,7 @@ namespace TaymotiveController.Controllers
                     userId,
                     "Primera visita",
                     "Registró su primera visita al gimnasio.",
-                    "Positiva"
-                );
+                    "Positiva");
             }
 
             if (totalVisits >= 5)
@@ -91,20 +100,17 @@ namespace TaymotiveController.Controllers
                     userId,
                     "Constancia",
                     "Acumuló al menos 5 visitas al gimnasio.",
-                    "Positiva"
-                );
+                    "Positiva");
             }
         }
 
-        // Evaluar insignias por objetivos físicos
         private void EvaluateGoalBadges(int userId)
         {
             List<FitnessGoal> goals =
                 goalsController.GetGoalsByUser(userId);
 
             bool completedGoal = goals.Any(
-                goal => goal.IsCompleted
-            );
+                goal => goal.IsCompleted);
 
             if (completedGoal)
             {
@@ -112,15 +118,13 @@ namespace TaymotiveController.Controllers
                     userId,
                     "Meta cumplida",
                     "Completó al menos un objetivo físico.",
-                    "Positiva"
-                );
+                    "Positiva");
             }
 
             bool failedGoal = goals.Any(
                 goal =>
                     goal.EndDate.Date < DateTime.Today &&
-                    !goal.IsCompleted
-            );
+                    !goal.IsCompleted);
 
             if (failedGoal)
             {
@@ -128,19 +132,16 @@ namespace TaymotiveController.Controllers
                     userId,
                     "Meta incumplida",
                     "Tiene al menos un objetivo vencido sin completar.",
-                    "Negativa"
-                );
+                    "Negativa");
             }
             else
             {
                 RemoveBadgeIfExists(
                     userId,
-                    "Meta incumplida"
-                );
+                    "Meta incumplida");
             }
         }
 
-        // Evaluar usuarios con menor asistencia
         private void EvaluateLowAttendanceBadge(int userId)
         {
             if (usersController == null)
@@ -149,19 +150,30 @@ namespace TaymotiveController.Controllers
             }
 
             List<User> users = usersController.GetUsers()
-                .Where(user => !user.IsAdmin)
+                .Where(user =>
+                    user.Role == "User" &&
+                    user.IsActive)
                 .ToList();
 
             List<Visit> visits =
                 visitsController.GetVisits();
 
+            var visitCounts = visits
+                .GroupBy(visit => visit.UserId)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group.Count());
+
             var lowestAttendanceUsers = users
                 .Select(user => new
                 {
                     UserId = user.Id,
-                    TotalVisits = visits.Count(
-                        visit => visit.UserId == user.Id
-                    )
+
+                    TotalVisits = visitCounts.TryGetValue(
+                        user.Id,
+                        out int count)
+                        ? count
+                        : 0
                 })
                 .OrderBy(item => item.TotalVisits)
                 .ThenBy(item => item.UserId)
@@ -169,29 +181,23 @@ namespace TaymotiveController.Controllers
                 .Select(item => item.UserId)
                 .ToList();
 
-            bool hasLowAttendance =
-                lowestAttendanceUsers.Contains(userId);
-
-            if (hasLowAttendance)
+            if (lowestAttendanceUsers.Contains(userId))
             {
                 badgesController.AwardBadge(
                     userId,
                     "Baja asistencia",
                     "Se encuentra entre los 10 usuarios " +
                     "con menos visitas al gimnasio.",
-                    "Negativa"
-                );
+                    "Negativa");
             }
             else
             {
                 RemoveBadgeIfExists(
                     userId,
-                    "Baja asistencia"
-                );
+                    "Baja asistencia");
             }
         }
 
-        // Evaluar falta de actualización de mediciones
         private void EvaluateMeasurementBadge(int userId)
         {
             if (measurementsController == null)
@@ -200,25 +206,22 @@ namespace TaymotiveController.Controllers
             }
 
             List<Measurement> measurements =
-                measurementsController.GetMeasurementsByUser(
-                    userId
-                );
+                measurementsController
+                    .GetMeasurementsByUser(userId);
 
-            // No penalizar usuarios sin mediciones
             if (measurements.Count == 0)
             {
                 RemoveBadgeIfExists(
                     userId,
-                    "Progreso desactualizado"
-                );
+                    "Progreso desactualizado");
 
                 return;
             }
 
-            DateTime lastMeasurementDate =
-                measurements[0].MeasurementDate.Date;
+            DateTime lastMeasurementDate = measurements
+                .Max(item => item.MeasurementDate)
+                .Date;
 
-            // La actualización se espera cada 30 días
             DateTime nextMeasurementDate =
                 lastMeasurementDate.AddDays(30);
 
@@ -229,19 +232,16 @@ namespace TaymotiveController.Controllers
                     "Progreso desactualizado",
                     "No ha actualizado sus mediciones " +
                     "físicas dentro del período de 30 días.",
-                    "Negativa"
-                );
+                    "Negativa");
             }
             else
             {
                 RemoveBadgeIfExists(
                     userId,
-                    "Progreso desactualizado"
-                );
+                    "Progreso desactualizado");
             }
         }
 
-        // Eliminar insignias que ya no corresponden
         private void RemoveBadgeIfExists(
             int userId,
             string badgeName)
@@ -249,11 +249,10 @@ namespace TaymotiveController.Controllers
             List<Badge> badges = badgesController
                 .GetBadgesByUser(userId)
                 .Where(badge =>
-                    badge.Name.Equals(
+                    string.Equals(
+                        badge.Name,
                         badgeName,
-                        StringComparison.OrdinalIgnoreCase
-                    )
-                )
+                        StringComparison.OrdinalIgnoreCase))
                 .ToList();
 
             foreach (Badge badge in badges)

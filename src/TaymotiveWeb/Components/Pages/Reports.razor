@@ -1,0 +1,975 @@
+
+@page "/admin/reportes"
+
+@attribute [Authorize(Policy = "AdminOnly")]
+
+@using TaymotiveWeb.Services
+
+@inject ReportsController ReportsController
+@inject UsersController UsersController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Reportes administrativos | TAYMOTIVE</PageTitle>
+
+<div class="tay-card">
+
+    <h1>Reportes administrativos</h1>
+
+    <p class="text-muted">
+        Consulta las estadísticas y el rendimiento
+        general de TAYMOTIVE.
+    </p>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="alert @(success ? "alert-success" : "alert-danger")">
+            @message
+        </div>
+    }
+
+    <div class="d-flex gap-2 mb-4">
+
+        <button class="tay-button"
+                @onclick="LoadData">
+            Actualizar estadísticas
+        </button>
+
+    </div>
+
+    @if (generalReport != null)
+    {
+        <div class="row g-3 mb-4">
+
+            <div class="col-md-4">
+
+                <div class="tay-card">
+
+                    <strong>Total de cuentas</strong>
+
+                    <h2 style="color: #a83d73;">
+                        @generalReport.TotalUsers
+                    </h2>
+
+                    <small>
+                        Incluye cuentas administrativas
+                    </small>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="tay-card">
+
+                    <strong>Entrenadores</strong>
+
+                    <h2 style="color: #a83d73;">
+                        @generalReport.TotalTrainers
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-4">
+
+                <div class="tay-card">
+
+                    <strong>Rutinas</strong>
+
+                    <h2 style="color: #a83d73;">
+                        @generalReport.TotalRoutines
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="tay-card">
+
+                    <strong>Mediciones</strong>
+
+                    <h2 style="color: #a83d73;">
+                        @generalReport.TotalMeasurements
+                    </h2>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6">
+
+                <div class="tay-card">
+
+                    <strong>Visitas</strong>
+
+                    <h2 style="color: #a83d73;">
+                        @generalReport.TotalVisits
+                    </h2>
+
+                </div>
+
+            </div>
+
+        </div>
+    }
+
+    <div class="tay-card mb-4">
+
+        <h3>Filtros de reportes</h3>
+
+        <p class="text-muted">
+            Selecciona el período que deseas consultar.
+        </p>
+
+        <div class="row g-3">
+
+            <div class="col-md-6">
+
+                <label>Fecha inicial</label>
+
+                <input type="date"
+                       class="form-control"
+                       @bind="startDate"
+                       @bind:format="yyyy-MM-dd" />
+
+            </div>
+
+            <div class="col-md-6">
+
+                <label>Fecha final</label>
+
+                <input type="date"
+                       class="form-control"
+                       @bind="endDate"
+                       @bind:format="yyyy-MM-dd" />
+
+            </div>
+
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 mt-3">
+
+            <button class="tay-button"
+                    @onclick="GenerateReports">
+                Generar reportes
+            </button>
+
+            <button class="btn btn-outline-secondary"
+                    @onclick="ResetDates">
+                Restablecer fechas
+            </button>
+
+        </div>
+
+        @if (reportsGenerated)
+        {
+            <p class="mt-3 mb-0">
+
+                <strong>Período consultado:</strong>
+
+                @appliedStartDate.ToString("dd/MM/yyyy")
+
+                al
+
+                @appliedEndDate.ToString("dd/MM/yyyy")
+
+            </p>
+        }
+
+    </div>
+
+    @if (reportsGenerated)
+    {
+        <div class="row g-3 mb-4">
+
+            <div class="col-lg-6">
+
+                <div class="tay-card">
+
+                    <h3 style="color: #a83d73;">
+                        Mayor asistencia
+                    </h3>
+
+                    <p class="text-muted">
+                        Los 10 usuarios con más visitas.
+                    </p>
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead>
+
+                                <tr>
+                                    <th>Posición</th>
+                                    <th>Usuario</th>
+                                    <th>Visitas</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @for (int i = 0; i < topVisitors.Count; i++)
+                                {
+                                    var visitor = topVisitors[i];
+
+                                    <tr>
+
+                                        <td>@(i + 1)</td>
+
+                                        <td>@visitor.UserName</td>
+
+                                        <td>
+
+                                            <span class="badge bg-success">
+
+                                                @visitor.TotalVisits
+
+                                            </span>
+
+                                        </td>
+
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                        @if (topVisitors.Count == 0)
+                        {
+                            <p>No hay usuarios disponibles.</p>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <div class="tay-card">
+
+                    <h3 style="color: #a83d73;">
+                        Menor asistencia
+                    </h3>
+
+                    <p class="text-muted">
+                        Los 10 usuarios con menos visitas.
+                    </p>
+
+                    <div class="table-responsive">
+
+                        <table class="table table-hover align-middle">
+
+                            <thead>
+
+                                <tr>
+                                    <th>Posición</th>
+                                    <th>Usuario</th>
+                                    <th>Visitas</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @for (int i = 0; i < leastVisitors.Count; i++)
+                                {
+                                    var visitor = leastVisitors[i];
+
+                                    <tr>
+
+                                        <td>@(i + 1)</td>
+
+                                        <td>@visitor.UserName</td>
+
+                                        <td>
+
+                                            <span class="badge bg-warning text-dark">
+
+                                                @visitor.TotalVisits
+
+                                            </span>
+
+                                        </td>
+
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                        @if (leastVisitors.Count == 0)
+                        {
+                            <p>No hay usuarios disponibles.</p>
+                        }
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="tay-card mb-4">
+
+            <h3>Asistencia por clase</h3>
+
+            <p class="text-muted">
+                Distribución de visitas según
+                las actividades del gimnasio.
+            </p>
+
+            @if (classReports.Count == 0)
+            {
+                <div class="alert alert-info">
+
+                    No se registraron visitas
+                    durante el período seleccionado.
+
+                </div>
+            }
+            else
+            {
+                <p>
+
+                    <strong>
+                        Total de visitas del período:
+                    </strong>
+
+                    @classReports.Sum(item => item.TotalVisits)
+
+                </p>
+
+                @foreach (var classReport in classReports)
+                {
+                    <div class="mb-3">
+
+                        <div class="d-flex justify-content-between mb-1">
+
+                            <strong>
+                                @classReport.ClassName
+                            </strong>
+
+                            <span>
+                                @classReport.TotalVisits visitas
+                            </span>
+
+                        </div>
+
+                        <div class="progress"
+                             style="height: 22px;">
+
+                            <div class="progress-bar"
+                                 role="progressbar"
+                                 aria-label="@classReport.ClassName"
+                                 aria-valuenow="@GetClassPercentage(classReport)"
+                                 aria-valuemin="0"
+                                 aria-valuemax="100"
+                                 style="@GetClassBarStyle(classReport)">
+                            </div>
+
+                        </div>
+
+                        <small>
+
+                            @GetClassPercentage(classReport).ToString("F1")%
+
+                            del total de visitas
+
+                        </small>
+
+                    </div>
+                }
+
+                <div class="table-responsive mt-4">
+
+                    <table class="table table-hover">
+
+                        <thead>
+
+                            <tr>
+                                <th>Clase</th>
+                                <th>Total de visitas</th>
+                                <th>Participación</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var classReport in classReports)
+                            {
+                                <tr>
+
+                                    <td>@classReport.ClassName</td>
+
+                                    <td>@classReport.TotalVisits</td>
+
+                                    <td>
+
+                                        @GetClassPercentage(classReport).ToString("F1")%
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+    }
+
+    <div class="tay-card mb-4">
+
+        <h3>Reporte individual del usuario</h3>
+
+        <p class="text-muted">
+            Consulta el historial de mediciones,
+            la variación de peso y las últimas rutinas.
+        </p>
+
+        <div class="row g-3">
+
+            <div class="col-md-8">
+
+                <label>Usuario</label>
+
+                <select class="form-select"
+                        @bind="selectedUserId"
+                        @bind:after="ClearIndividualReport">
+
+                    <option value="0">
+                        Selecciona un usuario
+                    </option>
+
+                    @foreach (var user in users)
+                    {
+                        <option value="@user.Id">
+
+                            @user.Name
+
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="col-md-4 d-flex align-items-end">
+
+                <button class="tay-button"
+                        @onclick="GenerateIndividualReport">
+
+                    Consultar usuario
+
+                </button>
+
+            </div>
+
+        </div>
+
+        @if (individualReportGenerated)
+        {
+            <div class="mt-4">
+
+                <h4>@selectedUserName</h4>
+
+                <p class="text-muted">
+
+                    Mediciones del
+
+                    @individualStartDate.ToString("dd/MM/yyyy")
+
+                    al
+
+                    @individualEndDate.ToString("dd/MM/yyyy")
+
+                </p>
+
+                <div class="row g-3 mb-4">
+
+                    <div class="col-md-6">
+
+                        <div class="tay-card">
+
+                            <strong>Mediciones registradas</strong>
+
+                            <h2 style="color: #a83d73;">
+
+                                @measurements.Count
+
+                            </h2>
+
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <div class="tay-card">
+
+                            <strong>Variación de peso</strong>
+
+                            @if (measurements.Count >= 2)
+                            {
+                                <h2 style="color: #a83d73;">
+
+                                    @weightChange.ToString("+0.00;-0.00;0.00") kg
+
+                                </h2>
+                            }
+                            else
+                            {
+                                <p class="mt-2">
+
+                                    Datos insuficientes
+
+                                </p>
+                            }
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <h4>Historial de mediciones</h4>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+
+                            <tr>
+                                <th>Fecha</th>
+                                <th>Peso</th>
+                                <th>Altura</th>
+                                <th>IMC</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var measurement in measurements)
+                            {
+                                <tr>
+
+                                    <td>
+
+                                        @measurement.MeasurementDate.ToString("dd/MM/yyyy")
+
+                                    </td>
+
+                                    <td>
+
+                                        @measurement.Weight.ToString("F2") kg
+
+                                    </td>
+
+                                    <td>
+
+                                        @measurement.Height.ToString("F2") m
+
+                                    </td>
+
+                                    <td>
+
+                                        @measurement.BMI.ToString("F2")
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                    @if (measurements.Count == 0)
+                    {
+                        <p>
+
+                            No existen mediciones
+                            dentro del período seleccionado.
+
+                        </p>
+                    }
+
+                </div>
+
+                <h4 class="mt-4">
+
+                    Últimas cinco rutinas
+
+                </h4>
+
+                <p class="text-muted">
+
+                    Rutinas más recientes,
+                    independientemente del filtro de fechas.
+
+                </p>
+
+                <div class="table-responsive">
+
+                    <table class="table table-hover align-middle">
+
+                        <thead>
+
+                            <tr>
+                                <th>Rutina</th>
+                                <th>Duración</th>
+                                <th>Series</th>
+                                <th>Repeticiones</th>
+                                <th>Inicio</th>
+                                <th>Vencimiento</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var routine in routines)
+                            {
+                                <tr>
+
+                                    <td>@routine.Name</td>
+
+                                    <td>@routine.Duration min</td>
+
+                                    <td>@routine.Sets</td>
+
+                                    <td>@routine.Repetitions</td>
+
+                                    <td>
+
+                                        @routine.StartDate.ToString("dd/MM/yyyy")
+
+                                    </td>
+
+                                    <td>
+
+                                        @routine.EndDate.ToString("dd/MM/yyyy")
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                    @if (routines.Count == 0)
+                    {
+                        <p>
+
+                            El usuario no tiene rutinas registradas.
+
+                        </p>
+                    }
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+</div>
+
+@code {
+
+    private GeneralReport? generalReport;
+
+    private List<UserVisitReport> topVisitors = new();
+
+    private List<UserVisitReport> leastVisitors = new();
+
+    private List<ClassReport> classReports = new();
+
+    private List<User> users = new();
+
+    private List<Measurement> measurements = new();
+
+    private List<Routine> routines = new();
+
+    private DateTime startDate =
+        DateTime.Today.AddDays(-30);
+
+    private DateTime endDate =
+        DateTime.Today;
+
+    private DateTime appliedStartDate;
+
+    private DateTime appliedEndDate;
+
+    private DateTime individualStartDate;
+
+    private DateTime individualEndDate;
+
+    private int selectedUserId;
+
+    private string selectedUserName = string.Empty;
+
+    private double weightChange;
+
+    private bool reportsGenerated;
+
+    private bool individualReportGenerated;
+
+    private bool success;
+
+    private string message = string.Empty;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task<bool> CheckAccess()
+    {
+        bool authorized =
+            await AdminAccess.IsAuthorizedAsync(
+                Authentication,
+                UsersController);
+
+        if (!authorized)
+        {
+            generalReport = null;
+
+            users.Clear();
+
+            ClearAttendanceReports();
+
+            ClearIndividualReport();
+
+            Navigation.NavigateTo(
+                "/acceso-denegado",
+                forceLoad: true);
+        }
+
+        return authorized;
+    }
+
+    private async Task LoadData()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        generalReport =
+            ReportsController.GetGeneralReport();
+
+        users = UsersController.GetUsers()
+            .Where(user => user.Role == "User")
+            .OrderBy(user => user.Name)
+            .ToList();
+
+        ClearIndividualReport();
+
+        await GenerateReports();
+    }
+
+    private bool ValidateDates()
+    {
+        if (startDate == default ||
+            endDate == default ||
+            startDate.Date > endDate.Date)
+        {
+            SetMessage(
+                "La fecha inicial no puede ser posterior a la fecha final.",
+                false);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private async Task GenerateReports()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        ClearAttendanceReports();
+
+        ClearIndividualReport();
+
+        if (!ValidateDates())
+        {
+            return;
+        }
+
+        topVisitors =
+            ReportsController.GetTopVisitors(
+                startDate,
+                endDate);
+
+        leastVisitors =
+            ReportsController.GetLeastVisitors(
+                startDate,
+                endDate);
+
+        classReports =
+            ReportsController.GetVisitsByClass(
+                startDate,
+                endDate);
+
+        appliedStartDate = startDate;
+
+        appliedEndDate = endDate;
+
+        reportsGenerated = true;
+
+        SetMessage(
+            "Reportes generados correctamente.",
+            true);
+    }
+
+    private async Task ResetDates()
+    {
+        startDate = DateTime.Today.AddDays(-30);
+
+        endDate = DateTime.Today;
+
+        await GenerateReports();
+    }
+
+    private double GetClassPercentage(
+        ClassReport classReport)
+    {
+        int totalVisits =
+            classReports.Sum(item => item.TotalVisits);
+
+        if (totalVisits == 0)
+        {
+            return 0;
+        }
+
+        return (double)classReport.TotalVisits
+            / totalVisits * 100;
+    }
+
+    private string GetClassBarStyle(
+        ClassReport classReport)
+    {
+        string percentage =
+            GetClassPercentage(classReport)
+                .ToString(
+                    "F2",
+                    System.Globalization.CultureInfo.InvariantCulture);
+
+        return $"width: {percentage}%; background-color: #c95f94;";
+    }
+
+    private async Task GenerateIndividualReport()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        ClearIndividualReport();
+
+        if (!ValidateDates())
+        {
+            return;
+        }
+
+        User? user =
+            UsersController.GetUserById(selectedUserId);
+
+        if (user == null ||
+            user.Role != "User")
+        {
+            SetMessage(
+                "Selecciona un usuario válido.",
+                false);
+
+            return;
+        }
+
+        selectedUserName = user.Name;
+
+        measurements =
+            ReportsController.GetUserMeasurements(
+                selectedUserId,
+                startDate,
+                endDate);
+
+        weightChange =
+            ReportsController.GetWeightChange(
+                selectedUserId,
+                startDate,
+                endDate);
+
+        routines =
+            ReportsController.GetLastFiveRoutines(
+                selectedUserId);
+
+        individualStartDate = startDate;
+
+        individualEndDate = endDate;
+
+        individualReportGenerated = true;
+
+        SetMessage(
+            "Reporte individual generado correctamente.",
+            true);
+    }
+
+    private void ClearAttendanceReports()
+    {
+        topVisitors.Clear();
+
+        leastVisitors.Clear();
+
+        classReports.Clear();
+
+        reportsGenerated = false;
+    }
+
+    private void ClearIndividualReport()
+    {
+        measurements.Clear();
+
+        routines.Clear();
+
+        selectedUserName = string.Empty;
+
+        weightChange = 0;
+
+        individualReportGenerated = false;
+    }
+
+    private void SetMessage(
+        string text,
+        bool isSuccess)
+    {
+        message = text;
+
+        success = isSuccess;
+    }
+}

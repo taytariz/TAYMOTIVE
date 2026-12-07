@@ -1,0 +1,710 @@
+@page "/admin/rutinas"
+
+@attribute [Authorize(Roles = "Admin")]
+
+@using TaymotiveWeb.Services
+
+@inject RoutinesController RoutinesController
+@inject UsersController UsersController
+@inject TrainersController TrainersController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Rutinas - TAYMOTIVE</PageTitle>
+
+<div class="tay-card">
+
+    <h1>Gestión de rutinas</h1>
+
+    <p class="text-muted">
+        Administra las rutinas de entrenamiento de TAYMOTIVE.
+    </p>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="@messageClass">
+            @message
+        </div>
+    }
+
+    <div class="admin-toolbar">
+
+        <button class="tay-button"
+                @onclick="NewRoutine">
+            + Registrar rutina
+        </button>
+
+        <button class="btn btn-outline-secondary"
+                @onclick="LoadRoutines">
+            Actualizar
+        </button>
+
+    </div>
+
+    <div class="admin-summary">
+
+        <strong>
+            Total de rutinas: @routines.Count
+        </strong>
+
+        <input class="form-control"
+               placeholder="Buscar rutina..."
+               @bind="search"
+               @bind:event="oninput" />
+
+    </div>
+
+    @if (showForm)
+    {
+        <div class="admin-form">
+
+            <h3>
+                @(editingId == 0
+                    ? "Registrar rutina"
+                    : "Modificar rutina")
+            </h3>
+
+            <div class="admin-form-grid">
+
+                @if (editingId == 0)
+                {
+                    <div>
+                        <label>Usuario</label>
+
+                        <select class="form-select"
+                                @bind="userId">
+
+                            <option value="0">
+                                Selecciona un usuario
+                            </option>
+
+                            @foreach (User user in users.Where(u => u.IsActive))
+                            {
+                                <option value="@user.Id">
+                                    @user.Name
+                                </option>
+                            }
+
+                        </select>
+                    </div>
+                }
+
+                <div>
+                    <label>Nombre de la rutina</label>
+
+                    <input class="form-control"
+                           maxlength="150"
+                           @bind="name" />
+                </div>
+
+                <div>
+                    <label>Descripción</label>
+
+                    <textarea class="form-control"
+                              @bind="description">
+                    </textarea>
+                </div>
+
+                <div>
+                    <label>Duración (minutos)</label>
+
+                    <input type="number"
+                           class="form-control"
+                           min="1"
+                           @bind="duration" />
+                </div>
+
+                <div>
+                    <label>Series</label>
+
+                    <input type="number"
+                           class="form-control"
+                           min="0"
+                           @bind="sets" />
+                </div>
+
+                <div>
+                    <label>Repeticiones</label>
+
+                    <input type="number"
+                           class="form-control"
+                           min="0"
+                           @bind="repetitions" />
+                </div>
+
+                <div>
+                    <label>Fecha de inicio</label>
+
+                    <input type="date"
+                           class="form-control"
+                           @bind="startDate"
+                           @bind:format="yyyy-MM-dd" />
+                </div>
+
+                <div>
+                    <label>Fecha de finalización</label>
+
+                    <input type="date"
+                           class="form-control"
+                           @bind="endDate"
+                           @bind:format="yyyy-MM-dd" />
+                </div>
+
+            </div>
+
+            <div class="admin-toolbar">
+
+                <button class="tay-button"
+                        @onclick="SaveRoutine">
+                    Guardar
+                </button>
+
+                <button class="btn btn-secondary"
+                        @onclick="Cancel">
+                    Cancelar
+                </button>
+
+            </div>
+
+        </div>
+    }
+
+    @if (assignRoutineId > 0)
+    {
+        <div class="admin-form">
+
+            <h3>Asignar entrenador</h3>
+
+            <div class="admin-form-grid">
+
+                <div>
+                    <label>Entrenador</label>
+
+                    <select class="form-select"
+                            @bind="trainerId">
+
+                        <option value="0">
+                            Selecciona un entrenador
+                        </option>
+
+                        @foreach (Trainer trainer in trainers)
+                        {
+                            <option value="@trainer.Id">
+                                @trainer.Name - @trainer.Specialty
+                            </option>
+                        }
+
+                    </select>
+                </div>
+
+            </div>
+
+            <div class="admin-toolbar">
+
+                <button class="tay-button"
+                        @onclick="AssignTrainer">
+                    Asignar
+                </button>
+
+                <button class="btn btn-secondary"
+                        @onclick="Cancel">
+                    Cancelar
+                </button>
+
+            </div>
+
+        </div>
+    }
+
+    @if (deleteId > 0)
+    {
+        <div class="alert alert-warning">
+
+            <p>¿Deseas eliminar esta rutina?</p>
+
+            <button class="btn btn-danger"
+                    @onclick="ConfirmDelete">
+                Confirmar eliminación
+            </button>
+
+            <button class="btn btn-secondary"
+                    @onclick="Cancel">
+                Cancelar
+            </button>
+
+        </div>
+    }
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Rutina</th>
+                    <th>Duración</th>
+                    <th>Series</th>
+                    <th>Repeticiones</th>
+                    <th>Inicio</th>
+                    <th>Finalización</th>
+                    <th>Entrenador</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (Routine routine in FilteredRoutines)
+                {
+                    <tr>
+
+                        <td>@routine.Id</td>
+
+                        <td>@GetUserName(routine.Id)</td>
+
+                        <td>@routine.Name</td>
+
+                        <td>@routine.Duration min</td>
+
+                        <td>@routine.Sets</td>
+
+                        <td>@routine.Repetitions</td>
+
+                        <td>
+                            @routine.StartDate.ToString("dd/MM/yyyy")
+                        </td>
+
+                        <td>
+                            @routine.EndDate.ToString("dd/MM/yyyy")
+                        </td>
+
+                        <td>
+                            @GetTrainerName(routine.TrainerId)
+                        </td>
+
+                        <td>
+
+                            @if (routine.EndDate.Date < DateTime.Today)
+                            {
+                                <span class="badge bg-danger">
+                                    Vencida
+                                </span>
+                            }
+                            else if (routine.StartDate.Date > DateTime.Today)
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Programada
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">
+                                    Vigente
+                                </span>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            <button class="btn btn-sm btn-outline-primary"
+                                    @onclick="() => EditRoutine(routine.Id)">
+                                Modificar
+                            </button>
+
+                            <button class="btn btn-sm btn-outline-secondary"
+                                    @onclick="() => RequestAssign(routine.Id)">
+                                Asignar entrenador
+                            </button>
+
+                            <button class="btn btn-sm btn-outline-danger"
+                                    @onclick="() => RequestDelete(routine.Id)">
+                                Eliminar
+                            </button>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+        @if (!FilteredRoutines.Any())
+        {
+            <p>No se encontraron rutinas.</p>
+        }
+
+    </div>
+
+</div>
+
+@code {
+
+    private List<Routine> routines = new();
+    private List<User> users = new();
+    private List<Trainer> trainers = new();
+
+    private Dictionary<int, string> routineOwners = new();
+
+    private string search = string.Empty;
+    private string message = string.Empty;
+    private string messageClass = string.Empty;
+
+    private bool showForm;
+
+    private int editingId;
+    private int deleteId;
+    private int assignRoutineId;
+
+    private int userId;
+    private int trainerId;
+
+    private string name = string.Empty;
+    private string description = string.Empty;
+
+    private int duration = 45;
+    private int sets = 3;
+    private int repetitions = 12;
+
+    private DateTime startDate = DateTime.Today;
+
+    private DateTime endDate =
+        DateTime.Today.AddDays(30);
+
+    private IEnumerable<Routine> FilteredRoutines =>
+        routines.Where(routine =>
+            string.IsNullOrWhiteSpace(search) ||
+            routine.Name.Contains(
+                search,
+                StringComparison.OrdinalIgnoreCase) ||
+            GetUserName(routine.Id).Contains(
+                search,
+                StringComparison.OrdinalIgnoreCase) ||
+            GetTrainerName(routine.TrainerId).Contains(
+                search,
+                StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRoutines();
+    }
+
+    private async Task<bool> CheckAccess()
+    {
+        bool authorized = await AdminAccess.IsAuthorizedAsync(
+            Authentication,
+            UsersController);
+
+        if (!authorized)
+        {
+            routines.Clear();
+            users.Clear();
+            trainers.Clear();
+            routineOwners.Clear();
+
+            Cancel();
+
+            Navigation.NavigateTo(
+                "/acceso-denegado",
+                forceLoad: true);
+        }
+
+        return authorized;
+    }
+
+    private async Task LoadRoutines()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        users = UsersController.GetUsers()
+            .Where(user => user.Role == "User")
+            .OrderBy(user => user.Name)
+            .ToList();
+
+        trainers = TrainersController.GetTrainers()
+            .OrderBy(trainer => trainer.Name)
+            .ToList();
+
+        routines = RoutinesController.GetRoutines()
+            .OrderBy(routine => routine.Id)
+            .ToList();
+
+        routineOwners.Clear();
+
+        foreach (User user in users)
+        {
+            foreach (Routine routine in user.Routines)
+            {
+                routineOwners[routine.Id] = user.Name;
+            }
+        }
+    }
+
+    private string GetUserName(int routineId)
+    {
+        return routineOwners.TryGetValue(
+            routineId,
+            out string? owner)
+                ? owner
+                : "Sin usuario identificado";
+    }
+
+    private string GetTrainerName(int id)
+    {
+        Trainer? trainer = trainers.FirstOrDefault(
+            item => item.Id == id);
+
+        return trainer?.Name ?? "Sin asignar";
+    }
+
+    private void NewRoutine()
+    {
+        Cancel();
+
+        message = string.Empty;
+        showForm = true;
+    }
+
+    private async Task EditRoutine(int id)
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        Routine? routine =
+            RoutinesController.GetRoutineById(id);
+
+        if (routine == null)
+        {
+            ShowMessage(
+                "Rutina no encontrada.",
+                false);
+
+            return;
+        }
+
+        Cancel();
+
+        editingId = routine.Id;
+
+        name = routine.Name;
+        description = routine.Description;
+        duration = routine.Duration;
+        sets = routine.Sets;
+        repetitions = routine.Repetitions;
+        startDate = routine.StartDate;
+        endDate = routine.EndDate;
+
+        message = string.Empty;
+        showForm = true;
+    }
+
+    private async Task SaveRoutine()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(name) ||
+            name.Length > 150 ||
+            duration <= 0 ||
+            sets < 0 ||
+            repetitions < 0 ||
+            (sets == 0 && repetitions > 0) ||
+            (sets > 0 && repetitions == 0) ||
+            endDate.Date < startDate.Date)
+        {
+            ShowMessage(
+                "Completa correctamente los datos de la rutina.",
+                false);
+
+            return;
+        }
+
+        bool result;
+
+        if (editingId == 0)
+        {
+            User? user =
+                UsersController.GetUserById(userId);
+
+            if (user == null ||
+                user.Role != "User" ||
+                !user.IsActive)
+            {
+                ShowMessage(
+                    "Selecciona un usuario activo.",
+                    false);
+
+                return;
+            }
+
+            result = RoutinesController.RegisterRoutine(
+                userId,
+                name,
+                description,
+                duration,
+                startDate,
+                endDate,
+                sets,
+                repetitions);
+        }
+        else
+        {
+            result = RoutinesController.UpdateRoutine(
+                editingId,
+                name,
+                description,
+                duration,
+                startDate,
+                endDate,
+                sets,
+                repetitions);
+        }
+
+        ShowMessage(
+            result
+                ? "Rutina guardada correctamente."
+                : "No se pudo guardar la rutina.",
+            result);
+
+        if (result)
+        {
+            Cancel();
+            await LoadRoutines();
+        }
+    }
+
+    private async Task RequestAssign(int id)
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        Routine? routine =
+            RoutinesController.GetRoutineById(id);
+
+        if (routine == null)
+        {
+            ShowMessage(
+                "Rutina no encontrada.",
+                false);
+
+            return;
+        }
+
+        Cancel();
+
+        message = string.Empty;
+
+        assignRoutineId = id;
+        trainerId = routine.TrainerId;
+    }
+
+    private async Task AssignTrainer()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        if (assignRoutineId <= 0 ||
+            trainerId <= 0 ||
+            TrainersController.GetTrainerById(trainerId) == null)
+        {
+            ShowMessage(
+                "Selecciona un entrenador válido.",
+                false);
+
+            return;
+        }
+
+        bool result =
+            RoutinesController.AssignTrainerToRoutine(
+                assignRoutineId,
+                trainerId);
+
+        ShowMessage(
+            result
+                ? "Entrenador asignado correctamente."
+                : "No se pudo asignar el entrenador.",
+            result);
+
+        if (result)
+        {
+            Cancel();
+            await LoadRoutines();
+        }
+    }
+
+    private void RequestDelete(int id)
+    {
+        Cancel();
+
+        message = string.Empty;
+        deleteId = id;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        bool result =
+            RoutinesController.DeleteRoutine(deleteId);
+
+        deleteId = 0;
+
+        ShowMessage(
+            result
+                ? "Rutina eliminada correctamente."
+                : "No se pudo eliminar la rutina.",
+            result);
+
+        await LoadRoutines();
+    }
+
+    private void Cancel()
+    {
+        showForm = false;
+
+        editingId = 0;
+        deleteId = 0;
+        assignRoutineId = 0;
+
+        userId = 0;
+        trainerId = 0;
+
+        name = string.Empty;
+        description = string.Empty;
+
+        duration = 45;
+        sets = 3;
+        repetitions = 12;
+
+        startDate = DateTime.Today;
+        endDate = DateTime.Today.AddDays(30);
+    }
+
+    private void ShowMessage(string text, bool success)
+    {
+        message = text;
+
+        messageClass = success
+            ? "alert alert-success"
+            : "alert alert-danger";
+    }
+}

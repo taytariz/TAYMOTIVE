@@ -1,0 +1,564 @@
+@page "/admin/usuarios"
+
+@attribute [Authorize(Roles = "Admin")]
+
+@using TaymotiveWeb.Services
+
+@inject UsersController UsersController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Usuarios - TAYMOTIVE</PageTitle>
+
+<div class="tay-card">
+
+    <h1>Gestión de usuarios</h1>
+
+    <p class="text-muted">
+        Administra los usuarios registrados en TAYMOTIVE.
+    </p>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="@messageClass">
+            @message
+        </div>
+    }
+
+    <div class="admin-toolbar">
+
+        <button class="tay-button"
+                @onclick="NewUser">
+            + Registrar usuario
+        </button>
+
+        <button class="btn btn-outline-secondary"
+                @onclick="LoadUsers">
+            Actualizar
+        </button>
+
+    </div>
+
+    <div class="admin-summary">
+
+        <strong>
+            Total de usuarios: @users.Count
+        </strong>
+
+        <input class="form-control"
+               placeholder="Buscar usuario..."
+               @bind="search"
+               @bind:event="oninput" />
+
+    </div>
+
+    @if (showForm)
+    {
+        <div class="admin-form">
+
+            <h3>
+                @(editingId == 0
+                    ? "Registrar usuario"
+                    : "Modificar usuario")
+            </h3>
+
+            <div class="admin-form-grid">
+
+                <div>
+                    <label>Nombre completo</label>
+
+                    <input class="form-control"
+                           maxlength="150"
+                           @bind="name" />
+                </div>
+
+                <div>
+                    <label>Edad</label>
+
+                    <input type="number"
+                           class="form-control"
+                           min="1"
+                           @bind="age" />
+                </div>
+
+                <div>
+                    <label>Peso (kg)</label>
+
+                    <input type="number"
+                           class="form-control"
+                           step="0.01"
+                           min="0.01"
+                           @bind="weight" />
+                </div>
+
+                <div>
+                    <label>Altura (m)</label>
+
+                    <input type="number"
+                           class="form-control"
+                           step="0.01"
+                           min="0.01"
+                           @bind="height" />
+                </div>
+
+                <div>
+                    <label>Nombre de usuario</label>
+
+                    <input class="form-control"
+                           maxlength="100"
+                           @bind="username" />
+                </div>
+
+                @if (editingId == 0)
+                {
+                    <div>
+                        <label>Contraseña</label>
+
+                        <input type="password"
+                               class="form-control"
+                               maxlength="512"
+                               autocomplete="new-password"
+                               @bind="password" />
+                    </div>
+                }
+
+                <div>
+                    <label>Objetivo</label>
+
+                    <input class="form-control"
+                           maxlength="255"
+                           @bind="goal" />
+                </div>
+
+            </div>
+
+            <div class="admin-toolbar">
+
+                <button class="tay-button"
+                        @onclick="SaveUser">
+                    Guardar
+                </button>
+
+                <button class="btn btn-secondary"
+                        @onclick="Cancel">
+                    Cancelar
+                </button>
+
+            </div>
+
+        </div>
+    }
+
+    @if (deleteId > 0)
+    {
+        <div class="alert alert-warning">
+
+            <p>
+                ¿Deseas eliminar este usuario?
+            </p>
+
+            <button class="btn btn-danger"
+                    @onclick="ConfirmDelete">
+                Confirmar eliminación
+            </button>
+
+            <button class="btn btn-secondary"
+                    @onclick="CancelDelete">
+                Cancelar
+            </button>
+
+        </div>
+    }
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Usuario</th>
+                    <th>Edad</th>
+                    <th>Peso</th>
+                    <th>Altura</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (User user in FilteredUsers)
+                {
+                    <tr>
+
+                        <td>@user.Id</td>
+
+                        <td>@user.Name</td>
+
+                        <td>@user.Username</td>
+
+                        <td>@user.Age</td>
+
+                        <td>@user.Weight.ToString("F2") kg</td>
+
+                        <td>@user.Height.ToString("F2") m</td>
+
+                        <td>
+
+                            @if (!user.IsActive)
+                            {
+                                <span class="badge bg-danger">
+                                    Inactivo
+                                </span>
+                            }
+                            else if (!user.IsActivated)
+                            {
+                                <span class="badge bg-warning text-dark">
+                                    Pendiente
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-success">
+                                    Activo
+                                </span>
+                            }
+
+                        </td>
+
+                        <td>
+
+                            <button class="btn btn-sm btn-outline-primary"
+                                    @onclick="() => EditUser(user.Id)">
+                                Modificar
+                            </button>
+
+                            <button class="btn btn-sm btn-outline-danger"
+                                    @onclick="() => RequestDelete(user.Id)">
+                                Eliminar
+                            </button>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+        @if (!FilteredUsers.Any())
+        {
+            <p>No se encontraron usuarios.</p>
+        }
+
+    </div>
+
+</div>
+
+@code {
+
+    private List<User> users = new();
+
+    private string search = string.Empty;
+    private string message = string.Empty;
+    private string messageClass = string.Empty;
+
+    private bool showForm;
+
+    private int editingId;
+    private int deleteId;
+
+    private string name = string.Empty;
+    private int age = 18;
+    private double weight = 60;
+    private double height = 1.60;
+    private string username = string.Empty;
+    private string password = string.Empty;
+    private string goal = string.Empty;
+
+    private IEnumerable<User> FilteredUsers =>
+        users.Where(user =>
+            string.IsNullOrWhiteSpace(search) ||
+            user.Name.Contains(
+                search,
+                StringComparison.OrdinalIgnoreCase
+            ) ||
+            user.Username.Contains(
+                search,
+                StringComparison.OrdinalIgnoreCase
+            )
+        );
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadUsers();
+    }
+
+    private async Task<bool> CheckAccess()
+    {
+        bool authorized = await AdminAccess.IsAuthorizedAsync(
+            Authentication,
+            UsersController
+        );
+
+        if (!authorized)
+        {
+            users.Clear();
+            Cancel();
+
+            Navigation.NavigateTo(
+                "/acceso-denegado",
+                forceLoad: true
+            );
+        }
+
+        return authorized;
+    }
+
+    private static bool IsRegularUser(User user)
+    {
+        return user.Role == "User" &&
+            !string.Equals(
+                user.Username,
+                "admin",
+                StringComparison.OrdinalIgnoreCase
+            );
+    }
+
+    private async Task LoadUsers()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        users = UsersController.GetUsers()
+            .Where(IsRegularUser)
+            .OrderBy(user => user.Id)
+            .ToList();
+    }
+
+    private void NewUser()
+    {
+        ClearForm();
+
+        message = string.Empty;
+        deleteId = 0;
+        showForm = true;
+    }
+
+    private async Task EditUser(int id)
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        User? user = UsersController.GetUserById(id);
+
+        if (user == null || !IsRegularUser(user))
+        {
+            ShowMessage(
+                "No se puede modificar este usuario.",
+                false
+            );
+
+            return;
+        }
+
+        editingId = user.Id;
+
+        name = user.Name;
+        age = user.Age;
+        weight = user.Weight;
+        height = user.Height;
+        username = user.Username;
+        goal = user.Goal;
+
+        password = string.Empty;
+        message = string.Empty;
+        deleteId = 0;
+        showForm = true;
+    }
+
+    private async Task SaveUser()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(name) ||
+            string.IsNullOrWhiteSpace(username) ||
+            age <= 0 ||
+            !double.IsFinite(weight) ||
+            !double.IsFinite(height) ||
+            weight <= 0 ||
+            height <= 0 ||
+            name.Length > 150 ||
+            username.Length > 100 ||
+            goal.Length > 255)
+        {
+            ShowMessage(
+                "Completa correctamente todos los campos.",
+                false
+            );
+
+            return;
+        }
+
+        bool result;
+
+        if (editingId == 0)
+        {
+            if (string.IsNullOrWhiteSpace(password) ||
+                password.Length < 8 ||
+                password.Length > 512)
+            {
+                ShowMessage(
+                    "La contraseña debe tener al menos 8 caracteres.",
+                    false
+                );
+
+                return;
+            }
+
+            result = UsersController.RegisterUser(
+                name,
+                age,
+                weight,
+                height,
+                username,
+                password,
+                goal
+            );
+        }
+        else
+        {
+            User? currentUser =
+                UsersController.GetUserById(editingId);
+
+            if (currentUser == null ||
+                !IsRegularUser(currentUser))
+            {
+                ShowMessage(
+                    "No se puede modificar esta cuenta.",
+                    false
+                );
+
+                return;
+            }
+
+            result = UsersController.UpdateUser(
+                editingId,
+                name,
+                age,
+                weight,
+                height,
+                username,
+                goal
+            );
+        }
+
+        if (!result)
+        {
+            ShowMessage(
+                "No se pudo guardar. Verifica los datos y el usuario.",
+                false
+            );
+
+            return;
+        }
+
+        ShowMessage(
+            "Usuario guardado correctamente.",
+            true
+        );
+
+        Cancel();
+
+        await LoadUsers();
+    }
+
+    private void RequestDelete(int id)
+    {
+        Cancel();
+
+        message = string.Empty;
+        deleteId = id;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        User? user = UsersController.GetUserById(deleteId);
+
+        if (user == null || !IsRegularUser(user))
+        {
+            ShowMessage(
+                "No se puede eliminar esta cuenta.",
+                false
+            );
+
+            deleteId = 0;
+
+            return;
+        }
+
+        bool result = UsersController.DeleteUser(deleteId);
+
+        deleteId = 0;
+
+        ShowMessage(
+            result
+                ? "Usuario eliminado correctamente."
+                : "No se pudo eliminar. Puede tener registros asociados.",
+            result
+        );
+
+        await LoadUsers();
+    }
+
+    private void CancelDelete()
+    {
+        deleteId = 0;
+    }
+
+    private void Cancel()
+    {
+        showForm = false;
+
+        ClearForm();
+    }
+
+    private void ClearForm()
+    {
+        editingId = 0;
+
+        name = string.Empty;
+        age = 18;
+        weight = 60;
+        height = 1.60;
+        username = string.Empty;
+        password = string.Empty;
+        goal = string.Empty;
+    }
+
+    private void ShowMessage(string text, bool success)
+    {
+        message = text;
+
+        messageClass = success
+            ? "alert alert-success"
+            : "alert alert-danger";
+    }
+}

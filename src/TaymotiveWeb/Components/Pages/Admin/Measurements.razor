@@ -1,0 +1,496 @@
+@page "/admin/mediciones"
+
+@attribute [Authorize(Roles = "Admin")]
+
+@using TaymotiveWeb.Services
+
+@inject MeasurementsController MeasurementsController
+@inject UsersController UsersController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Mediciones - TAYMOTIVE</PageTitle>
+
+<div class="tay-card">
+
+    <h1>Gestión de mediciones</h1>
+
+    <p class="text-muted">
+        Administra las mediciones físicas de los usuarios.
+    </p>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="@messageClass">
+            @message
+        </div>
+    }
+
+    <div class="admin-toolbar">
+
+        <button class="tay-button"
+                @onclick="NewMeasurement">
+            + Registrar medición
+        </button>
+
+        <button class="btn btn-outline-secondary"
+                @onclick="LoadMeasurements">
+            Actualizar
+        </button>
+
+    </div>
+
+    <div class="admin-summary">
+
+        <strong>
+            Total de mediciones: @measurements.Count
+        </strong>
+
+        <input class="form-control"
+               placeholder="Buscar usuario..."
+               @bind="search"
+               @bind:event="oninput" />
+
+    </div>
+
+    @if (showForm)
+    {
+        <div class="admin-form">
+
+            <h3>
+                @(editingId == 0
+                    ? "Registrar medición"
+                    : "Modificar medición")
+            </h3>
+
+            <div class="admin-form-grid">
+
+                <div>
+                    <label>Usuario</label>
+
+                    <select class="form-select"
+                            @bind="userId">
+
+                        <option value="0">
+                            Selecciona un usuario
+                        </option>
+
+                        @foreach (User user in users.Where(
+                            u => u.IsActive || u.Id == userId))
+                        {
+                            <option value="@user.Id">
+                                @user.Name
+                            </option>
+                        }
+
+                    </select>
+                </div>
+
+                <div>
+                    <label>Fecha de medición</label>
+
+                    <input type="date"
+                           class="form-control"
+                           @bind="measurementDate"
+                           @bind:format="yyyy-MM-dd" />
+                </div>
+
+                <div>
+                    <label>Peso (kg)</label>
+
+                    <input type="number"
+                           class="form-control"
+                           min="0.01"
+                           step="0.01"
+                           @bind="weight" />
+                </div>
+
+                <div>
+                    <label>Altura (m)</label>
+
+                    <input type="number"
+                           class="form-control"
+                           min="0.01"
+                           step="0.01"
+                           @bind="height" />
+                </div>
+
+                <div>
+                    <label>IMC estimado</label>
+
+                    <input class="form-control"
+                           value="@CalculatedBMI.ToString("F2")"
+                           readonly />
+                </div>
+
+            </div>
+
+            <div class="admin-toolbar">
+
+                <button class="tay-button"
+                        @onclick="SaveMeasurement">
+                    Guardar
+                </button>
+
+                <button class="btn btn-secondary"
+                        @onclick="Cancel">
+                    Cancelar
+                </button>
+
+            </div>
+
+        </div>
+    }
+
+    @if (deleteId > 0)
+    {
+        <div class="alert alert-warning">
+
+            <p>¿Deseas eliminar esta medición?</p>
+
+            <button class="btn btn-danger"
+                    @onclick="ConfirmDelete">
+                Confirmar eliminación
+            </button>
+
+            <button class="btn btn-secondary"
+                    @onclick="Cancel">
+                Cancelar
+            </button>
+
+        </div>
+    }
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Fecha</th>
+                    <th>Peso</th>
+                    <th>Altura</th>
+                    <th>IMC</th>
+                    <th>Acciones</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (Measurement measurement in FilteredMeasurements)
+                {
+                    <tr>
+
+                        <td>@measurement.Id</td>
+
+                        <td>
+                            @GetUserName(measurement.UserId)
+                        </td>
+
+                        <td>
+                            @measurement.MeasurementDate.ToString("dd/MM/yyyy")
+                        </td>
+
+                        <td>
+                            @measurement.Weight.ToString("F2") kg
+                        </td>
+
+                        <td>
+                            @measurement.Height.ToString("F2") m
+                        </td>
+
+                        <td>
+                            @measurement.BMI.ToString("F2")
+                        </td>
+
+                        <td>
+
+                            <button class="btn btn-sm btn-outline-primary"
+                                    @onclick="() => EditMeasurement(measurement.Id)">
+                                Modificar
+                            </button>
+
+                            <button class="btn btn-sm btn-outline-danger"
+                                    @onclick="() => RequestDelete(measurement.Id)">
+                                Eliminar
+                            </button>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+        @if (!FilteredMeasurements.Any())
+        {
+            <p>No se encontraron mediciones.</p>
+        }
+
+    </div>
+
+</div>
+
+@code {
+
+    private List<Measurement> measurements = new();
+    private List<User> users = new();
+
+    private string search = string.Empty;
+    private string message = string.Empty;
+    private string messageClass = string.Empty;
+
+    private bool showForm;
+
+    private int editingId;
+    private int deleteId;
+    private int userId;
+
+    private double weight = 65;
+    private double height = 1.65;
+
+    private DateTime measurementDate = DateTime.Today;
+
+    private double CalculatedBMI =>
+        height > 0 && weight > 0
+            ? weight / (height * height)
+            : 0;
+
+    private IEnumerable<Measurement> FilteredMeasurements =>
+        measurements.Where(measurement =>
+            string.IsNullOrWhiteSpace(search) ||
+            GetUserName(measurement.UserId).Contains(
+                search,
+                StringComparison.OrdinalIgnoreCase) ||
+            users.Any(user =>
+                user.Id == measurement.UserId &&
+                user.Username.Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase)));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadMeasurements();
+    }
+
+    private async Task<bool> CheckAccess()
+    {
+        bool authorized = await AdminAccess.IsAuthorizedAsync(
+            Authentication,
+            UsersController);
+
+        if (!authorized)
+        {
+            measurements.Clear();
+            users.Clear();
+
+            Cancel();
+
+            Navigation.NavigateTo(
+                "/acceso-denegado",
+                forceLoad: true);
+        }
+
+        return authorized;
+    }
+
+    private async Task LoadMeasurements()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        users = UsersController.GetUsers()
+            .Where(user => user.Role == "User")
+            .OrderBy(user => user.Name)
+            .ToList();
+
+        measurements = MeasurementsController
+            .GetMeasurements()
+            .OrderByDescending(
+                measurement => measurement.MeasurementDate)
+            .ThenByDescending(
+                measurement => measurement.Id)
+            .ToList();
+    }
+
+    private string GetUserName(int id)
+    {
+        User? user = users.FirstOrDefault(
+            item => item.Id == id);
+
+        return user?.Name ?? "Usuario no identificado";
+    }
+
+    private void NewMeasurement()
+    {
+        Cancel();
+
+        message = string.Empty;
+        showForm = true;
+    }
+
+    private async Task EditMeasurement(int id)
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        Measurement? measurement =
+            MeasurementsController.GetMeasurementById(id);
+
+        if (measurement == null)
+        {
+            ShowMessage(
+                "Medición no encontrada.",
+                false);
+
+            return;
+        }
+
+        Cancel();
+
+        editingId = measurement.Id;
+        userId = measurement.UserId;
+        measurementDate = measurement.MeasurementDate;
+        weight = measurement.Weight;
+        height = measurement.Height;
+
+        message = string.Empty;
+        showForm = true;
+    }
+
+    private async Task SaveMeasurement()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        User? user =
+            UsersController.GetUserById(userId);
+
+        if (user == null ||
+            user.Role != "User" ||
+            !user.IsActive)
+        {
+            ShowMessage(
+                "Selecciona un usuario activo.",
+                false);
+
+            return;
+        }
+
+        if (!double.IsFinite(weight) ||
+            !double.IsFinite(height) ||
+            weight <= 0 ||
+            height <= 0 ||
+            !double.IsFinite(CalculatedBMI) ||
+            CalculatedBMI <= 0 ||
+            measurementDate == default ||
+            measurementDate.Date > DateTime.Today)
+        {
+            ShowMessage(
+                "Completa correctamente los datos de la medición.",
+                false);
+
+            return;
+        }
+
+        bool result;
+
+        if (editingId == 0)
+        {
+            result =
+                MeasurementsController.RegisterMeasurement(
+                    userId,
+                    measurementDate,
+                    weight,
+                    height);
+        }
+        else
+        {
+            result =
+                MeasurementsController.UpdateMeasurement(
+                    editingId,
+                    userId,
+                    measurementDate,
+                    weight,
+                    height);
+        }
+
+        ShowMessage(
+            result
+                ? "Medición guardada correctamente."
+                : "No se pudo guardar la medición.",
+            result);
+
+        if (result)
+        {
+            Cancel();
+
+            await LoadMeasurements();
+        }
+    }
+
+    private void RequestDelete(int id)
+    {
+        Cancel();
+
+        message = string.Empty;
+        deleteId = id;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        bool result =
+            MeasurementsController.DeleteMeasurement(
+                deleteId);
+
+        deleteId = 0;
+
+        ShowMessage(
+            result
+                ? "Medición eliminada correctamente."
+                : "No se pudo eliminar la medición.",
+            result);
+
+        await LoadMeasurements();
+    }
+
+    private void Cancel()
+    {
+        showForm = false;
+
+        editingId = 0;
+        deleteId = 0;
+        userId = 0;
+
+        weight = 65;
+        height = 1.65;
+
+        measurementDate = DateTime.Today;
+    }
+
+    private void ShowMessage(string text, bool success)
+    {
+        message = text;
+
+        messageClass = success
+            ? "alert alert-success"
+            : "alert alert-danger";
+    }
+}

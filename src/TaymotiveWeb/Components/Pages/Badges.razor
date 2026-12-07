@@ -1,0 +1,641 @@
+
+@page "/admin/insignias"
+
+@attribute [Authorize(Policy = "AdminOnly")]
+
+@inject BadgesController BadgesController
+@inject UsersController UsersController
+@inject BadgeRulesController BadgeRulesController
+@inject AuthenticationStateProvider AuthenticationStateProvider
+
+<PageTitle>Gestión de insignias | TAYMOTIVE</PageTitle>
+
+<div class="tay-card">
+
+    <h1>Gestión de insignias</h1>
+
+    <p>
+        Administra los logros y avisos de mejora
+        de los usuarios de TAYMOTIVE.
+    </p>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="alert @(success ? "alert-success" : "alert-danger")">
+            @message
+        </div>
+    }
+
+    <div class="d-flex flex-wrap gap-2 mb-3">
+
+        <button class="tay-button"
+                @onclick="OpenForm">
+
+            + Asignar insignia
+
+        </button>
+
+        <button class="btn btn-outline-secondary"
+                @onclick="LoadData">
+
+            Actualizar
+
+        </button>
+
+        <button class="btn btn-outline-success"
+                @onclick="EvaluateAllBadges">
+
+            Evaluar insignias automáticas
+
+        </button>
+
+    </div>
+
+    @if (showForm)
+    {
+        <div class="tay-card mb-3">
+
+            <h3>Asignar insignia</h3>
+
+            <div class="tay-form-group">
+
+                <label>Usuario</label>
+
+                <select class="form-select"
+                        @bind="userId">
+
+                    <option value="0">
+                        Seleccione un usuario
+                    </option>
+
+                    @foreach (var user in users.Where(u => u.IsActive))
+                    {
+                        <option value="@user.Id">
+                            @user.Name
+                        </option>
+                    }
+
+                </select>
+
+            </div>
+
+            <div class="tay-form-group">
+
+                <label>Nombre de la insignia</label>
+
+                <input class="tay-input"
+                       maxlength="150"
+                       @bind="badgeName" />
+
+            </div>
+
+            <div class="tay-form-group">
+
+                <label>Descripción</label>
+
+                <textarea class="form-control"
+                          maxlength="255"
+                          @bind="description">
+                </textarea>
+
+            </div>
+
+            <div class="tay-form-group">
+
+                <label>Tipo de insignia</label>
+
+                <select class="form-select"
+                        @bind="badgeType">
+
+                    <option value="Positiva">
+                        Positiva
+                    </option>
+
+                    <option value="Negativa">
+                        Negativa
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="d-flex gap-2 mt-3">
+
+                <button class="tay-button"
+                        @onclick="SaveBadge">
+
+                    Guardar
+
+                </button>
+
+                <button class="btn btn-outline-secondary"
+                        @onclick="CloseForm">
+
+                    Cancelar
+
+                </button>
+
+            </div>
+
+        </div>
+    }
+
+    @if (badgeToDelete != null)
+    {
+        <div class="alert alert-warning">
+
+            <p>
+                ¿Deseas eliminar la insignia
+                <strong>@badgeToDelete.Name</strong>?
+            </p>
+
+            <div class="d-flex gap-2">
+
+                <button class="btn btn-danger"
+                        @onclick="DeleteBadge">
+
+                    Confirmar eliminación
+
+                </button>
+
+                <button class="btn btn-outline-secondary"
+                        @onclick="CancelDelete">
+
+                    Cancelar
+
+                </button>
+
+            </div>
+
+        </div>
+    }
+
+    <div class="row g-3 mb-3">
+
+        <div class="col-md-4">
+
+            <div class="tay-card">
+
+                <strong>Total de insignias</strong>
+
+                <h2>@badges.Count</h2>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="tay-card">
+
+                <strong>Insignias positivas</strong>
+
+                <h2 class="text-success">
+                    @badges.Count(b => b.BadgeType == "Positiva")
+                </h2>
+
+            </div>
+
+        </div>
+
+        <div class="col-md-4">
+
+            <div class="tay-card">
+
+                <strong>Insignias negativas</strong>
+
+                <h2 class="text-danger">
+                    @badges.Count(b => b.BadgeType == "Negativa")
+                </h2>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="row g-2 mb-3">
+
+        <div class="col-md-8">
+
+            <input class="form-control"
+                   placeholder="Buscar usuario o insignia..."
+                   @bind="search"
+                   @bind:event="oninput" />
+
+        </div>
+
+        <div class="col-md-4">
+
+            <select class="form-select"
+                    @bind="typeFilter">
+
+                <option value="">
+                    Todos los tipos
+                </option>
+
+                <option value="Positiva">
+                    Positivas
+                </option>
+
+                <option value="Negativa">
+                    Negativas
+                </option>
+
+            </select>
+
+        </div>
+
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead style="background-color: #f8dce9;">
+
+                <tr>
+
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Insignia</th>
+                    <th>Descripción</th>
+                    <th>Tipo</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (var badge in FilteredBadges)
+                {
+                    <tr>
+
+                        <td>@badge.Id</td>
+
+                        <td>
+                            @GetUserName(badge.UserId)
+                        </td>
+
+                        <td>
+                            <strong>@badge.Name</strong>
+                        </td>
+
+                        <td>@badge.Description</td>
+
+                        <td>
+
+                            <span class="badge @(badge.BadgeType == "Positiva" ? "bg-success" : "bg-danger")">
+
+                                @badge.BadgeType
+
+                            </span>
+
+                        </td>
+
+                        <td>
+                            @badge.AwardedDate.ToString("dd/MM/yyyy")
+                        </td>
+
+                        <td>
+
+                            <button class="btn btn-sm btn-outline-danger"
+                                    @onclick="() => ConfirmDelete(badge)">
+
+                                Eliminar
+
+                            </button>
+
+                        </td>
+
+                    </tr>
+                }
+
+                @if (!FilteredBadges.Any())
+                {
+                    <tr>
+
+                        <td colspan="7"
+                            class="text-center text-muted">
+
+                            No se encontraron insignias.
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+@code {
+
+    private List<Badge> badges = new();
+
+    private List<User> users = new();
+
+    private Badge? badgeToDelete;
+
+    private bool showForm;
+
+    private bool success;
+
+    private string message = string.Empty;
+
+    private string search = string.Empty;
+
+    private string typeFilter = string.Empty;
+
+    private int userId;
+
+    private string badgeName = string.Empty;
+
+    private string description = string.Empty;
+
+    private string badgeType = "Positiva";
+
+    private IEnumerable<Badge> FilteredBadges =>
+        badges.Where(badge =>
+
+            (string.IsNullOrWhiteSpace(search) ||
+
+             badge.Name.Contains(
+                 search,
+                 StringComparison.OrdinalIgnoreCase) ||
+
+             GetUserName(badge.UserId).Contains(
+                 search,
+                 StringComparison.OrdinalIgnoreCase))
+
+            &&
+
+            (string.IsNullOrWhiteSpace(typeFilter) ||
+
+             badge.BadgeType == typeFilter)
+
+        );
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadData();
+    }
+
+    private async Task<bool> CanManageBadges()
+    {
+        var state = await AuthenticationStateProvider
+            .GetAuthenticationStateAsync();
+
+        var principal = state.User;
+
+        string? id = principal
+            .FindFirst(ClaimTypes.NameIdentifier)?.Value;
+
+        if (!principal.IsInRole("Admin") ||
+            !int.TryParse(id, out int administratorId))
+        {
+            SetMessage(
+                "No tienes permisos para realizar esta acción.",
+                false);
+
+            return false;
+        }
+
+        var administrator = UsersController
+            .GetUserById(administratorId);
+
+        if (administrator == null ||
+            !administrator.IsActive ||
+            !administrator.IsAdmin)
+        {
+            SetMessage(
+                "La cuenta administrativa no está disponible.",
+                false);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    private async Task LoadData()
+    {
+        if (!await CanManageBadges())
+        {
+            badges.Clear();
+            users.Clear();
+
+            return;
+        }
+
+        users = UsersController.GetUsers()
+            .Where(user => user.Role == "User")
+            .OrderBy(user => user.Name)
+            .ToList();
+
+        badges = BadgesController.GetBadges()
+            .OrderByDescending(badge => badge.AwardedDate)
+            .ThenByDescending(badge => badge.Id)
+            .ToList();
+    }
+
+    private string GetUserName(int id)
+    {
+        return users.FirstOrDefault(
+            user => user.Id == id)?.Name
+            ?? $"Usuario {id}";
+    }
+
+    private void OpenForm()
+    {
+        userId = 0;
+
+        badgeName = string.Empty;
+
+        description = string.Empty;
+
+        badgeType = "Positiva";
+
+        message = string.Empty;
+
+        badgeToDelete = null;
+
+        showForm = true;
+    }
+
+    private void CloseForm()
+    {
+        showForm = false;
+    }
+
+    private async Task SaveBadge()
+    {
+        if (!await CanManageBadges())
+        {
+            return;
+        }
+
+        var user = UsersController.GetUserById(userId);
+
+        if (user == null ||
+            user.Role != "User" ||
+            !user.IsActive ||
+            string.IsNullOrWhiteSpace(badgeName) ||
+            string.IsNullOrWhiteSpace(description) ||
+            badgeName.Trim().Length > 150 ||
+            description.Trim().Length > 255 ||
+            (badgeType != "Positiva" &&
+             badgeType != "Negativa"))
+        {
+            SetMessage(
+                "Completa correctamente todos los campos.",
+                false);
+
+            return;
+        }
+
+        string[] automaticBadgeNames =
+        {
+            "Primera visita",
+            "Constancia",
+            "Meta cumplida",
+            "Meta incumplida",
+            "Baja asistencia",
+            "Progreso desactualizado"
+        };
+
+        if (automaticBadgeNames.Any(name =>
+            string.Equals(
+                name,
+                badgeName.Trim(),
+                StringComparison.OrdinalIgnoreCase)))
+        {
+            SetMessage(
+                "Esta insignia pertenece a las reglas automáticas.",
+                false);
+
+            return;
+        }
+
+        if (BadgesController.HasBadge(userId, badgeName))
+        {
+            SetMessage(
+                "El usuario ya posee esta insignia.",
+                false);
+
+            return;
+        }
+
+        bool result = BadgesController.AwardBadge(
+            userId,
+            badgeName,
+            description,
+            badgeType);
+
+        if (result)
+        {
+            CloseForm();
+
+            await LoadData();
+
+            SetMessage(
+                "Insignia asignada correctamente.",
+                true);
+        }
+        else
+        {
+            SetMessage(
+                "No se pudo asignar la insignia.",
+                false);
+        }
+    }
+
+    private void ConfirmDelete(Badge badge)
+    {
+        badgeToDelete = badge;
+
+        showForm = false;
+
+        message = string.Empty;
+    }
+
+    private void CancelDelete()
+    {
+        badgeToDelete = null;
+    }
+
+    private async Task DeleteBadge()
+    {
+        if (!await CanManageBadges() ||
+            badgeToDelete == null)
+        {
+            return;
+        }
+
+        bool result = BadgesController.DeleteBadge(
+            badgeToDelete.Id);
+
+        badgeToDelete = null;
+
+        await LoadData();
+
+        SetMessage(
+            result
+                ? "Insignia eliminada correctamente."
+                : "No se pudo eliminar la insignia.",
+            result);
+    }
+
+    private async Task EvaluateAllBadges()
+    {
+        if (!await CanManageBadges())
+        {
+            return;
+        }
+
+        try
+        {
+            var activeUsers = UsersController.GetUsers()
+                .Where(user =>
+                    user.Role == "User" &&
+                    user.IsActive)
+                .ToList();
+
+            foreach (var user in activeUsers)
+            {
+                BadgeRulesController.EvaluateUserBadges(
+                    user.Id);
+            }
+
+            await LoadData();
+
+            SetMessage(
+                $"Evaluación finalizada para {activeUsers.Count} usuarios.",
+                true);
+        }
+        catch
+        {
+            await LoadData();
+
+            SetMessage(
+                "La evaluación no pudo completarse. Revisa las insignias registradas.",
+                false);
+        }
+    }
+
+    private void SetMessage(
+        string text,
+        bool isSuccess)
+    {
+        message = text;
+
+        success = isSuccess;
+    }
+}

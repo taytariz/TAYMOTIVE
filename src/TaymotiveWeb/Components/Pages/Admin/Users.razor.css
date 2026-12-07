@@ -1,0 +1,94 @@
+.admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.admin-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+    padding: 15px;
+    background: #fff0f6;
+    border: 1px solid #ecd0de;
+    border-radius: 12px;
+    color: #593348;
+}
+
+.admin-summary input {
+    max-width: 300px;
+}
+
+.admin-form {
+    background: #fff7fb;
+    border: 1px solid #ecd0de;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.admin-form h3 {
+    color: #a83d73;
+    font-size: 21px;
+    margin-bottom: 20px;
+}
+
+.admin-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.admin-form-grid label {
+    display: block;
+    font-weight: 600;
+    color: #593348;
+    margin-bottom: 6px;
+}
+
+.table thead th {
+    background: #f8dce9;
+    color: #593348;
+    border-bottom: 2px solid #ecd0de;
+    white-space: nowrap;
+    padding: 14px;
+}
+
+.table tbody td {
+    padding: 12px;
+    vertical-align: middle;
+}
+
+.table tbody tr:hover {
+    background: #fff0f6;
+}
+
+.btn-outline-primary {
+    color: #a83d73;
+    border-color: #c95f94;
+}
+
+.btn-outline-primary:hover {
+    background: #c95f94;
+    border-color: #c95f94;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .admin-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-summary input {
+        max-width: 100%;
+    }
+
+    .admin-form {
+        padding: 15px;
+    }
+}

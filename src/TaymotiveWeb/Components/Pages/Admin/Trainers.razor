@@ -1,0 +1,441 @@
+@page "/admin/entrenadores"
+
+@attribute [Authorize(Roles = "Admin")]
+
+@using TaymotiveWeb.Services
+
+@inject TrainersController TrainersController
+@inject UsersController UsersController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Entrenadores - TAYMOTIVE</PageTitle>
+
+<div class="tay-card">
+
+    <h1>Gestión de entrenadores</h1>
+
+    <p class="text-muted">
+        Administra los entrenadores de TAYMOTIVE.
+    </p>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="@messageClass">
+            @message
+        </div>
+    }
+
+    <div class="admin-toolbar">
+
+        <button class="tay-button"
+                @onclick="NewTrainer">
+            + Registrar entrenador
+        </button>
+
+        <button class="btn btn-outline-secondary"
+                @onclick="LoadTrainers">
+            Actualizar
+        </button>
+
+    </div>
+
+    <div class="admin-summary">
+
+        <strong>
+            Total de entrenadores: @trainers.Count
+        </strong>
+
+        <input class="form-control"
+               placeholder="Buscar entrenador..."
+               @bind="search"
+               @bind:event="oninput" />
+
+    </div>
+
+    @if (showForm)
+    {
+        <div class="admin-form">
+
+            <h3>
+                @(editingId == 0
+                    ? "Registrar entrenador"
+                    : "Modificar entrenador")
+            </h3>
+
+            <div class="admin-form-grid">
+
+                <div>
+                    <label>Nombre completo</label>
+
+                    <input class="form-control"
+                           maxlength="150"
+                           @bind="name" />
+                </div>
+
+                <div>
+                    <label>Edad</label>
+
+                    <input type="number"
+                           class="form-control"
+                           min="1"
+                           @bind="age" />
+                </div>
+
+                <div>
+                    <label>Peso (kg)</label>
+
+                    <input type="number"
+                           class="form-control"
+                           min="0.01"
+                           step="0.01"
+                           @bind="weight" />
+                </div>
+
+                <div>
+                    <label>Altura (m)</label>
+
+                    <input type="number"
+                           class="form-control"
+                           min="0.01"
+                           step="0.01"
+                           @bind="height" />
+                </div>
+
+                <div>
+                    <label>Especialidad</label>
+
+                    <input class="form-control"
+                           maxlength="100"
+                           @bind="specialty" />
+                </div>
+
+                <div>
+                    <label>
+                        <input type="checkbox"
+                               class="form-check-input"
+                               @bind="isPersonalTrainer" />
+
+                        Entrenador personal
+                    </label>
+                </div>
+
+            </div>
+
+            <div class="admin-toolbar">
+
+                <button class="tay-button"
+                        @onclick="SaveTrainer">
+                    Guardar
+                </button>
+
+                <button class="btn btn-secondary"
+                        @onclick="Cancel">
+                    Cancelar
+                </button>
+
+            </div>
+
+        </div>
+    }
+
+    @if (deleteId > 0)
+    {
+        <div class="alert alert-warning">
+
+            <p>¿Deseas eliminar este entrenador?</p>
+
+            <button class="btn btn-danger"
+                    @onclick="ConfirmDelete">
+                Confirmar eliminación
+            </button>
+
+            <button class="btn btn-secondary"
+                    @onclick="CancelDelete">
+                Cancelar
+            </button>
+
+        </div>
+    }
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Nombre</th>
+                    <th>Edad</th>
+                    <th>Peso</th>
+                    <th>Altura</th>
+                    <th>Especialidad</th>
+                    <th>Personal</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                @foreach (Trainer trainer in FilteredTrainers)
+                {
+                    <tr>
+                        <td>@trainer.Id</td>
+                        <td>@trainer.Name</td>
+                        <td>@trainer.Age</td>
+                        <td>@trainer.Weight.ToString("F2") kg</td>
+                        <td>@trainer.Height.ToString("F2") m</td>
+                        <td>@trainer.Specialty</td>
+
+                        <td>
+                            @(trainer.IsPersonalTrainer ? "Sí" : "No")
+                        </td>
+
+                        <td>
+
+                            <button class="btn btn-sm btn-outline-primary"
+                                    @onclick="() => EditTrainer(trainer.Id)">
+                                Modificar
+                            </button>
+
+                            <button class="btn btn-sm btn-outline-danger"
+                                    @onclick="() => RequestDelete(trainer.Id)">
+                                Eliminar
+                            </button>
+
+                        </td>
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+        @if (!FilteredTrainers.Any())
+        {
+            <p>No se encontraron entrenadores.</p>
+        }
+
+    </div>
+
+</div>
+
+@code {
+
+    private List<Trainer> trainers = new();
+
+    private string search = string.Empty;
+    private string message = string.Empty;
+    private string messageClass = string.Empty;
+
+    private bool showForm;
+    private int editingId;
+    private int deleteId;
+
+    private string name = string.Empty;
+    private int age = 25;
+    private double weight = 65;
+    private double height = 1.65;
+    private string specialty = string.Empty;
+    private bool isPersonalTrainer;
+
+    private IEnumerable<Trainer> FilteredTrainers =>
+        trainers.Where(trainer =>
+            string.IsNullOrWhiteSpace(search) ||
+            trainer.Name.Contains(
+                search,
+                StringComparison.OrdinalIgnoreCase) ||
+            trainer.Specialty.Contains(
+                search,
+                StringComparison.OrdinalIgnoreCase));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadTrainers();
+    }
+
+    private async Task<bool> CheckAccess()
+    {
+        bool authorized = await AdminAccess.IsAuthorizedAsync(
+            Authentication,
+            UsersController);
+
+        if (!authorized)
+        {
+            trainers.Clear();
+            Cancel();
+            deleteId = 0;
+
+            Navigation.NavigateTo(
+                "/acceso-denegado",
+                forceLoad: true);
+        }
+
+        return authorized;
+    }
+
+    private async Task LoadTrainers()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        trainers = TrainersController.GetTrainers()
+            .OrderBy(trainer => trainer.Id)
+            .ToList();
+    }
+
+    private void NewTrainer()
+    {
+        Cancel();
+
+        message = string.Empty;
+        deleteId = 0;
+        showForm = true;
+    }
+
+    private async Task EditTrainer(int id)
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        Trainer? trainer =
+            TrainersController.GetTrainerById(id);
+
+        if (trainer == null)
+        {
+            ShowMessage("Entrenador no encontrado.", false);
+            return;
+        }
+
+        editingId = trainer.Id;
+        name = trainer.Name;
+        age = trainer.Age;
+        weight = trainer.Weight;
+        height = trainer.Height;
+        specialty = trainer.Specialty;
+        isPersonalTrainer = trainer.IsPersonalTrainer;
+
+        message = string.Empty;
+        deleteId = 0;
+        showForm = true;
+    }
+
+    private async Task SaveTrainer()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(name) ||
+            string.IsNullOrWhiteSpace(specialty) ||
+            name.Length > 150 ||
+            specialty.Length > 100 ||
+            age <= 0 ||
+            !double.IsFinite(weight) ||
+            !double.IsFinite(height) ||
+            weight <= 0 ||
+            height <= 0)
+        {
+            ShowMessage(
+                "Completa correctamente todos los campos.",
+                false);
+
+            return;
+        }
+
+        bool result;
+
+        if (editingId == 0)
+        {
+            result = TrainersController.RegisterTrainer(
+                name,
+                age,
+                weight,
+                height,
+                specialty,
+                isPersonalTrainer);
+        }
+        else
+        {
+            result = TrainersController.UpdateTrainer(
+                editingId,
+                name,
+                age,
+                weight,
+                height,
+                specialty,
+                isPersonalTrainer);
+        }
+
+        ShowMessage(
+            result
+                ? "Entrenador guardado correctamente."
+                : "No se pudo guardar el entrenador.",
+            result);
+
+        if (result)
+        {
+            Cancel();
+            await LoadTrainers();
+        }
+    }
+
+    private void RequestDelete(int id)
+    {
+        Cancel();
+        message = string.Empty;
+        deleteId = id;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        bool result =
+            TrainersController.DeleteTrainer(deleteId);
+
+        deleteId = 0;
+
+        ShowMessage(
+            result
+                ? "Entrenador eliminado correctamente."
+                : "No se pudo eliminar el entrenador.",
+            result);
+
+        await LoadTrainers();
+    }
+
+    private void CancelDelete()
+    {
+        deleteId = 0;
+    }
+
+    private void Cancel()
+    {
+        showForm = false;
+        editingId = 0;
+        name = string.Empty;
+        age = 25;
+        weight = 65;
+        height = 1.65;
+        specialty = string.Empty;
+        isPersonalTrainer = false;
+    }
+
+    private void ShowMessage(string text, bool success)
+    {
+        message = text;
+
+        messageClass = success
+            ? "alert alert-success"
+            : "alert alert-danger";
+    }
+}

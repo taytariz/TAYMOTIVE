@@ -1,0 +1,465 @@
+@page "/admin/visitas"
+
+@attribute [Authorize(Roles = "Admin")]
+
+@using TaymotiveWeb.Services
+
+@inject VisitsController VisitsController
+@inject UsersController UsersController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Visitas - TAYMOTIVE</PageTitle>
+
+<div class="tay-card">
+
+    <h1>Gestión de visitas</h1>
+
+    <p class="text-muted">
+        Administra las visitas y la asistencia de los usuarios.
+    </p>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="@messageClass">
+            @message
+        </div>
+    }
+
+    <div class="admin-toolbar">
+
+        <button class="tay-button"
+                @onclick="NewVisit">
+            + Registrar visita
+        </button>
+
+        <button class="btn btn-outline-secondary"
+                @onclick="LoadVisits">
+            Actualizar
+        </button>
+
+    </div>
+
+    <div class="admin-summary">
+
+        <strong>
+            Total de visitas: @visits.Count
+        </strong>
+
+        <input class="form-control"
+               placeholder="Buscar usuario o clase..."
+               @bind="search"
+               @bind:event="oninput" />
+
+    </div>
+
+    @if (showForm)
+    {
+        <div class="admin-form">
+
+            <h3>
+                @(editingId == 0
+                    ? "Registrar visita"
+                    : "Modificar visita")
+            </h3>
+
+            <div class="admin-form-grid">
+
+                <div>
+
+                    <label>Usuario</label>
+
+                    <select class="form-select"
+                            @bind="userId">
+
+                        <option value="0">
+                            Selecciona un usuario
+                        </option>
+
+                        @foreach (User user in users.Where(
+                            u => u.IsActive || u.Id == userId))
+                        {
+                            <option value="@user.Id">
+                                @user.Name
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div>
+
+                    <label>Fecha de visita</label>
+
+                    <input type="date"
+                           class="form-control"
+                           @bind="visitDate"
+                           @bind:format="yyyy-MM-dd" />
+
+                </div>
+
+                <div>
+
+                    <label>Clase o actividad</label>
+
+                    <input class="form-control"
+                           list="classOptions"
+                           maxlength="100"
+                           placeholder="Selecciona o escribe una clase"
+                           @bind="className" />
+
+                    <datalist id="classOptions">
+
+                        <option value="Yoga"></option>
+                        <option value="Spinning"></option>
+                        <option value="CrossFit"></option>
+                        <option value="Funcional"></option>
+                        <option value="Musculacion"></option>
+                        <option value="Entrenamiento libre"></option>
+
+                    </datalist>
+
+                </div>
+
+            </div>
+
+            <div class="admin-toolbar">
+
+                <button class="tay-button"
+                        @onclick="SaveVisit">
+                    Guardar
+                </button>
+
+                <button class="btn btn-secondary"
+                        @onclick="Cancel">
+                    Cancelar
+                </button>
+
+            </div>
+
+        </div>
+    }
+
+    @if (deleteId > 0)
+    {
+        <div class="alert alert-warning">
+
+            <p>¿Deseas eliminar esta visita?</p>
+
+            <button class="btn btn-danger"
+                    @onclick="ConfirmDelete">
+                Confirmar eliminación
+            </button>
+
+            <button class="btn btn-secondary"
+                    @onclick="Cancel">
+                Cancelar
+            </button>
+
+        </div>
+    }
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Fecha</th>
+                    <th>Clase o actividad</th>
+                    <th>Acciones</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (Visit visit in FilteredVisits)
+                {
+                    <tr>
+
+                        <td>@visit.Id</td>
+
+                        <td>
+                            @GetUserName(visit.UserId)
+                        </td>
+
+                        <td>
+                            @visit.VisitDate.ToString("dd/MM/yyyy")
+                        </td>
+
+                        <td>@visit.ClassName</td>
+
+                        <td>
+
+                            <button class="btn btn-sm btn-outline-primary"
+                                    @onclick="() => EditVisit(visit.Id)">
+                                Modificar
+                            </button>
+
+                            <button class="btn btn-sm btn-outline-danger"
+                                    @onclick="() => RequestDelete(visit.Id)">
+                                Eliminar
+                            </button>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+        @if (!FilteredVisits.Any())
+        {
+            <p>No se encontraron visitas.</p>
+        }
+
+    </div>
+
+</div>
+
+@code {
+
+    private List<Visit> visits = new();
+    private List<User> users = new();
+
+    private string search = string.Empty;
+    private string message = string.Empty;
+    private string messageClass = string.Empty;
+
+    private bool showForm;
+
+    private int editingId;
+    private int deleteId;
+    private int userId;
+
+    private string className = string.Empty;
+
+    private DateTime visitDate = DateTime.Today;
+
+    private IEnumerable<Visit> FilteredVisits =>
+        visits.Where(visit =>
+            string.IsNullOrWhiteSpace(search) ||
+            GetUserName(visit.UserId).Contains(
+                search,
+                StringComparison.OrdinalIgnoreCase) ||
+            visit.ClassName.Contains(
+                search,
+                StringComparison.OrdinalIgnoreCase) ||
+            users.Any(user =>
+                user.Id == visit.UserId &&
+                user.Username.Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase)));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadVisits();
+    }
+
+    private async Task<bool> CheckAccess()
+    {
+        bool authorized = await AdminAccess.IsAuthorizedAsync(
+            Authentication,
+            UsersController);
+
+        if (!authorized)
+        {
+            visits.Clear();
+            users.Clear();
+
+            Cancel();
+
+            Navigation.NavigateTo(
+                "/acceso-denegado",
+                forceLoad: true);
+        }
+
+        return authorized;
+    }
+
+    private async Task LoadVisits()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        users = UsersController.GetUsers()
+            .Where(user => user.Role == "User")
+            .OrderBy(user => user.Name)
+            .ToList();
+
+        visits = VisitsController.GetVisits()
+            .OrderByDescending(visit => visit.VisitDate)
+            .ThenByDescending(visit => visit.Id)
+            .ToList();
+    }
+
+    private string GetUserName(int id)
+    {
+        User? user = users.FirstOrDefault(
+            item => item.Id == id);
+
+        return user?.Name ?? "Usuario no identificado";
+    }
+
+    private void NewVisit()
+    {
+        Cancel();
+
+        message = string.Empty;
+        showForm = true;
+    }
+
+    private async Task EditVisit(int id)
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        Visit? visit =
+            VisitsController.GetVisitById(id);
+
+        if (visit == null)
+        {
+            ShowMessage(
+                "Visita no encontrada.",
+                false);
+
+            return;
+        }
+
+        Cancel();
+
+        editingId = visit.Id;
+        userId = visit.UserId;
+        visitDate = visit.VisitDate;
+        className = visit.ClassName;
+
+        message = string.Empty;
+        showForm = true;
+    }
+
+    private async Task SaveVisit()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        User? user =
+            UsersController.GetUserById(userId);
+
+        if (user == null ||
+            user.Role != "User" ||
+            !user.IsActive)
+        {
+            ShowMessage(
+                "Selecciona un usuario activo.",
+                false);
+
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(className) ||
+            className.Trim().Length > 100 ||
+            visitDate == default ||
+            visitDate.Date > DateTime.Today)
+        {
+            ShowMessage(
+                "Completa correctamente los datos de la visita.",
+                false);
+
+            return;
+        }
+
+        bool result;
+
+        if (editingId == 0)
+        {
+            result = VisitsController.RegisterVisit(
+                userId,
+                visitDate,
+                className);
+        }
+        else
+        {
+            result = VisitsController.UpdateVisit(
+                editingId,
+                userId,
+                visitDate,
+                className);
+        }
+
+        ShowMessage(
+            result
+                ? "Visita guardada correctamente."
+                : "No se pudo guardar la visita. Verifica que no exista un registro duplicado.",
+            result);
+
+        if (result)
+        {
+            Cancel();
+
+            await LoadVisits();
+        }
+    }
+
+    private void RequestDelete(int id)
+    {
+        Cancel();
+
+        message = string.Empty;
+        deleteId = id;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        bool result =
+            VisitsController.DeleteVisit(deleteId);
+
+        deleteId = 0;
+
+        ShowMessage(
+            result
+                ? "Visita eliminada correctamente."
+                : "No se pudo eliminar la visita.",
+            result);
+
+        await LoadVisits();
+    }
+
+    private void Cancel()
+    {
+        showForm = false;
+
+        editingId = 0;
+        deleteId = 0;
+        userId = 0;
+
+        className = string.Empty;
+        visitDate = DateTime.Today;
+    }
+
+    private void ShowMessage(string text, bool success)
+    {
+        message = text;
+
+        messageClass = success
+            ? "alert alert-success"
+            : "alert alert-danger";
+    }
+}

@@ -1,0 +1,888 @@
+@page "/admin/objetivos"
+
+@attribute [Authorize(Roles = "Admin")]
+
+@using TaymotiveWeb.Services
+
+@inject FitnessGoalsController GoalsController
+@inject UsersController UsersController
+@inject VisitsController VisitsController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Objetivos - TAYMOTIVE</PageTitle>
+
+<div class="tay-card">
+
+    <h1>Gestión de objetivos</h1>
+
+    <p class="text-muted">
+        Administra las metas y el progreso de los usuarios.
+    </p>
+
+    @if (!string.IsNullOrWhiteSpace(message))
+    {
+        <div class="@messageClass">
+            @message
+        </div>
+    }
+
+    <div class="admin-toolbar">
+
+        <button class="tay-button"
+                @onclick="NewGoal">
+            + Registrar objetivo
+        </button>
+
+        <button class="btn btn-outline-secondary"
+                @onclick="LoadGoals">
+            Actualizar
+        </button>
+
+        <button class="btn btn-outline-primary"
+                @onclick="UpdateVisitGoals">
+            Actualizar metas de asistencia
+        </button>
+
+    </div>
+
+    <div class="admin-summary">
+
+        <strong>
+            Total de objetivos: @goals.Count
+        </strong>
+
+        <input class="form-control"
+               placeholder="Buscar usuario u objetivo..."
+               @bind="search"
+               @bind:event="oninput" />
+
+    </div>
+
+    <div class="row g-3 my-3">
+
+        <div class="col-md-4">
+            <div class="border rounded p-3">
+                <strong>En progreso</strong>
+                <h3>
+                    @goals.Count(g => !g.IsCompleted &&
+                        g.EndDate.Date >= DateTime.Today)
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="border rounded p-3">
+                <strong>Completados</strong>
+                <h3 class="text-success">
+                    @goals.Count(g => g.IsCompleted)
+                </h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="border rounded p-3">
+                <strong>Vencidos</strong>
+                <h3 class="text-danger">
+                    @goals.Count(g => !g.IsCompleted &&
+                        g.EndDate.Date < DateTime.Today)
+                </h3>
+            </div>
+        </div>
+
+    </div>
+
+    @if (showForm)
+    {
+        <div class="admin-form">
+
+            <h3>
+                @(editingId == 0
+                    ? "Registrar objetivo"
+                    : "Modificar objetivo")
+            </h3>
+
+            <div class="admin-form-grid">
+
+                <div>
+
+                    <label>Usuario</label>
+
+                    <select class="form-select"
+                            @bind="userId"
+                            disabled="@(editingId > 0)">
+
+                        <option value="0">
+                            Selecciona un usuario
+                        </option>
+
+                        @foreach (User user in users.Where(
+                            u => u.IsActive || u.Id == userId))
+                        {
+                            <option value="@user.Id">
+                                @user.Name
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div>
+
+                    <label>Tipo de objetivo</label>
+
+                    <input class="form-control"
+                           list="goalOptions"
+                           maxlength="100"
+                           @bind="goalType" />
+
+                    <datalist id="goalOptions">
+
+                        <option value="Bajar de peso"></option>
+
+                        <option value="Aumentar masa muscular"></option>
+
+                        <option value="Aumentar visitas"></option>
+
+                        <option value="Mejorar resistencia"></option>
+
+                        <option value="Aumentar fuerza"></option>
+
+                    </datalist>
+
+                </div>
+
+                <div>
+
+                    <label>Valor inicial</label>
+
+                    <input type="number"
+                           class="form-control"
+                           min="0"
+                           step="0.01"
+                           @bind="initialValue" />
+
+                </div>
+
+                <div>
+
+                    <label>Valor objetivo</label>
+
+                    <input type="number"
+                           class="form-control"
+                           min="0"
+                           step="0.01"
+                           @bind="targetValue" />
+
+                </div>
+
+                <div>
+
+                    <label>Fecha de inicio</label>
+
+                    <input type="date"
+                           class="form-control"
+                           @bind="startDate"
+                           @bind:format="yyyy-MM-dd" />
+
+                </div>
+
+                <div>
+
+                    <label>Fecha de vencimiento</label>
+
+                    <input type="date"
+                           class="form-control"
+                           @bind="endDate"
+                           @bind:format="yyyy-MM-dd" />
+
+                </div>
+
+            </div>
+
+            <div class="admin-toolbar">
+
+                <button class="tay-button"
+                        @onclick="SaveGoal">
+                    Guardar
+                </button>
+
+                <button class="btn btn-secondary"
+                        @onclick="Cancel">
+                    Cancelar
+                </button>
+
+            </div>
+
+        </div>
+    }
+
+    @if (progressId > 0)
+    {
+        <div class="admin-form">
+
+            <h3>Actualizar progreso</h3>
+
+            <p>@progressGoalName</p>
+
+            <div class="admin-form-grid">
+
+                <div>
+
+                    <label>Valor actual</label>
+
+                    <input type="number"
+                           class="form-control"
+                           min="0"
+                           step="0.01"
+                           @bind="currentValue" />
+
+                </div>
+
+            </div>
+
+            <div class="admin-toolbar">
+
+                <button class="tay-button"
+                        @onclick="SaveProgress">
+                    Guardar progreso
+                </button>
+
+                <button class="btn btn-secondary"
+                        @onclick="Cancel">
+                    Cancelar
+                </button>
+
+            </div>
+
+        </div>
+    }
+
+    @if (deleteId > 0)
+    {
+        <div class="alert alert-warning">
+
+            <p>¿Deseas eliminar este objetivo?</p>
+
+            <button class="btn btn-danger"
+                    @onclick="ConfirmDelete">
+                Confirmar eliminación
+            </button>
+
+            <button class="btn btn-secondary"
+                    @onclick="Cancel">
+                Cancelar
+            </button>
+
+        </div>
+    }
+
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+
+                <tr>
+                    <th>ID</th>
+                    <th>Usuario</th>
+                    <th>Objetivo</th>
+                    <th>Inicial</th>
+                    <th>Actual</th>
+                    <th>Meta</th>
+                    <th>Inicio</th>
+                    <th>Vencimiento</th>
+                    <th>Progreso</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                @foreach (FitnessGoal goal in FilteredGoals)
+                {
+                    <tr>
+
+                        <td>@goal.Id</td>
+
+                        <td>@GetUserName(goal.UserId)</td>
+
+                        <td>@goal.GoalType</td>
+
+                        <td>@goal.InitialValue.ToString("F2")</td>
+
+                        <td>@goal.CurrentValue.ToString("F2")</td>
+
+                        <td>@goal.TargetValue.ToString("F2")</td>
+
+                        <td>
+                            @goal.StartDate.ToString("dd/MM/yyyy")
+                        </td>
+
+                        <td>
+                            @goal.EndDate.ToString("dd/MM/yyyy")
+                        </td>
+
+                        <td style="min-width: 120px;">
+
+                            <div class="progress"
+                                 style="height: 12px;">
+
+                                <div class="progress-bar"
+                                     role="progressbar"
+                                     aria-label="Progreso del objetivo"
+                                     aria-valuenow="@goal.CalculateProgress()"
+                                     aria-valuemin="0"
+                                     aria-valuemax="100"
+                                     style="@GetProgressStyle(goal)">
+                                </div>
+
+                            </div>
+
+                            <small>
+                                @goal.CalculateProgress().ToString("F1")%
+                            </small>
+
+                        </td>
+
+                        <td>
+
+                            <span class="@GetStatusClass(goal)">
+                                @GetStatus(goal)
+                            </span>
+
+                        </td>
+
+                        <td style="min-width: 220px;">
+
+                            <button class="btn btn-sm btn-outline-primary"
+                                    @onclick="() => EditGoal(goal.Id)">
+                                Modificar
+                            </button>
+
+                            <button class="btn btn-sm btn-outline-success"
+                                    disabled="@IsVisitGoal(goal.GoalType)"
+                                    @onclick="() => EditProgress(goal.Id)">
+                                Progreso
+                            </button>
+
+                            <button class="btn btn-sm btn-outline-danger"
+                                    @onclick="() => RequestDelete(goal.Id)">
+                                Eliminar
+                            </button>
+
+                        </td>
+
+                    </tr>
+                }
+
+            </tbody>
+
+        </table>
+
+        @if (!FilteredGoals.Any())
+        {
+            <p>No se encontraron objetivos.</p>
+        }
+
+    </div>
+
+</div>
+
+@code {
+
+    private List<FitnessGoal> goals = new();
+    private List<User> users = new();
+
+    private string search = string.Empty;
+    private string message = string.Empty;
+    private string messageClass = string.Empty;
+
+    private bool showForm;
+
+    private int editingId;
+    private int deleteId;
+    private int progressId;
+    private int userId;
+
+    private string goalType = string.Empty;
+    private string progressGoalName = string.Empty;
+
+    private double initialValue;
+    private double targetValue;
+    private double currentValue;
+
+    private DateTime startDate = DateTime.Today;
+
+    private DateTime endDate =
+        DateTime.Today.AddDays(30);
+
+    private IEnumerable<FitnessGoal> FilteredGoals =>
+        goals.Where(goal =>
+            string.IsNullOrWhiteSpace(search) ||
+            GetUserName(goal.UserId).Contains(
+                search,
+                StringComparison.OrdinalIgnoreCase) ||
+            goal.GoalType.Contains(
+                search,
+                StringComparison.OrdinalIgnoreCase) ||
+            users.Any(user =>
+                user.Id == goal.UserId &&
+                user.Username.Contains(
+                    search,
+                    StringComparison.OrdinalIgnoreCase)));
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadGoals();
+    }
+
+    private async Task<bool> CheckAccess()
+    {
+        bool authorized =
+            await AdminAccess.IsAuthorizedAsync(
+                Authentication,
+                UsersController);
+
+        if (!authorized)
+        {
+            goals.Clear();
+            users.Clear();
+
+            Cancel();
+
+            Navigation.NavigateTo(
+                "/acceso-denegado",
+                forceLoad: true);
+        }
+
+        return authorized;
+    }
+
+    private async Task LoadGoals()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        users = UsersController.GetUsers()
+            .Where(user => user.Role == "User")
+            .OrderBy(user => user.Name)
+            .ToList();
+
+        goals = GoalsController.GetGoals()
+            .OrderBy(goal => goal.EndDate)
+            .ThenBy(goal => goal.Id)
+            .ToList();
+    }
+
+    private string GetUserName(int id)
+    {
+        User? user = users.FirstOrDefault(
+            item => item.Id == id);
+
+        return user?.Name ?? "Usuario no identificado";
+    }
+
+    private static bool IsVisitGoal(string type)
+    {
+        return string.Equals(
+            type.Trim(),
+            "Aumentar visitas",
+            StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static string GetStatus(FitnessGoal goal)
+    {
+        if (goal.IsCompleted)
+        {
+            return "Completado";
+        }
+
+        if (goal.EndDate.Date < DateTime.Today)
+        {
+            return "Vencido";
+        }
+
+        if (goal.StartDate.Date > DateTime.Today)
+        {
+            return "Pendiente";
+        }
+
+        return "En progreso";
+    }
+
+    private static string GetStatusClass(FitnessGoal goal)
+    {
+        if (goal.IsCompleted)
+        {
+            return "badge bg-success";
+        }
+
+        if (goal.EndDate.Date < DateTime.Today)
+        {
+            return "badge bg-danger";
+        }
+
+        if (goal.StartDate.Date > DateTime.Today)
+        {
+            return "badge bg-secondary";
+        }
+
+        return "badge bg-warning text-dark";
+    }
+
+    private static string GetProgressStyle(FitnessGoal goal)
+    {
+        string progress = goal.CalculateProgress()
+            .ToString(
+                "F2",
+                System.Globalization.CultureInfo.InvariantCulture);
+
+        string color = goal.IsCompleted
+            ? "#198754"
+            : "#c95f94";
+
+        return $"width: {progress}%; background-color: {color};";
+    }
+
+    private void NewGoal()
+    {
+        Cancel();
+
+        message = string.Empty;
+        showForm = true;
+    }
+
+    private async Task EditGoal(int id)
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        FitnessGoal? goal =
+            GoalsController.GetGoalById(id);
+
+        if (goal == null)
+        {
+            ShowMessage(
+                "Objetivo no encontrado.",
+                false);
+
+            return;
+        }
+
+        Cancel();
+
+        editingId = goal.Id;
+        userId = goal.UserId;
+        goalType = goal.GoalType;
+
+        initialValue = goal.InitialValue;
+        targetValue = goal.TargetValue;
+
+        startDate = goal.StartDate;
+        endDate = goal.EndDate;
+
+        message = string.Empty;
+        showForm = true;
+    }
+
+    private async Task SaveGoal()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        User? user =
+            UsersController.GetUserById(userId);
+
+        if (user == null ||
+            user.Role != "User" ||
+            !user.IsActive)
+        {
+            ShowMessage(
+                "Selecciona un usuario activo.",
+                false);
+
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(goalType) ||
+            goalType.Trim().Length > 100 ||
+            !double.IsFinite(initialValue) ||
+            !double.IsFinite(targetValue) ||
+            initialValue < 0 ||
+            targetValue < 0 ||
+            startDate == default ||
+            endDate == default ||
+            endDate.Date < startDate.Date)
+        {
+            ShowMessage(
+                "Completa correctamente los datos del objetivo.",
+                false);
+
+            return;
+        }
+
+        if (Math.Abs(targetValue - initialValue) < 0.000001)
+        {
+            ShowMessage(
+                "El valor objetivo debe ser diferente del valor inicial.",
+                false);
+
+            return;
+        }
+
+        if (IsVisitGoal(goalType) &&
+            (initialValue != 0 ||
+             targetValue <= 0 ||
+             targetValue != Math.Truncate(targetValue)))
+        {
+            ShowMessage(
+                "Para aumentar visitas, utiliza un valor inicial de cero y una meta entera positiva.",
+                false);
+
+            return;
+        }
+
+        bool result;
+
+        if (editingId == 0)
+        {
+            result = GoalsController.RegisterGoal(
+                userId,
+                goalType,
+                initialValue,
+                targetValue,
+                startDate,
+                endDate);
+        }
+        else
+        {
+            FitnessGoal? existingGoal =
+                GoalsController.GetGoalById(editingId);
+
+            if (existingGoal == null ||
+                existingGoal.UserId != userId)
+            {
+                ShowMessage(
+                    "El objetivo ya no está disponible.",
+                    false);
+
+                return;
+            }
+
+            result = GoalsController.UpdateGoal(
+                editingId,
+                userId,
+                goalType,
+                initialValue,
+                targetValue,
+                startDate,
+                endDate);
+        }
+
+        if (!result)
+        {
+            ShowMessage(
+                "No se pudo guardar el objetivo.",
+                false);
+
+            return;
+        }
+
+        bool updateVisits = IsVisitGoal(goalType);
+
+        Cancel();
+
+        if (updateVisits)
+        {
+            await UpdateVisitGoals();
+        }
+        else
+        {
+            ShowMessage(
+                "Objetivo guardado correctamente.",
+                true);
+
+            await LoadGoals();
+        }
+    }
+
+    private async Task EditProgress(int id)
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        FitnessGoal? goal =
+            GoalsController.GetGoalById(id);
+
+        if (goal == null)
+        {
+            ShowMessage(
+                "Objetivo no encontrado.",
+                false);
+
+            return;
+        }
+
+        if (IsVisitGoal(goal.GoalType))
+        {
+            ShowMessage(
+                "Las metas de asistencia se actualizan mediante las visitas registradas.",
+                false);
+
+            return;
+        }
+
+        Cancel();
+
+        progressId = goal.Id;
+        progressGoalName = goal.GoalType;
+        currentValue = goal.CurrentValue;
+
+        message = string.Empty;
+    }
+
+    private async Task SaveProgress()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        FitnessGoal? goal =
+            GoalsController.GetGoalById(progressId);
+
+        if (goal == null ||
+            IsVisitGoal(goal.GoalType))
+        {
+            ShowMessage(
+                "No se puede modificar este progreso manualmente.",
+                false);
+
+            return;
+        }
+
+        if (!double.IsFinite(currentValue) ||
+            currentValue < 0)
+        {
+            ShowMessage(
+                "Ingresa un valor actual válido.",
+                false);
+
+            return;
+        }
+
+        bool result =
+            GoalsController.UpdateGoalProgress(
+                progressId,
+                currentValue);
+
+        ShowMessage(
+            result
+                ? "Progreso actualizado correctamente."
+                : "No se pudo actualizar el progreso.",
+            result);
+
+        if (result)
+        {
+            Cancel();
+
+            await LoadGoals();
+        }
+    }
+
+    private async Task UpdateVisitGoals()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        try
+        {
+            GoalsController.UpdateAllVisitGoals(
+                VisitsController);
+
+            ShowMessage(
+                "Objetivos de asistencia actualizados correctamente.",
+                true);
+        }
+        catch (InvalidOperationException)
+        {
+            ShowMessage(
+                "No se pudieron actualizar todos los objetivos de asistencia.",
+                false);
+        }
+
+        await LoadGoals();
+    }
+
+    private void RequestDelete(int id)
+    {
+        Cancel();
+
+        message = string.Empty;
+        deleteId = id;
+    }
+
+    private async Task ConfirmDelete()
+    {
+        if (!await CheckAccess())
+        {
+            return;
+        }
+
+        bool result =
+            GoalsController.DeleteGoal(deleteId);
+
+        deleteId = 0;
+
+        ShowMessage(
+            result
+                ? "Objetivo eliminado correctamente."
+                : "No se pudo eliminar el objetivo.",
+            result);
+
+        await LoadGoals();
+    }
+
+    private void Cancel()
+    {
+        showForm = false;
+
+        editingId = 0;
+        deleteId = 0;
+        progressId = 0;
+        userId = 0;
+
+        goalType = string.Empty;
+        progressGoalName = string.Empty;
+
+        initialValue = 0;
+        targetValue = 0;
+        currentValue = 0;
+
+        startDate = DateTime.Today;
+        endDate = DateTime.Today.AddDays(30);
+    }
+
+    private void ShowMessage(string text, bool success)
+    {
+        message = text;
+
+        messageClass = success
+            ? "alert alert-success"
+            : "alert alert-danger";
+    }
+}

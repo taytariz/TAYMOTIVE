@@ -1,4 +1,5 @@
-﻿<div class="tay-menu-brand">
+﻿
+<div class="tay-menu-brand">
 
     <h2>TAYMOTIVE</h2>
 
@@ -11,9 +12,7 @@
     <NavLink href="/"
              Match="NavLinkMatch.All"
              class="tay-nav-link">
-
         Inicio
-
     </NavLink>
 
     <AuthorizeView Roles="Admin">
@@ -24,37 +23,45 @@
                 ADMINISTRACIÓN
             </p>
 
-            <span class="tay-nav-pending">
+            <NavLink href="/admin/usuarios"
+                     class="tay-nav-link">
                 Usuarios
-            </span>
+            </NavLink>
 
-            <span class="tay-nav-pending">
+            <NavLink href="/admin/entrenadores"
+                     class="tay-nav-link">
                 Entrenadores
-            </span>
+            </NavLink>
 
-            <span class="tay-nav-pending">
+            <NavLink href="/admin/rutinas"
+                     class="tay-nav-link">
                 Rutinas
-            </span>
+            </NavLink>
 
-            <span class="tay-nav-pending">
+            <NavLink href="/admin/mediciones"
+                     class="tay-nav-link">
                 Mediciones
-            </span>
+            </NavLink>
 
-            <span class="tay-nav-pending">
+            <NavLink href="/admin/visitas"
+                     class="tay-nav-link">
                 Visitas
-            </span>
+            </NavLink>
 
-            <span class="tay-nav-pending">
+            <NavLink href="/admin/objetivos"
+                     class="tay-nav-link">
                 Objetivos
-            </span>
+            </NavLink>
 
-            <span class="tay-nav-pending">
+            <NavLink href="/admin/insignias"
+                     class="tay-nav-link">
                 Insignias
-            </span>
+            </NavLink>
 
-            <span class="tay-nav-pending">
+            <NavLink href="/admin/reportes"
+                     class="tay-nav-link">
                 Reportes
-            </span>
+            </NavLink>
 
         </Authorized>
 

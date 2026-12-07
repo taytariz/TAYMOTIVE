@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Linq;
 using System.Collections.Generic;
 using Moq;
@@ -375,8 +375,7 @@ namespace TaymotiveTests
 
             Assert.Equal(initialCount, badges.Count);
 
-            Assert.Single(badges.Where(
-                b => b.Name == "Constancia"));
+            Assert.Single(badges, b => b.Name == "Constancia");
         }
 
         [Fact]
@@ -399,9 +398,7 @@ namespace TaymotiveTests
 
             Assert.True(HasBadge("Meta incumplida"));
 
-            Badge badge = Assert.Single(
-                badges.Where(
-                    b => b.Name == "Meta incumplida"));
+            Badge badge = Assert.Single(badges, b => b.Name == "Meta incumplida");
 
             Assert.Equal("Negativa", badge.BadgeType);
         }

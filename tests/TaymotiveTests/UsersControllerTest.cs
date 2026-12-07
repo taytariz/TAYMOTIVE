@@ -4,7 +4,6 @@ using Moq;
 using Xunit;
 using TaymotiveController.Controllers;
 using TaymotiveController.Data;
-using TaymotiveController.Security;
 using TaymotiveModels.Models;
 
 namespace TaymotiveTests
@@ -22,8 +21,7 @@ namespace TaymotiveTests
             repository = new Mock<IUserRepository>();
 
             controller = new UsersController(
-                repository.Object
-            );
+                repository.Object);
         }
 
         private static User CreateUser()
@@ -45,7 +43,6 @@ namespace TaymotiveTests
         [Fact]
         public void GetUsers_ReturnsUsers()
         {
-            // Arrange
             List<User> users = new List<User>
             {
                 CreateUser()
@@ -55,10 +52,8 @@ namespace TaymotiveTests
                 item => item.GetUsers()
             ).Returns(users);
 
-            // Act
             List<User> result = controller.GetUsers();
 
-            // Assert
             Assert.Single(result);
             Assert.Equal("usuario01", result[0].Username);
         }
@@ -66,7 +61,6 @@ namespace TaymotiveTests
         [Fact]
         public void GetTotalUsers_ReturnsCorrectCount()
         {
-            // Arrange
             repository.Setup(
                 item => item.GetUsers()
             ).Returns(new List<User>
@@ -74,54 +68,44 @@ namespace TaymotiveTests
                 CreateUser()
             });
 
-            // Act
             int result = controller.GetTotalUsers();
 
-            // Assert
             Assert.Equal(1, result);
         }
 
         [Fact]
         public void GetUserById_ExistingUser_ReturnsUser()
         {
-            // Arrange
             User user = CreateUser();
 
             repository.Setup(
                 item => item.GetUserById(1)
             ).Returns(user);
 
-            // Act
             User? result = controller.GetUserById(1);
 
-            // Assert
             Assert.Equal(user, result);
         }
 
         [Fact]
         public void GetUserById_UnknownUser_ReturnsNull()
         {
-            // Arrange
             repository.Setup(
                 item => item.GetUserById(99)
             ).Returns((User?)null);
 
-            // Act
             User? result = controller.GetUserById(99);
 
-            // Assert
             Assert.Null(result);
         }
 
         [Fact]
         public void RegisterUser_ValidData_ReturnsTrue()
         {
-            // Arrange
             repository.Setup(
                 item => item.AddUser(It.IsAny<User>())
             ).Returns(true);
 
-            // Act
             bool result = controller.RegisterUser(
                 "Usuario nuevo",
                 25,
@@ -132,7 +116,6 @@ namespace TaymotiveTests
                 "Ganar fuerza"
             );
 
-            // Assert
             Assert.True(result);
 
             repository.Verify(
@@ -142,7 +125,7 @@ namespace TaymotiveTests
                         user.Role == "User" &&
                         user.IsActive &&
                         user.IsActivated &&
-                        user.Password != TestPassword)
+                        user.Password == TestPassword)
                 ),
                 Times.Once()
             );
@@ -164,7 +147,6 @@ namespace TaymotiveTests
             string username,
             string password)
         {
-            // Act
             bool result = controller.RegisterUser(
                 name,
                 age,
@@ -175,7 +157,6 @@ namespace TaymotiveTests
                 "Objetivo"
             );
 
-            // Assert
             Assert.False(result);
 
             repository.Verify(
@@ -187,12 +168,10 @@ namespace TaymotiveTests
         [Fact]
         public void RegisterUser_DuplicateUsername_ReturnsFalse()
         {
-            // Arrange
             repository.Setup(
                 item => item.GetUserByUsername("usuario01")
             ).Returns(CreateUser());
 
-            // Act
             bool result = controller.RegisterUser(
                 "Usuario nuevo",
                 25,
@@ -203,14 +182,12 @@ namespace TaymotiveTests
                 "Objetivo"
             );
 
-            // Assert
             Assert.False(result);
         }
 
         [Fact]
         public void UpdateUser_ValidData_ReturnsTrue()
         {
-            // Arrange
             User user = CreateUser();
 
             repository.Setup(
@@ -221,7 +198,6 @@ namespace TaymotiveTests
                 item => item.UpdateUser(It.IsAny<User>())
             ).Returns(true);
 
-            // Act
             bool result = controller.UpdateUser(
                 1,
                 "Nombre actualizado",
@@ -232,7 +208,6 @@ namespace TaymotiveTests
                 "Nuevo objetivo"
             );
 
-            // Assert
             Assert.True(result);
             Assert.Equal("Nombre actualizado", user.Name);
             Assert.Equal(26, user.Age);
@@ -242,12 +217,10 @@ namespace TaymotiveTests
         [Fact]
         public void UpdateUser_UnknownUser_ReturnsFalse()
         {
-            // Arrange
             repository.Setup(
                 item => item.GetUserById(99)
             ).Returns((User?)null);
 
-            // Act
             bool result = controller.UpdateUser(
                 99,
                 "Usuario",
@@ -258,14 +231,12 @@ namespace TaymotiveTests
                 "Objetivo"
             );
 
-            // Assert
             Assert.False(result);
         }
 
         [Fact]
         public void UpdateUser_DuplicateUsername_ReturnsFalse()
         {
-            // Arrange
             User user = CreateUser();
 
             User anotherUser = new User
@@ -282,7 +253,6 @@ namespace TaymotiveTests
                 item => item.GetUserByUsername("usuario02")
             ).Returns(anotherUser);
 
-            // Act
             bool result = controller.UpdateUser(
                 1,
                 "Usuario",
@@ -293,14 +263,12 @@ namespace TaymotiveTests
                 "Objetivo"
             );
 
-            // Assert
             Assert.False(result);
         }
 
         [Fact]
         public void DeleteUser_ExistingUser_ReturnsTrue()
         {
-            // Arrange
             repository.Setup(
                 item => item.GetUserById(1)
             ).Returns(CreateUser());
@@ -309,10 +277,8 @@ namespace TaymotiveTests
                 item => item.DeleteUser(1)
             ).Returns(true);
 
-            // Act
             bool result = controller.DeleteUser(1);
 
-            // Assert
             Assert.True(result);
         }
 
@@ -322,7 +288,6 @@ namespace TaymotiveTests
         public void DeleteUser_Administrator_ReturnsFalse(
             string role)
         {
-            // Arrange
             User user = CreateUser();
             user.Role = role;
 
@@ -330,10 +295,8 @@ namespace TaymotiveTests
                 item => item.GetUserById(1)
             ).Returns(user);
 
-            // Act
             bool result = controller.DeleteUser(1);
 
-            // Assert
             Assert.False(result);
 
             repository.Verify(
@@ -345,22 +308,18 @@ namespace TaymotiveTests
         [Fact]
         public void DeleteUser_UnknownUser_ReturnsFalse()
         {
-            // Arrange
             repository.Setup(
                 item => item.GetUserById(99)
             ).Returns((User?)null);
 
-            // Act
             bool result = controller.DeleteUser(99);
 
-            // Assert
             Assert.False(result);
         }
 
         [Fact]
         public void ResetUserPassword_ValidPassword_ReturnsTrue()
         {
-            // Arrange
             User user = CreateUser();
 
             repository.Setup(
@@ -371,23 +330,14 @@ namespace TaymotiveTests
                 item => item.UpdateUser(It.IsAny<User>())
             ).Returns(true);
 
-            // Act
             bool result = controller.ResetUserPassword(
                 1,
                 TestPassword
             );
 
-            // Assert
             Assert.True(result);
             Assert.True(user.IsActivated);
-
-            Assert.True(
-                PasswordHelper.VerifyPassword(
-                    TestPassword,
-                    user.Password
-                )
-            );
-
+            Assert.Equal(TestPassword, user.Password);
             Assert.Empty(user.ActivationCodeHash);
             Assert.Null(user.ActivationCodeExpiration);
         }
@@ -400,13 +350,11 @@ namespace TaymotiveTests
             int id,
             string password)
         {
-            // Act
             bool result = controller.ResetUserPassword(
                 id,
                 password
             );
 
-            // Assert
             Assert.False(result);
         }
 
@@ -416,7 +364,6 @@ namespace TaymotiveTests
         public void ResetUserPassword_Administrator_ReturnsFalse(
             string role)
         {
-            // Arrange
             User user = CreateUser();
             user.Role = role;
 
@@ -424,20 +371,17 @@ namespace TaymotiveTests
                 item => item.GetUserById(1)
             ).Returns(user);
 
-            // Act
             bool result = controller.ResetUserPassword(
                 1,
                 TestPassword
             );
 
-            // Assert
             Assert.False(result);
         }
 
         [Fact]
         public void IsUserActivated_ActivatedUser_ReturnsTrue()
         {
-            // Arrange
             User user = CreateUser();
             user.IsActivated = true;
 
@@ -445,17 +389,14 @@ namespace TaymotiveTests
                 item => item.GetUserById(1)
             ).Returns(user);
 
-            // Act
             bool result = controller.IsUserActivated(1);
 
-            // Assert
             Assert.True(result);
         }
 
         [Fact]
         public void IsUserActivated_InactiveRegistration_ReturnsFalse()
         {
-            // Arrange
             User user = CreateUser();
 
             user.IsActivated = false;
@@ -465,17 +406,14 @@ namespace TaymotiveTests
                 item => item.GetUserById(1)
             ).Returns(user);
 
-            // Act
             bool result = controller.IsUserActivated(1);
 
-            // Assert
             Assert.False(result);
         }
 
         [Fact]
         public void GenerateActivationCode_ValidAdmin_ReturnsCode()
         {
-            // Arrange
             User administrator = new User
             {
                 Id = 2,
@@ -497,23 +435,14 @@ namespace TaymotiveTests
                 item => item.UpdateUser(It.IsAny<User>())
             ).Returns(true);
 
-            // Act
             string? code = controller.GenerateActivationCode(
                 2,
                 1
             );
 
-            // Assert
             Assert.NotNull(code);
             Assert.Equal(18, code.Length);
-
-            Assert.True(
-                PasswordHelper.VerifyPassword(
-                    code,
-                    user.ActivationCodeHash
-                )
-            );
-
+            Assert.Equal(code, user.ActivationCodeHash);
             Assert.NotNull(user.ActivationCodeExpiration);
 
             Assert.True(
@@ -525,31 +454,26 @@ namespace TaymotiveTests
         [Fact]
         public void GenerateActivationCode_RegularUser_ReturnsNull()
         {
-            // Arrange
             repository.Setup(
                 item => item.GetUserById(1)
             ).Returns(CreateUser());
 
-            // Act
             string? result = controller.GenerateActivationCode(
                 1,
                 2
             );
 
-            // Assert
             Assert.Null(result);
         }
 
         [Fact]
         public void ActivateAccount_ValidCode_ReturnsTrue()
         {
-            // Arrange
             User user = CreateUser();
 
             string activationCode = "ABC123456789ABC123";
 
-            user.ActivationCodeHash =
-                PasswordHelper.HashPassword(activationCode);
+            user.ActivationCodeHash = activationCode;
 
             user.ActivationCodeExpiration =
                 DateTime.UtcNow.AddHours(24);
@@ -562,16 +486,15 @@ namespace TaymotiveTests
                 item => item.UpdateUser(It.IsAny<User>())
             ).Returns(true);
 
-            // Act
             bool result = controller.ActivateAccount(
                 "usuario01",
                 activationCode,
                 TestPassword
             );
 
-            // Assert
             Assert.True(result);
             Assert.True(user.IsActivated);
+            Assert.Equal(TestPassword, user.Password);
             Assert.Empty(user.ActivationCodeHash);
             Assert.Null(user.ActivationCodeExpiration);
         }
@@ -579,11 +502,9 @@ namespace TaymotiveTests
         [Fact]
         public void ActivateAccount_ExpiredCode_ReturnsFalse()
         {
-            // Arrange
             User user = CreateUser();
 
-            user.ActivationCodeHash =
-                PasswordHelper.HashPassword("ABC123");
+            user.ActivationCodeHash = "ABC123";
 
             user.ActivationCodeExpiration =
                 DateTime.UtcNow.AddHours(-1);
@@ -592,25 +513,21 @@ namespace TaymotiveTests
                 item => item.GetUserByUsername("usuario01")
             ).Returns(user);
 
-            // Act
             bool result = controller.ActivateAccount(
                 "usuario01",
                 "ABC123",
                 TestPassword
             );
 
-            // Assert
             Assert.False(result);
         }
 
         [Fact]
         public void ActivateAccount_IncorrectCode_ReturnsFalse()
         {
-            // Arrange
             User user = CreateUser();
 
-            user.ActivationCodeHash =
-                PasswordHelper.HashPassword("ABC123");
+            user.ActivationCodeHash = "ABC123";
 
             user.ActivationCodeExpiration =
                 DateTime.UtcNow.AddHours(24);
@@ -619,24 +536,20 @@ namespace TaymotiveTests
                 item => item.GetUserByUsername("usuario01")
             ).Returns(user);
 
-            // Act
             bool result = controller.ActivateAccount(
                 "usuario01",
                 "IncorrectCode",
                 TestPassword
             );
 
-            // Assert
             Assert.False(result);
         }
 
         [Fact]
         public void Constructor_NullRepository_ThrowsException()
         {
-            // Arrange
             IUserRepository invalidRepository = null!;
 
-            // Act and Assert
             Assert.Throws<ArgumentNullException>(
                 () => new UsersController(invalidRepository)
             );

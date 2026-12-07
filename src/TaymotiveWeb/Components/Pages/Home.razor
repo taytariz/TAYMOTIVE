@@ -1,7 +1,141 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+@attribute [Authorize]
 
-<h1>Hello, world!</h1>
+@inject ReportsController Reports
 
-Welcome to your new app.
+<PageTitle>Inicio | TAYMOTIVE</PageTitle>
+
+<div class="tay-welcome">
+
+    <h1>Bienvenido a TAYMOTIVE</h1>
+
+    <p>
+        Tu espacio para alcanzar nuevas metas.
+    </p>
+
+</div>
+
+<AuthorizeView Roles="Admin">
+
+    <Authorized>
+
+        <h2 class="tay-section-title">
+            Resumen del gimnasio
+        </h2>
+
+        @if (report != null)
+        {
+            <div class="tay-dashboard">
+
+                <div class="tay-card">
+
+                    <p>Usuarios</p>
+
+                    <h2>@report.TotalUsers</h2>
+
+                </div>
+
+                <div class="tay-card">
+
+                    <p>Entrenadores</p>
+
+                    <h2>@report.TotalTrainers</h2>
+
+                </div>
+
+                <div class="tay-card">
+
+                    <p>Rutinas</p>
+
+                    <h2>@report.TotalRoutines</h2>
+
+                </div>
+
+                <div class="tay-card">
+
+                    <p>Mediciones</p>
+
+                    <h2>@report.TotalMeasurements</h2>
+
+                </div>
+
+                <div class="tay-card">
+
+                    <p>Visitas</p>
+
+                    <h2>@report.TotalVisits</h2>
+
+                </div>
+
+            </div>
+        }
+
+    </Authorized>
+
+</AuthorizeView>
+
+<AuthorizeView Roles="User">
+
+    <Authorized>
+
+        <div class="tay-card">
+
+            <h2>Mi entrenamiento</h2>
+
+            <p>
+                Consulta tus rutinas, objetivos,
+                mediciones y progreso personal.
+            </p>
+
+            <p>
+                Cada entrenamiento es un paso
+                hacia tu mejor versión.
+            </p>
+
+        </div>
+
+    </Authorized>
+
+</AuthorizeView>
+
+<AuthorizeView Roles="PaymentAdmin">
+
+    <Authorized>
+
+        <div class="tay-card">
+
+            <h2>Administración de pagos</h2>
+
+            <p>
+                Gestiona las mensualidades,
+                facturas y vencimientos.
+            </p>
+
+        </div>
+
+    </Authorized>
+
+</AuthorizeView>
+
+@code {
+    [CascadingParameter]
+    private Task<AuthenticationState> AuthenticationStateTask
+    {
+        get;
+        set;
+    } = default!;
+
+    private GeneralReport? report;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authenticationState =
+            await AuthenticationStateTask;
+
+        if (authenticationState.User.IsInRole("Admin"))
+        {
+            report = Reports.GetGeneralReport();
+        }
+    }
+}

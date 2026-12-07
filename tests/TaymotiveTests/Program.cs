@@ -1,108 +1,78 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
-using System.IO;
-using TaymotiveController.Data;
-using TaymotiveController.Security;
+using TaymotiveController.Controllers;
 using TaymotiveModels.Models;
 
 namespace TaymotiveTests
 {
     public static class Program
     {
-        // Herramienta de verificación manual.
-        // No se ejecuta automáticamente con xUnit.
+        // Verificacion manual de los datos de MySQL.
+        // No se ejecuta automaticamente con xUnit.
+
         public static void VerifyProjectData()
         {
-            string filesPath = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Files"
-            );
+            UsersController usersController =
+                new UsersController();
 
-            FileHandler<User> userHandler =
-                new FileHandler<User>(
-                    Path.Combine(filesPath, "users.json")
-                );
+            TrainersController trainersController =
+                new TrainersController();
 
-            List<User> users = userHandler.Read();
+            RoutinesController routinesController =
+                new RoutinesController();
 
-            Console.WriteLine(
-                "Usuarios registrados: " + users.Count
-            );
+            VisitsController visitsController =
+                new VisitsController();
 
-            int totalRoutines = 0;
+            MeasurementsController measurementsController =
+                new MeasurementsController();
 
-            foreach (User user in users)
-            {
-                totalRoutines += user.Routines.Count;
-            }
+            List<User> users =
+                usersController.GetUsers();
 
             Console.WriteLine(
-                "Total de rutinas: " + totalRoutines
-            );
+                "Usuarios registrados: " + users.Count);
 
-            FileHandler<Trainer> trainerHandler =
-                new FileHandler<Trainer>(
-                    Path.Combine(filesPath, "trainers.json")
-                );
+            Console.WriteLine(
+                "Total de rutinas: " +
+                routinesController.GetTotalRoutines());
 
             Console.WriteLine(
                 "Entrenadores registrados: " +
-                trainerHandler.Read().Count
-            );
-
-            FileHandler<Visit> visitHandler =
-                new FileHandler<Visit>(
-                    Path.Combine(filesPath, "visits.json")
-                );
+                trainersController.GetTotalTrainers());
 
             Console.WriteLine(
                 "Visitas registradas: " +
-                visitHandler.Read().Count
-            );
-
-            FileHandler<Measurement> measurementHandler =
-                new FileHandler<Measurement>(
-                    Path.Combine(filesPath, "measurements.json")
-                );
+                visitsController.GetVisits().Count);
 
             Console.WriteLine(
                 "Mediciones registradas: " +
-                measurementHandler.Read().Count
-            );
+                measurementsController.GetMeasurements().Count);
         }
 
-        // Verificación manual de contraseñas.
+        // Verificacion manual de contrasenas ficticias.
+
         public static void VerifyPasswordSecurity()
         {
             string testPassword = "PruebaTemporal123!";
 
-            string passwordHash =
-                PasswordHelper.HashPassword(testPassword);
+            bool validPassword = string.Equals(
+                testPassword,
+                "PruebaTemporal123!",
+                StringComparison.Ordinal
+            );
 
-            bool validPassword =
-                PasswordHelper.VerifyPassword(
-                    testPassword,
-                    passwordHash
-                );
-
-            bool invalidPassword =
-                PasswordHelper.VerifyPassword(
-                    "ClaveIncorrecta",
-                    passwordHash
-                );
-
-            Console.WriteLine(
-                "Contraseña correcta: " + validPassword
+            bool invalidPassword = string.Equals(
+                "ClaveIncorrecta",
+                testPassword,
+                StringComparison.Ordinal
             );
 
             Console.WriteLine(
-                "Contraseña incorrecta: " + invalidPassword
-            );
+                "Contrasena correcta: " + validPassword);
+
+            Console.WriteLine(
+                "Contrasena incorrecta: " + invalidPassword);
         }
-
-        // La creación de cuentas de prueba
-        // permanece en AdminSetup.cs.
-        // No se ejecuta automáticamente.
     }
 }

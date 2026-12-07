@@ -1,6 +1,57 @@
-﻿<Router AppAssembly="typeof(Program).Assembly" NotFoundPage="typeof(Pages.NotFound)">
+﻿<Router AppAssembly="typeof(Program).Assembly"
+        NotFoundPage="typeof(Pages.NotFound)">
+
     <Found Context="routeData">
-        <RouteView RouteData="routeData" DefaultLayout="typeof(Layout.MainLayout)" />
-        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+
+        <AuthorizeRouteView
+            RouteData="routeData"
+            DefaultLayout="typeof(Layout.MainLayout)">
+
+            <NotAuthorized Context="routeAuth">
+
+                <AuthorizeView Context="userAuth">
+
+                    <Authorized>
+
+                        <div class="tay-card">
+
+                            <h1>Acceso denegado</h1>
+
+                            <p>
+                                No tienes permisos para acceder
+                                a esta sección.
+                            </p>
+
+                            <a href="/" class="tay-button">
+                                Volver al inicio
+                            </a>
+
+                        </div>
+
+                    </Authorized>
+
+                    <NotAuthorized>
+
+                        <RedirectToLogin />
+
+                    </NotAuthorized>
+
+                </AuthorizeView>
+
+            </NotAuthorized>
+
+            <Authorizing>
+
+                <p>Verificando acceso...</p>
+
+            </Authorizing>
+
+        </AuthorizeRouteView>
+
+        <FocusOnNavigate
+            RouteData="routeData"
+            Selector="h1" />
+
     </Found>
+
 </Router>

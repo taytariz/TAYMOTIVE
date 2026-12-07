@@ -1,6 +1,5 @@
 using System;
 using TaymotiveController.Data;
-using TaymotiveController.Security;
 using TaymotiveModels.Models;
 
 namespace TaymotiveController.Controllers
@@ -9,19 +8,16 @@ namespace TaymotiveController.Controllers
     {
         private readonly IUserRepository repository;
 
-        // Constructor para MySQL.
         public ProfileController()
             : this(new UserRepository())
         {
         }
 
-        // Compatibilidad temporal con Windows Forms.
         public ProfileController(string filePath)
             : this(new FileUserRepository(filePath))
         {
         }
 
-        // Inyeccion de dependencias.
         public ProfileController(IUserRepository repository)
         {
             this.repository = repository
@@ -29,7 +25,6 @@ namespace TaymotiveController.Controllers
                     nameof(repository));
         }
 
-        // Consultar informacion del usuario.
         public User? GetUserProfile(int userId)
         {
             if (userId <= 0)
@@ -40,7 +35,6 @@ namespace TaymotiveController.Controllers
             return repository.GetUserById(userId);
         }
 
-        // Cambiar la contrasena de la cuenta autenticada.
         public bool ChangePassword(
             User currentUser,
             string currentPassword,
@@ -50,13 +44,13 @@ namespace TaymotiveController.Controllers
                 currentUser.Id <= 0 ||
                 string.IsNullOrWhiteSpace(currentPassword) ||
                 string.IsNullOrWhiteSpace(newPassword) ||
-                newPassword.Length < 12)
+                newPassword.Length < 8)
             {
                 return false;
             }
 
-            User? user = repository.GetUserById(
-                currentUser.Id);
+            User? user =
+                repository.GetUserById(currentUser.Id);
 
             if (user == null ||
                 !user.IsActive ||
@@ -73,27 +67,23 @@ namespace TaymotiveController.Controllers
                 return false;
             }
 
-            bool validPassword =
-                PasswordHelper.VerifyPassword(
-                    currentPassword,
-                    user.Password);
-
-            if (!validPassword)
+            if (!string.Equals(
+                currentPassword,
+                user.Password,
+                StringComparison.Ordinal))
             {
                 return false;
             }
 
-            // Evitar reutilizar la contrasena actual.
-            if (PasswordHelper.VerifyPassword(
+            if (string.Equals(
                 newPassword,
-                user.Password))
+                user.Password,
+                StringComparison.Ordinal))
             {
                 return false;
             }
 
-            // Guardar la nueva contrasena mediante hash.
-            user.Password =
-                PasswordHelper.HashPassword(newPassword);
+            user.Password = newPassword;
 
             return repository.UpdateUser(user);
         }

@@ -1,23 +1,77 @@
 ﻿@inherits LayoutComponentBase
 
-<div class="page">
-    <div class="sidebar">
-        <NavMenu />
-    </div>
+<div class="tay-page">
 
-    <main>
-        <div class="top-row px-4">
-            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
-        </div>
+    <AuthorizeView>
 
-        <article class="content px-4">
+        <Authorized>
+
+            <aside class="tay-sidebar">
+
+                <NavMenu />
+
+            </aside>
+
+        </Authorized>
+
+    </AuthorizeView>
+
+    <main class="tay-main">
+
+        <header class="tay-header">
+
+            <span>TAYMOTIVE V2</span>
+
+            <AuthorizeView Context="session">
+
+                <Authorized>
+
+                    <div class="tay-session">
+
+                        <strong>
+                            @session.User.Identity?.Name
+                        </strong>
+
+                        <form method="post"
+                              action="/auth/logout">
+
+                            <AntiforgeryToken />
+
+                            <button type="submit"
+                                    class="tay-logout">
+
+                                Cerrar sesión
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </Authorized>
+
+            </AuthorizeView>
+
+        </header>
+
+        <article class="tay-content">
+
             @Body
+
         </article>
+
     </main>
+
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    An unhandled error has occurred.
-    <a href="." class="reload">Reload</a>
-    <span class="dismiss">🗙</span>
+
+    Ocurrió un error inesperado.
+
+    <a href="." class="reload">
+        Recargar
+    </a>
+
+    <span class="dismiss">×</span>
+
 </div>

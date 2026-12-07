@@ -3,7 +3,6 @@ using Moq;
 using Xunit;
 using TaymotiveController.Controllers;
 using TaymotiveController.Data;
-using TaymotiveController.Security;
 using TaymotiveModels.Models;
 
 namespace TaymotiveTests
@@ -20,9 +19,7 @@ namespace TaymotiveTests
                 Id = 1,
                 Name = "Usuario de prueba",
                 Username = "usuario01",
-                Password = PasswordHelper.HashPassword(
-                    TestPassword
-                ),
+                Password = TestPassword,
                 Role = "User",
                 IsActive = true,
                 IsActivated = true
@@ -32,7 +29,6 @@ namespace TaymotiveTests
         [Fact]
         public void ValidateUser_CorrectCredentials_ReturnsTrue()
         {
-            // Arrange
             User user = CreateUser();
 
             Mock<IUserRepository> repository =
@@ -45,13 +41,11 @@ namespace TaymotiveTests
             LoginController controller =
                 new LoginController(repository.Object);
 
-            // Act
             bool result = controller.ValidateUser(
                 "usuario01",
                 TestPassword
             );
 
-            // Assert
             Assert.True(result);
             Assert.NotNull(controller.CurrentUser);
             Assert.Equal(user, controller.CurrentUser);
@@ -60,7 +54,6 @@ namespace TaymotiveTests
         [Fact]
         public void ValidateUser_IncorrectPassword_ReturnsFalse()
         {
-            // Arrange
             User user = CreateUser();
 
             Mock<IUserRepository> repository =
@@ -73,13 +66,11 @@ namespace TaymotiveTests
             LoginController controller =
                 new LoginController(repository.Object);
 
-            // Act
             bool result = controller.ValidateUser(
                 "usuario01",
                 "IncorrectPassword"
             );
 
-            // Assert
             Assert.False(result);
             Assert.Null(controller.CurrentUser);
         }
@@ -87,7 +78,6 @@ namespace TaymotiveTests
         [Fact]
         public void ValidateUser_UserNotFound_ReturnsFalse()
         {
-            // Arrange
             Mock<IUserRepository> repository =
                 new Mock<IUserRepository>();
 
@@ -98,13 +88,11 @@ namespace TaymotiveTests
             LoginController controller =
                 new LoginController(repository.Object);
 
-            // Act
             bool result = controller.ValidateUser(
                 "unknown",
                 TestPassword
             );
 
-            // Assert
             Assert.False(result);
             Assert.Null(controller.CurrentUser);
         }
@@ -118,27 +106,23 @@ namespace TaymotiveTests
             string username,
             string password)
         {
-            // Arrange
             Mock<IUserRepository> repository =
                 new Mock<IUserRepository>();
 
             LoginController controller =
                 new LoginController(repository.Object);
 
-            // Act
             bool result = controller.ValidateUser(
                 username,
                 password
             );
 
-            // Assert
             Assert.False(result);
             Assert.Null(controller.CurrentUser);
 
             repository.Verify(
                 item => item.GetUserByUsername(
-                    It.IsAny<string>()
-                ),
+                    It.IsAny<string>()),
                 Times.Never()
             );
         }
@@ -146,7 +130,6 @@ namespace TaymotiveTests
         [Fact]
         public void ValidateUser_InactiveAccount_ReturnsFalse()
         {
-            // Arrange
             User user = CreateUser();
 
             user.IsActive = false;
@@ -161,13 +144,11 @@ namespace TaymotiveTests
             LoginController controller =
                 new LoginController(repository.Object);
 
-            // Act
             bool result = controller.ValidateUser(
                 "usuario01",
                 TestPassword
             );
 
-            // Assert
             Assert.False(result);
             Assert.Null(controller.CurrentUser);
         }
@@ -175,7 +156,6 @@ namespace TaymotiveTests
         [Fact]
         public void ValidateUser_AccountWithoutPassword_ReturnsFalse()
         {
-            // Arrange
             User user = CreateUser();
 
             user.Password = string.Empty;
@@ -191,13 +171,11 @@ namespace TaymotiveTests
             LoginController controller =
                 new LoginController(repository.Object);
 
-            // Act
             bool result = controller.ValidateUser(
                 "usuario01",
                 TestPassword
             );
 
-            // Assert
             Assert.False(result);
             Assert.Null(controller.CurrentUser);
         }
@@ -205,7 +183,6 @@ namespace TaymotiveTests
         [Fact]
         public void Logout_AuthenticatedUser_ClearsCurrentUser()
         {
-            // Arrange
             User user = CreateUser();
 
             Mock<IUserRepository> repository =
@@ -223,20 +200,16 @@ namespace TaymotiveTests
                 TestPassword
             ));
 
-            // Act
             controller.Logout();
 
-            // Assert
             Assert.Null(controller.CurrentUser);
         }
 
         [Fact]
         public void Constructor_NullRepository_ThrowsException()
         {
-            // Arrange
             IUserRepository repository = null!;
 
-            // Act and Assert
             Assert.Throws<ArgumentNullException>(
                 () => new LoginController(repository)
             );
@@ -245,7 +218,6 @@ namespace TaymotiveTests
         [Fact]
         public void ValidateUser_FailedLogin_ClearsPreviousSession()
         {
-            // Arrange
             User user = CreateUser();
 
             Mock<IUserRepository> repository =
@@ -263,13 +235,11 @@ namespace TaymotiveTests
                 TestPassword
             ));
 
-            // Act
             bool result = controller.ValidateUser(
                 "usuario01",
                 "IncorrectPassword"
             );
 
-            // Assert
             Assert.False(result);
             Assert.Null(controller.CurrentUser);
         }

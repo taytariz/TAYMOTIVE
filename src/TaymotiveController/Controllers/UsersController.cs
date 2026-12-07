@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Security.Cryptography;
 using TaymotiveController.Data;
-using TaymotiveController.Security;
 using TaymotiveModels.Models;
 
 namespace TaymotiveController.Controllers
@@ -11,46 +10,38 @@ namespace TaymotiveController.Controllers
     {
         private readonly IUserRepository repository;
 
-        // Constructor para la version web con MySQL.
         public UsersController()
             : this(new UserRepository())
         {
         }
 
-        // Compatibilidad temporal con V1.
         public UsersController(string filePath)
             : this(new FileUserRepository(filePath))
         {
         }
 
-        // Inyeccion de dependencias para testing.
         public UsersController(IUserRepository repository)
         {
             this.repository = repository
                 ?? throw new ArgumentNullException(
-                    nameof(repository)
-                );
+                    nameof(repository));
         }
 
-        // Obtener todos los usuarios.
         public List<User> GetUsers()
         {
             return repository.GetUsers();
         }
 
-        // Obtener la cantidad total de usuarios.
         public int GetTotalUsers()
         {
             return GetUsers().Count;
         }
 
-        // Buscar un usuario por su ID.
         public User? GetUserById(int id)
         {
             return repository.GetUserById(id);
         }
 
-        // Registrar un nuevo usuario.
         public bool RegisterUser(
             string name,
             int age,
@@ -66,7 +57,7 @@ namespace TaymotiveController.Controllers
                 age <= 0 ||
                 weight <= 0 ||
                 height <= 0 ||
-                password.Length < 12)
+                password.Length < 8)
             {
                 return false;
             }
@@ -84,7 +75,7 @@ namespace TaymotiveController.Controllers
                 weight,
                 height,
                 username.Trim(),
-                PasswordHelper.HashPassword(password),
+                password,
                 goal.Trim()
             );
 
@@ -95,7 +86,6 @@ namespace TaymotiveController.Controllers
             return repository.AddUser(newUser);
         }
 
-        // Modificar un usuario existente.
         public bool UpdateUser(
             int id,
             string name,
@@ -124,8 +114,7 @@ namespace TaymotiveController.Controllers
 
             User? existingUser =
                 repository.GetUserByUsername(
-                    username.Trim()
-                );
+                    username.Trim());
 
             if (existingUser != null &&
                 existingUser.Id != id)
@@ -143,7 +132,6 @@ namespace TaymotiveController.Controllers
             return repository.UpdateUser(userToUpdate);
         }
 
-        // Generar codigo de activacion.
         public string? GenerateActivationCode(
             int administratorId,
             int userId)
@@ -175,7 +163,6 @@ namespace TaymotiveController.Controllers
                 return null;
             }
 
-            // Generar un codigo de 18 caracteres.
             byte[] randomBytes =
                 RandomNumberGenerator.GetBytes(9);
 
@@ -183,9 +170,7 @@ namespace TaymotiveController.Controllers
                 Convert.ToHexString(randomBytes);
 
             userToActivate.ActivationCodeHash =
-                PasswordHelper.HashPassword(
-                    activationCode
-                );
+                activationCode;
 
             userToActivate.ActivationCodeExpiration =
                 DateTime.UtcNow.AddHours(24);
@@ -198,7 +183,6 @@ namespace TaymotiveController.Controllers
             return activationCode;
         }
 
-        // Activar cuenta con codigo y contrasena.
         public bool ActivateAccount(
             string username,
             string activationCode,
@@ -207,15 +191,14 @@ namespace TaymotiveController.Controllers
             if (string.IsNullOrWhiteSpace(username) ||
                 string.IsNullOrWhiteSpace(activationCode) ||
                 string.IsNullOrWhiteSpace(newPassword) ||
-                newPassword.Length < 12)
+                newPassword.Length < 8)
             {
                 return false;
             }
 
             User? user =
                 repository.GetUserByUsername(
-                    username.Trim()
-                );
+                    username.Trim());
 
             if (user == null ||
                 IsProtectedAccount(user) ||
@@ -239,31 +222,22 @@ namespace TaymotiveController.Controllers
                 return false;
             }
 
-            bool validCode =
-                PasswordHelper.VerifyPassword(
-                    activationCode.Trim(),
-                    user.ActivationCodeHash
-                );
-
-            if (!validCode)
+            if (!string.Equals(
+                activationCode.Trim(),
+                user.ActivationCodeHash,
+                StringComparison.Ordinal))
             {
                 return false;
             }
 
-            user.Password =
-                PasswordHelper.HashPassword(
-                    newPassword
-                );
-
+            user.Password = newPassword;
             user.IsActivated = true;
-
             user.ActivationCodeHash = string.Empty;
             user.ActivationCodeExpiration = null;
 
             return repository.UpdateUser(user);
         }
 
-        // Consultar si un usuario esta activado.
         public bool IsUserActivated(int userId)
         {
             User? user = GetUserById(userId);
@@ -274,19 +248,16 @@ namespace TaymotiveController.Controllers
             }
 
             return user.IsActivated ||
-                !string.IsNullOrWhiteSpace(
-                    user.Password
-                );
+                !string.IsNullOrWhiteSpace(user.Password);
         }
 
-        // Restablecer contrasena.
         public bool ResetUserPassword(
             int userId,
             string newPassword)
         {
             if (userId <= 0 ||
                 string.IsNullOrWhiteSpace(newPassword) ||
-                newPassword.Length < 12)
+                newPassword.Length < 8)
             {
                 return false;
             }
@@ -300,20 +271,14 @@ namespace TaymotiveController.Controllers
                 return false;
             }
 
-            user.Password =
-                PasswordHelper.HashPassword(
-                    newPassword
-                );
-
+            user.Password = newPassword;
             user.IsActivated = true;
-
             user.ActivationCodeHash = string.Empty;
             user.ActivationCodeExpiration = null;
 
             return repository.UpdateUser(user);
         }
 
-        // Eliminar un usuario existente.
         public bool DeleteUser(int id)
         {
             User? userToDelete =
@@ -328,7 +293,6 @@ namespace TaymotiveController.Controllers
             return repository.DeleteUser(id);
         }
 
-        // Proteger cuentas administrativas.
         private static bool IsProtectedAccount(User user)
         {
             return user.IsAdmin ||
@@ -336,8 +300,7 @@ namespace TaymotiveController.Controllers
                 string.Equals(
                     user.Username,
                     "admin",
-                    StringComparison.OrdinalIgnoreCase
-                );
+                    StringComparison.OrdinalIgnoreCase);
         }
     }
 }

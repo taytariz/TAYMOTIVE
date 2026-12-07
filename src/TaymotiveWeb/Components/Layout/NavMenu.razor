@@ -1,30 +1,139 @@
-﻿<div class="top-row ps-3 navbar navbar-dark">
-    <div class="container-fluid">
-        <a class="navbar-brand" href="">TaymotiveWeb</a>
-    </div>
+﻿<div class="tay-menu-brand">
+
+    <h2>TAYMOTIVE</h2>
+
+    <small>Fitness Management</small>
+
 </div>
 
-<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+<nav class="tay-navigation">
 
-<div class="nav-scrollable" onclick="document.querySelector('.navbar-toggler').click()">
-    <nav class="nav flex-column">
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="" Match="NavLinkMatch.All">
-                <span class="bi bi-house-door-fill-nav-menu" aria-hidden="true"></span> Home
-            </NavLink>
-        </div>
+    <NavLink href="/"
+             Match="NavLinkMatch.All"
+             class="tay-nav-link">
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="counter">
-                <span class="bi bi-plus-square-fill-nav-menu" aria-hidden="true"></span> Counter
-            </NavLink>
-        </div>
+        Inicio
 
-        <div class="nav-item px-3">
-            <NavLink class="nav-link" href="weather">
-                <span class="bi bi-list-nested-nav-menu" aria-hidden="true"></span> Weather
-            </NavLink>
-        </div>
-    </nav>
-</div>
+    </NavLink>
 
+    <AuthorizeView Roles="Admin">
+
+        <Authorized>
+
+            <p class="tay-menu-title">
+                ADMINISTRACIÓN
+            </p>
+
+            <span class="tay-nav-pending">
+                Usuarios
+            </span>
+
+            <span class="tay-nav-pending">
+                Entrenadores
+            </span>
+
+            <span class="tay-nav-pending">
+                Rutinas
+            </span>
+
+            <span class="tay-nav-pending">
+                Mediciones
+            </span>
+
+            <span class="tay-nav-pending">
+                Visitas
+            </span>
+
+            <span class="tay-nav-pending">
+                Objetivos
+            </span>
+
+            <span class="tay-nav-pending">
+                Insignias
+            </span>
+
+            <span class="tay-nav-pending">
+                Reportes
+            </span>
+
+        </Authorized>
+
+    </AuthorizeView>
+
+    <AuthorizeView Roles="User">
+
+        <Authorized>
+
+            <p class="tay-menu-title">
+                MI ENTRENAMIENTO
+            </p>
+
+            <span class="tay-nav-pending">
+                Mi perfil
+            </span>
+
+            <span class="tay-nav-pending">
+                Mis rutinas
+            </span>
+
+            <span class="tay-nav-pending">
+                Mis mediciones
+            </span>
+
+            <span class="tay-nav-pending">
+                Mis visitas
+            </span>
+
+            <span class="tay-nav-pending">
+                Mis objetivos
+            </span>
+
+            <span class="tay-nav-pending">
+                Mis insignias
+            </span>
+
+            <span class="tay-nav-pending">
+                Mi progreso
+            </span>
+
+            <span class="tay-nav-pending">
+                Notificaciones
+            </span>
+
+            <span class="tay-nav-pending">
+                Mis pagos
+            </span>
+
+        </Authorized>
+
+    </AuthorizeView>
+
+    <AuthorizeView Roles="PaymentAdmin">
+
+        <Authorized>
+
+            <p class="tay-menu-title">
+                ADMINISTRACIÓN DE PAGOS
+            </p>
+
+            <span class="tay-nav-pending">
+                Mensualidades
+            </span>
+
+            <span class="tay-nav-pending">
+                Registrar pagos
+            </span>
+
+            <span class="tay-nav-pending">
+                Facturación
+            </span>
+
+            <span class="tay-nav-pending">
+                Vencimientos
+            </span>
+
+        </Authorized>
+
+    </AuthorizeView>
+
+</nav>

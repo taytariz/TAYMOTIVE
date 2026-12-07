@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,84 +8,93 @@ namespace TaymotiveController.Controllers
 {
     public class BadgesController
     {
-        private readonly FileHandler<Badge> fileHandler;
+        private readonly IBadgeRepository repository;
 
-        public BadgesController(string filePath)
+        // Constructor para MySQL.
+        public BadgesController()
+            : this(new BadgeRepository())
         {
-            fileHandler = new FileHandler<Badge>(filePath);
         }
 
-        // Obtener todas las insignias
+        // Compatibilidad temporal con Windows Forms.
+        public BadgesController(string filePath)
+            : this(new FileBadgeRepository(filePath))
+        {
+        }
+
+        // Inyeccion de dependencias.
+        public BadgesController(
+            IBadgeRepository repository)
+        {
+            this.repository = repository
+                ?? throw new ArgumentNullException(
+                    nameof(repository));
+        }
+
         public List<Badge> GetBadges()
         {
-            return fileHandler.Read();
+            return repository.GetBadges();
         }
 
-        // Obtener insignias de un usuario
         public List<Badge> GetBadgesByUser(int userId)
         {
-            return fileHandler.Read()
-                .Where(badge => badge.UserId == userId)
-                .OrderByDescending(badge => badge.AwardedDate)
+            if (userId <= 0)
+            {
+                return new List<Badge>();
+            }
+
+            return repository
+                .GetBadgesByUser(userId)
+                .OrderByDescending(b => b.AwardedDate)
+                .ThenByDescending(b => b.Id)
                 .ToList();
         }
 
-        // Buscar insignia por ID
         public Badge? GetBadgeById(int id)
         {
-            return fileHandler.Read()
-                .FirstOrDefault(badge => badge.Id == id);
+            if (id <= 0)
+            {
+                return null;
+            }
+
+            return repository.GetBadgeById(id);
         }
 
-        // Verificar si el usuario tiene una insignia
         public bool HasBadge(int userId, string badgeName)
         {
-            return fileHandler.Read().Any(
-                badge =>
-                    badge.UserId == userId &&
-                    badge.Name.Equals(
-                        badgeName,
-                        StringComparison.OrdinalIgnoreCase)
-            );
+            if (userId <= 0 ||
+                string.IsNullOrWhiteSpace(badgeName))
+            {
+                return false;
+            }
+
+            return repository.HasBadge(
+                userId,
+                badgeName.Trim());
         }
 
-        // Otorgar una insignia
         public bool AwardBadge(
             int userId,
             string name,
             string description,
             string badgeType)
         {
-            if (userId <= 0 ||
-                string.IsNullOrWhiteSpace(name) ||
-                string.IsNullOrWhiteSpace(description) ||
-                string.IsNullOrWhiteSpace(badgeType))
+            if (!IsValidBadge(
+                userId,
+                name,
+                description,
+                badgeType))
             {
                 return false;
             }
 
-            List<Badge> badges = fileHandler.Read();
-
-            // Evitar insignias duplicadas
-            bool alreadyExists = badges.Any(
-                badge =>
-                    badge.UserId == userId &&
-                    badge.Name.Equals(
-                        name.Trim(),
-                        StringComparison.OrdinalIgnoreCase)
-            );
-
-            if (alreadyExists)
+            if (HasBadge(userId, name))
             {
                 return false;
             }
 
-            int newId = badges.Count > 0
-                ? badges.Max(badge => badge.Id) + 1
-                : 1;
-
-            Badge newBadge = new Badge(
-                newId,
+            Badge badge = new Badge(
+                0,
                 userId,
                 name.Trim(),
                 description.Trim(),
@@ -94,32 +102,31 @@ namespace TaymotiveController.Controllers
                 DateTime.Now
             );
 
-            badges.Add(newBadge);
-
-            fileHandler.Save(badges);
-
-            return true;
+            return repository.AddBadge(badge);
         }
 
-        // Eliminar una insignia
         public bool DeleteBadge(int id)
         {
-            List<Badge> badges = fileHandler.Read();
-
-            Badge? badge = badges.FirstOrDefault(
-                item => item.Id == id
-            );
-
-            if (badge == null)
+            if (id <= 0)
             {
                 return false;
             }
 
-            badges.Remove(badge);
+            return repository.DeleteBadge(id);
+        }
 
-            fileHandler.Save(badges);
-
-            return true;
+        private static bool IsValidBadge(
+            int userId,
+            string name,
+            string description,
+            string badgeType)
+        {
+            return userId > 0 &&
+                   !string.IsNullOrWhiteSpace(name) &&
+                   !string.IsNullOrWhiteSpace(description) &&
+                   !string.IsNullOrWhiteSpace(badgeType) &&
+                   name.Trim().Length <= 150 &&
+                   badgeType.Trim().Length <= 50;
         }
     }
 }

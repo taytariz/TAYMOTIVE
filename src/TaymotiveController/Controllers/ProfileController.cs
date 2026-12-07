@@ -1,7 +1,4 @@
-
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using TaymotiveController.Data;
 using TaymotiveController.Security;
 using TaymotiveModels.Models;
@@ -10,14 +7,29 @@ namespace TaymotiveController.Controllers
 {
     public class ProfileController
     {
-        private readonly FileHandler<User> fileHandler;
+        private readonly IUserRepository repository;
 
-        public ProfileController(string filePath)
+        // Constructor para MySQL.
+        public ProfileController()
+            : this(new UserRepository())
         {
-            fileHandler = new FileHandler<User>(filePath);
         }
 
-        // Consultar información del usuario
+        // Compatibilidad temporal con Windows Forms.
+        public ProfileController(string filePath)
+            : this(new FileUserRepository(filePath))
+        {
+        }
+
+        // Inyeccion de dependencias.
+        public ProfileController(IUserRepository repository)
+        {
+            this.repository = repository
+                ?? throw new ArgumentNullException(
+                    nameof(repository));
+        }
+
+        // Consultar informacion del usuario.
         public User? GetUserProfile(int userId)
         {
             if (userId <= 0)
@@ -25,11 +37,10 @@ namespace TaymotiveController.Controllers
                 return null;
             }
 
-            return fileHandler.Read()
-                .FirstOrDefault(user => user.Id == userId);
+            return repository.GetUserById(userId);
         }
 
-        // Cambiar la contraseña de la cuenta autenticada
+        // Cambiar la contrasena de la cuenta autenticada.
         public bool ChangePassword(
             User currentUser,
             string currentPassword,
@@ -44,36 +55,35 @@ namespace TaymotiveController.Controllers
                 return false;
             }
 
-            List<User> users = fileHandler.Read();
-
-            User? user = users.FirstOrDefault(
-                item => item.Id == currentUser.Id &&
-                string.Equals(
-                    item.Username,
-                    currentUser.Username,
-                    StringComparison.OrdinalIgnoreCase
-                )
-            );
+            User? user = repository.GetUserById(
+                currentUser.Id);
 
             if (user == null ||
+                !user.IsActive ||
                 string.IsNullOrWhiteSpace(user.Password))
             {
                 return false;
             }
 
-            // Verificar la contraseña actual
+            if (!string.Equals(
+                user.Username,
+                currentUser.Username,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return false;
+            }
+
             bool validPassword =
                 PasswordHelper.VerifyPassword(
                     currentPassword,
-                    user.Password
-                );
+                    user.Password);
 
             if (!validPassword)
             {
                 return false;
             }
 
-            // Evitar reutilizar la contraseña actual
+            // Evitar reutilizar la contrasena actual.
             if (PasswordHelper.VerifyPassword(
                 newPassword,
                 user.Password))
@@ -81,13 +91,11 @@ namespace TaymotiveController.Controllers
                 return false;
             }
 
-            // Guardar la nueva contraseña cifrada mediante hash
+            // Guardar la nueva contrasena mediante hash.
             user.Password =
                 PasswordHelper.HashPassword(newPassword);
 
-            fileHandler.Save(users);
-
-            return true;
+            return repository.UpdateUser(user);
         }
     }
 }

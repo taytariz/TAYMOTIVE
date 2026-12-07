@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,145 +8,203 @@ namespace TaymotiveController.Controllers
 {
     public class ReportsController
     {
-        private readonly FileHandler<User> usersFile;
-        private readonly FileHandler<Trainer> trainersFile;
-        private readonly FileHandler<Measurement> measurementsFile;
-        private readonly FileHandler<Visit> visitsFile;
+        private readonly IUserRepository userRepository;
+        private readonly ITrainerRepository trainerRepository;
+        private readonly IMeasurementRepository measurementRepository;
+        private readonly IVisitRepository visitRepository;
+        private readonly IRoutineRepository routineRepository;
 
+        // Constructor para MySQL.
+        public ReportsController()
+            : this(
+                new UserRepository(),
+                new TrainerRepository(),
+                new MeasurementRepository(),
+                new VisitRepository(),
+                new RoutineRepository())
+        {
+        }
+
+        // Compatibilidad temporal con Windows Forms.
         public ReportsController(
             string usersPath,
             string trainersPath,
             string measurementsPath,
             string visitsPath)
+            : this(
+                new FileUserRepository(usersPath),
+                new FileTrainerRepository(trainersPath),
+                new FileMeasurementRepository(measurementsPath),
+                new FileVisitRepository(visitsPath),
+                new FileRoutineRepository(usersPath))
         {
-            usersFile = new FileHandler<User>(usersPath);
-            trainersFile = new FileHandler<Trainer>(trainersPath);
-            measurementsFile = new FileHandler<Measurement>(
-                measurementsPath
-            );
-            visitsFile = new FileHandler<Visit>(visitsPath);
         }
 
-        // Obtener resumen general del gimnasio
+        // Inyeccion de dependencias.
+        public ReportsController(
+            IUserRepository userRepository,
+            ITrainerRepository trainerRepository,
+            IMeasurementRepository measurementRepository,
+            IVisitRepository visitRepository,
+            IRoutineRepository routineRepository)
+        {
+            this.userRepository = userRepository
+                ?? throw new ArgumentNullException(
+                    nameof(userRepository));
+
+            this.trainerRepository = trainerRepository
+                ?? throw new ArgumentNullException(
+                    nameof(trainerRepository));
+
+            this.measurementRepository = measurementRepository
+                ?? throw new ArgumentNullException(
+                    nameof(measurementRepository));
+
+            this.visitRepository = visitRepository
+                ?? throw new ArgumentNullException(
+                    nameof(visitRepository));
+
+            this.routineRepository = routineRepository
+                ?? throw new ArgumentNullException(
+                    nameof(routineRepository));
+        }
+
+        // Obtener resumen general del gimnasio.
         public GeneralReport GetGeneralReport()
         {
-            List<User> users = usersFile.Read();
-            List<Trainer> trainers = trainersFile.Read();
-            List<Measurement> measurements = measurementsFile.Read();
-            List<Visit> visits = visitsFile.Read();
-
             return new GeneralReport
             {
-                TotalUsers = users.Count,
-                TotalTrainers = trainers.Count,
-                TotalRoutines = users.Sum(
-                    user => user.Routines?.Count ?? 0
-                ),
-                TotalMeasurements = measurements.Count,
-                TotalVisits = visits.Count
+                TotalUsers =
+                    userRepository.GetUsers().Count,
+
+                TotalTrainers =
+                    trainerRepository.GetTrainers().Count,
+
+                TotalRoutines =
+                    routineRepository.GetRoutines().Count,
+
+                TotalMeasurements =
+                    measurementRepository.GetMeasurements().Count,
+
+                TotalVisits =
+                    visitRepository.GetVisits().Count
             };
         }
 
-        // Obtener los 10 usuarios básicos con más visitas
+        // Obtener los 10 usuarios con mas visitas.
         public List<UserVisitReport> GetTopVisitors(
             DateTime startDate,
             DateTime endDate)
         {
-            List<User> users = usersFile.Read()
-                .Where(user => !user.IsAdmin)
-                .ToList();
-
-            List<Visit> visits = GetVisitsByDate(
-                startDate,
-                endDate
-            );
-
-            return users
-                .Select(user => new UserVisitReport
-                {
-                    UserId = user.Id,
-                    UserName = user.Name,
-                    TotalVisits = visits.Count(
-                        visit => visit.UserId == user.Id
-                    )
-                })
+            return GetUserVisitReports(startDate, endDate)
                 .OrderByDescending(report => report.TotalVisits)
                 .ThenBy(report => report.UserName)
+                .ThenBy(report => report.UserId)
                 .Take(10)
                 .ToList();
         }
 
-        // Obtener los 10 usuarios básicos con menos visitas
+        // Obtener los 10 usuarios con menos visitas.
         public List<UserVisitReport> GetLeastVisitors(
             DateTime startDate,
             DateTime endDate)
         {
-            List<User> users = usersFile.Read()
-                .Where(user => !user.IsAdmin)
+            return GetUserVisitReports(startDate, endDate)
+                .OrderBy(report => report.TotalVisits)
+                .ThenBy(report => report.UserName)
+                .ThenBy(report => report.UserId)
+                .Take(10)
+                .ToList();
+        }
+
+        // Obtener estadisticas de visitas por usuario.
+        private List<UserVisitReport> GetUserVisitReports(
+            DateTime startDate,
+            DateTime endDate)
+        {
+            if (startDate.Date > endDate.Date)
+            {
+                return new List<UserVisitReport>();
+            }
+
+            List<User> users = userRepository.GetUsers()
+                .Where(user =>
+                    user.Role == "User" &&
+                    user.IsActive)
                 .ToList();
 
-            List<Visit> visits = GetVisitsByDate(
-                startDate,
-                endDate
-            );
+            List<Visit> visits =
+                GetVisitsByDate(startDate, endDate);
+
+            var visitCounts = visits
+                .GroupBy(visit => visit.UserId)
+                .ToDictionary(
+                    group => group.Key,
+                    group => group.Count());
 
             return users
                 .Select(user => new UserVisitReport
                 {
                     UserId = user.Id,
+
                     UserName = user.Name,
-                    TotalVisits = visits.Count(
-                        visit => visit.UserId == user.Id
-                    )
+
+                    TotalVisits = visitCounts.TryGetValue(
+                        user.Id,
+                        out int count)
+                        ? count
+                        : 0
                 })
-                .OrderBy(report => report.TotalVisits)
-                .ThenBy(report => report.UserName)
-                .Take(10)
                 .ToList();
         }
 
-        // Obtener visitas por tipo de clase
+        // Obtener visitas por tipo de clase.
         public List<ClassReport> GetVisitsByClass(
             DateTime startDate,
             DateTime endDate)
         {
-            List<Visit> visits = GetVisitsByDate(
-                startDate,
-                endDate
-            );
+            List<Visit> visits =
+                GetVisitsByDate(startDate, endDate);
 
             return visits
                 .GroupBy(visit => visit.ClassName)
                 .Select(group => new ClassReport
                 {
                     ClassName = group.Key,
+
                     TotalVisits = group.Count()
                 })
                 .OrderByDescending(report => report.TotalVisits)
+                .ThenBy(report => report.ClassName)
                 .ToList();
         }
 
-        // Obtener historial de mediciones de un usuario
+        // Obtener historial de mediciones de un usuario.
         public List<Measurement> GetUserMeasurements(
             int userId,
             DateTime startDate,
             DateTime endDate)
         {
-            return measurementsFile.Read()
+            if (userId <= 0 ||
+                startDate.Date > endDate.Date)
+            {
+                return new List<Measurement>();
+            }
+
+            return measurementRepository
+                .GetMeasurementsByUser(userId)
                 .Where(measurement =>
-                    measurement.UserId == userId &&
                     measurement.MeasurementDate.Date >=
                         startDate.Date &&
                     measurement.MeasurementDate.Date <=
-                        endDate.Date
-                )
+                        endDate.Date)
                 .OrderBy(measurement =>
-                    measurement.MeasurementDate
-                )
+                    measurement.MeasurementDate)
+                .ThenBy(measurement => measurement.Id)
                 .ToList();
         }
 
-        // Calcular cambio de peso de un usuario
+        // Calcular cambio de peso de un usuario.
         public double GetWeightChange(
             int userId,
             DateTime startDate,
@@ -157,8 +214,7 @@ namespace TaymotiveController.Controllers
                 GetUserMeasurements(
                     userId,
                     startDate,
-                    endDate
-                );
+                    endDate);
 
             if (measurements.Count < 2)
             {
@@ -174,24 +230,23 @@ namespace TaymotiveController.Controllers
             return finalWeight - initialWeight;
         }
 
-        // Obtener las últimas cinco rutinas
+        // Obtener las ultimas cinco rutinas.
         public List<Routine> GetLastFiveRoutines(int userId)
         {
-            User? user = usersFile.Read()
-                .FirstOrDefault(u => u.Id == userId);
-
-            if (user == null || user.Routines == null)
+            if (userId <= 0)
             {
                 return new List<Routine>();
             }
 
-            return user.Routines
+            return routineRepository
+                .GetRoutinesByUser(userId)
                 .OrderByDescending(routine => routine.StartDate)
+                .ThenByDescending(routine => routine.Id)
                 .Take(5)
                 .ToList();
         }
 
-        // Obtener visitas dentro de un rango de fechas
+        // Obtener visitas dentro de un rango de fechas.
         private List<Visit> GetVisitsByDate(
             DateTime startDate,
             DateTime endDate)
@@ -201,37 +256,43 @@ namespace TaymotiveController.Controllers
                 return new List<Visit>();
             }
 
-            return visitsFile.Read()
+            return visitRepository.GetVisits()
                 .Where(visit =>
                     visit.VisitDate.Date >= startDate.Date &&
-                    visit.VisitDate.Date <= endDate.Date
-                )
+                    visit.VisitDate.Date <= endDate.Date)
                 .ToList();
         }
     }
 
-    // Resumen general
+    // Resumen general.
     public class GeneralReport
     {
         public int TotalUsers { get; set; }
+
         public int TotalTrainers { get; set; }
+
         public int TotalRoutines { get; set; }
+
         public int TotalMeasurements { get; set; }
+
         public int TotalVisits { get; set; }
     }
 
-    // Estadísticas de visitas por usuario
+    // Estadisticas de visitas por usuario.
     public class UserVisitReport
     {
         public int UserId { get; set; }
+
         public string UserName { get; set; } = string.Empty;
+
         public int TotalVisits { get; set; }
     }
 
-    // Estadísticas de clases
+    // Estadisticas de clases.
     public class ClassReport
     {
         public string ClassName { get; set; } = string.Empty;
+
         public int TotalVisits { get; set; }
     }
 }

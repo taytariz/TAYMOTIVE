@@ -1,8 +1,8 @@
 [
   {
     "Username": "usuario01",
-    "Password": "600000.bbJmAJSx9bduSxFxeX4BzA==.efElyG8JdekuTbKi\u002BDTxq4/UYj5Pr18cmsNPiS54scQ=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -11,7 +11,7 @@
       {
         "Id": 1,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -20,7 +20,7 @@
       {
         "Id": 2,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -29,7 +29,7 @@
       {
         "Id": 3,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -38,7 +38,7 @@
       {
         "Id": 4,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -47,7 +47,7 @@
       {
         "Id": 5,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -62,8 +62,8 @@
   },
   {
     "Username": "usuario02",
-    "Password": "600000.6UHZi2QC1i9DDexAdxabpA==.CGIbK0pkMO1WPSwCgnbKNnFudn3QymLczFwLhWDcQmc=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -72,7 +72,7 @@
       {
         "Id": 6,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -81,7 +81,7 @@
       {
         "Id": 7,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -90,7 +90,7 @@
       {
         "Id": 8,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -99,7 +99,7 @@
       {
         "Id": 9,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -108,7 +108,7 @@
       {
         "Id": 10,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -123,8 +123,8 @@
   },
   {
     "Username": "usuario03",
-    "Password": "600000.YEkViYWN0Xm4ogUzycBU2w==.JcF3/Zc/CGjpMTfKysaV8nxogG7wOKU1uPmrIQHblz8=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -133,7 +133,7 @@
       {
         "Id": 11,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -142,7 +142,7 @@
       {
         "Id": 12,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -151,7 +151,7 @@
       {
         "Id": 13,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -160,7 +160,7 @@
       {
         "Id": 14,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -169,7 +169,7 @@
       {
         "Id": 15,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -184,8 +184,8 @@
   },
   {
     "Username": "usuario04",
-    "Password": "600000.V5PTGW/7HywJSAr8uDIQdw==.aPqnjqpsHOVjR1U4l59hh6MSQmP\u002B1Ex6haoqU2/AK/w=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -194,7 +194,7 @@
       {
         "Id": 16,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -203,7 +203,7 @@
       {
         "Id": 17,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -212,7 +212,7 @@
       {
         "Id": 18,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -221,7 +221,7 @@
       {
         "Id": 19,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -230,7 +230,7 @@
       {
         "Id": 20,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -245,8 +245,8 @@
   },
   {
     "Username": "usuario05",
-    "Password": "600000.9\u002Bfb9ekgc4ThofTB\u002Ba5cxg==.AdLlJXSen4ulaw9oWsINgoBzEgk6rIpzCX2\u002BuZPKsR4=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -255,7 +255,7 @@
       {
         "Id": 21,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -264,7 +264,7 @@
       {
         "Id": 22,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -273,7 +273,7 @@
       {
         "Id": 23,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -282,7 +282,7 @@
       {
         "Id": 24,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -291,7 +291,7 @@
       {
         "Id": 25,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -306,8 +306,8 @@
   },
   {
     "Username": "usuario06",
-    "Password": "600000.ZBb1PW15NsaCcUsmFPdt9A==.ZrPDK3IW0\u002BOd/f1xMTq8XJq9mUiUQvpthByznK5TLUk=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -316,7 +316,7 @@
       {
         "Id": 26,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -325,7 +325,7 @@
       {
         "Id": 27,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -334,7 +334,7 @@
       {
         "Id": 28,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -343,7 +343,7 @@
       {
         "Id": 29,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -352,7 +352,7 @@
       {
         "Id": 30,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -367,8 +367,8 @@
   },
   {
     "Username": "usuario07",
-    "Password": "600000.yBLtX8jI9rt8EbPSaggwVw==.MP9/Ygt2xaMpQT8gjejLvKT\u002BT0/6/7ztQ40/TJcuIXI=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -377,7 +377,7 @@
       {
         "Id": 31,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -386,7 +386,7 @@
       {
         "Id": 32,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -395,7 +395,7 @@
       {
         "Id": 33,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -404,7 +404,7 @@
       {
         "Id": 34,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -413,7 +413,7 @@
       {
         "Id": 35,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -428,8 +428,8 @@
   },
   {
     "Username": "usuario08",
-    "Password": "600000.Blr3/A30PZuu2/Z/Fn1RLQ==.GWSpttN2LWP466SDiS6SyswZvbotj8cntqWhATVs54g=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -438,7 +438,7 @@
       {
         "Id": 36,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -447,7 +447,7 @@
       {
         "Id": 37,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -456,7 +456,7 @@
       {
         "Id": 38,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -465,7 +465,7 @@
       {
         "Id": 39,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -474,7 +474,7 @@
       {
         "Id": 40,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -489,8 +489,8 @@
   },
   {
     "Username": "usuario09",
-    "Password": "600000.xlNNToeDkt1Qh2OvuXdRQA==.LnPjBK2fyN3Vx1GvwJPZjRCQp1uB7JIiCHCeaa1yaEY=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -499,7 +499,7 @@
       {
         "Id": 41,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -508,7 +508,7 @@
       {
         "Id": 42,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -517,7 +517,7 @@
       {
         "Id": 43,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -526,7 +526,7 @@
       {
         "Id": 44,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -535,7 +535,7 @@
       {
         "Id": 45,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -550,8 +550,8 @@
   },
   {
     "Username": "usuario10",
-    "Password": "600000.Rb7\u002B6quaBNmbF3wsxjSpKQ==.\u002Bjg0BUzapibk377GStwdL\u002BkO4oU7zUW8cSJhnxBf8Hs=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -560,7 +560,7 @@
       {
         "Id": 46,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -569,7 +569,7 @@
       {
         "Id": 47,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -578,7 +578,7 @@
       {
         "Id": 48,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -587,7 +587,7 @@
       {
         "Id": 49,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -596,7 +596,7 @@
       {
         "Id": 50,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -611,8 +611,8 @@
   },
   {
     "Username": "usuario11",
-    "Password": "600000.aAGRu67z4HkJAz\u002B/7jZSsQ==.aB7CS3PY4pH2\u002BNYTuK7mEDOEyJNpdsNkoqrtRSwFYho=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -621,7 +621,7 @@
       {
         "Id": 51,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -630,7 +630,7 @@
       {
         "Id": 52,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -639,7 +639,7 @@
       {
         "Id": 53,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -648,7 +648,7 @@
       {
         "Id": 54,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -657,7 +657,7 @@
       {
         "Id": 55,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -672,8 +672,8 @@
   },
   {
     "Username": "usuario12",
-    "Password": "600000.Z/4WYMLaGwzTTdhpA5OsyQ==.ZTzRpfHG3kH5HijucWW\u002BQDKjgAJp5k/ha4yqbL7ASpY=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -682,7 +682,7 @@
       {
         "Id": 56,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -691,7 +691,7 @@
       {
         "Id": 57,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -700,7 +700,7 @@
       {
         "Id": 58,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -709,7 +709,7 @@
       {
         "Id": 59,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -718,7 +718,7 @@
       {
         "Id": 60,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -733,8 +733,8 @@
   },
   {
     "Username": "usuario13",
-    "Password": "600000.IDaUkWo7qh6/tAW8LUl43Q==.8PEofl4Y0fDUxAW5h6KsTWOthCprG5j6X4DH9akuU6I=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -743,7 +743,7 @@
       {
         "Id": 61,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -752,7 +752,7 @@
       {
         "Id": 62,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -761,7 +761,7 @@
       {
         "Id": 63,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -770,7 +770,7 @@
       {
         "Id": 64,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -779,7 +779,7 @@
       {
         "Id": 65,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -794,8 +794,8 @@
   },
   {
     "Username": "usuario14",
-    "Password": "600000.vAJ9X3TbHs07zovHxQv1RA==.74fwQOZ4B7BzkTBjc/AlYSDE/6wKVsVmOJj0gCjHDI0=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -804,7 +804,7 @@
       {
         "Id": 66,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -813,7 +813,7 @@
       {
         "Id": 67,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -822,7 +822,7 @@
       {
         "Id": 68,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -831,7 +831,7 @@
       {
         "Id": 69,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -840,7 +840,7 @@
       {
         "Id": 70,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -855,8 +855,8 @@
   },
   {
     "Username": "usuario15",
-    "Password": "600000.NtVsCmOFWKca1HmzWyJ0ZA==.v5Cma5ujPzV\u002BUXtTBeKkokbvolZ\u002BAkYNfh3g9GH7cWk=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -865,7 +865,7 @@
       {
         "Id": 71,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -874,7 +874,7 @@
       {
         "Id": 72,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -883,7 +883,7 @@
       {
         "Id": 73,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -892,7 +892,7 @@
       {
         "Id": 74,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -901,7 +901,7 @@
       {
         "Id": 75,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -916,8 +916,8 @@
   },
   {
     "Username": "usuario16",
-    "Password": "600000.JJ1khFeUDmduI\u002Bnwl2CVtw==.j5D9nZoZDDHpUV1wNSyJQx\u002BRaxAQ756WHs2a/F/E5z4=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -926,7 +926,7 @@
       {
         "Id": 76,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -935,7 +935,7 @@
       {
         "Id": 77,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -944,7 +944,7 @@
       {
         "Id": 78,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -953,7 +953,7 @@
       {
         "Id": 79,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -962,7 +962,7 @@
       {
         "Id": 80,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -977,8 +977,8 @@
   },
   {
     "Username": "usuario17",
-    "Password": "600000.xyziK/rICDCSOwIlfPmEIQ==.GvzGaIb5WvZZwrllBE93ZuZlc78NnBpEMMunqrKONhk=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -987,7 +987,7 @@
       {
         "Id": 81,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -996,7 +996,7 @@
       {
         "Id": 82,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1005,7 +1005,7 @@
       {
         "Id": 83,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1014,7 +1014,7 @@
       {
         "Id": 84,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1023,7 +1023,7 @@
       {
         "Id": 85,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1038,8 +1038,8 @@
   },
   {
     "Username": "usuario18",
-    "Password": "600000.KqPaIXAEdNo4gRCVp0vstw==.DCPccy4VIvyYaEpnMjFrfap2kLsxtiRvNmXT29EFgj8=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1048,7 +1048,7 @@
       {
         "Id": 86,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1057,7 +1057,7 @@
       {
         "Id": 87,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1066,7 +1066,7 @@
       {
         "Id": 88,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1075,7 +1075,7 @@
       {
         "Id": 89,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1084,7 +1084,7 @@
       {
         "Id": 90,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1099,8 +1099,8 @@
   },
   {
     "Username": "usuario19",
-    "Password": "600000.uxlCJE3sbe/NGhz9fy03Uw==.UmtAWO7i/9pJbtY\u002BLgMarOwtxJndLqM5q\u002BTc2UFfk2c=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1109,7 +1109,7 @@
       {
         "Id": 91,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1118,7 +1118,7 @@
       {
         "Id": 92,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1127,7 +1127,7 @@
       {
         "Id": 93,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1136,7 +1136,7 @@
       {
         "Id": 94,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1145,7 +1145,7 @@
       {
         "Id": 95,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1160,8 +1160,8 @@
   },
   {
     "Username": "usuario20",
-    "Password": "600000.1IUgsgYufWXV1zmGChrEmg==.AYAfdrqrXp0t\u002BmZdttpdIwsIzDkz/5rjbPxCZc2mL58=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1170,7 +1170,7 @@
       {
         "Id": 96,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1179,7 +1179,7 @@
       {
         "Id": 97,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1188,7 +1188,7 @@
       {
         "Id": 98,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1197,7 +1197,7 @@
       {
         "Id": 99,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1206,7 +1206,7 @@
       {
         "Id": 100,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1221,8 +1221,8 @@
   },
   {
     "Username": "usuario21",
-    "Password": "600000.NyAck/D0eRd0TvcMOXvIQQ==.4IcVN\u002BUXYQIQ9uxVbdBLjQ6xZFjmk8ydfFLll9m8tMg=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1231,7 +1231,7 @@
       {
         "Id": 101,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1240,7 +1240,7 @@
       {
         "Id": 102,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1249,7 +1249,7 @@
       {
         "Id": 103,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1258,7 +1258,7 @@
       {
         "Id": 104,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1267,7 +1267,7 @@
       {
         "Id": 105,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1282,8 +1282,8 @@
   },
   {
     "Username": "usuario22",
-    "Password": "600000.P1W2oeGNWwKCWULGN\u002BTtqw==.1h8ND7Xb4KCh1biOvw0jk90\u002Ba9TB4cPF9xQjhDgJHlM=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1292,7 +1292,7 @@
       {
         "Id": 106,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1301,7 +1301,7 @@
       {
         "Id": 107,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1310,7 +1310,7 @@
       {
         "Id": 108,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1319,7 +1319,7 @@
       {
         "Id": 109,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1328,7 +1328,7 @@
       {
         "Id": 110,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1343,8 +1343,8 @@
   },
   {
     "Username": "usuario23",
-    "Password": "600000.YQm9V3TeO6gz8uADMlzXQQ==.YWIIYyiNj\u002BY/JNCO2w1K0Ckch23dnGJCNsUPiLOksOA=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1353,7 +1353,7 @@
       {
         "Id": 111,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1362,7 +1362,7 @@
       {
         "Id": 112,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1371,7 +1371,7 @@
       {
         "Id": 113,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1380,7 +1380,7 @@
       {
         "Id": 114,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1389,7 +1389,7 @@
       {
         "Id": 115,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1404,8 +1404,8 @@
   },
   {
     "Username": "usuario24",
-    "Password": "600000.RhxsMe61Vv8\u002Bdw6WYBFFFg==.q6j8vDeS9nqOMtMmuUWCnFpMngSy8NsXNfwT6mxP3gg=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1414,7 +1414,7 @@
       {
         "Id": 116,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1423,7 +1423,7 @@
       {
         "Id": 117,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1432,7 +1432,7 @@
       {
         "Id": 118,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1441,7 +1441,7 @@
       {
         "Id": 119,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1450,7 +1450,7 @@
       {
         "Id": 120,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1465,8 +1465,8 @@
   },
   {
     "Username": "usuario25",
-    "Password": "600000.hEcuzB6CFuBaPhLExtuKMA==.lRtBWhjIgt6D\u002BMMQrlESPMP34H23KFi5p7MvyBxOlyE=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1475,7 +1475,7 @@
       {
         "Id": 121,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1484,7 +1484,7 @@
       {
         "Id": 122,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1493,7 +1493,7 @@
       {
         "Id": 123,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1502,7 +1502,7 @@
       {
         "Id": 124,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1511,7 +1511,7 @@
       {
         "Id": 125,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1526,8 +1526,8 @@
   },
   {
     "Username": "usuario26",
-    "Password": "600000.D0h48mjPGCUNlJGSx1HExg==.gthkaA\u002Bd3zwUxJvuHJi2XzCpxWr/eOG/5msuG1L7oyk=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1536,7 +1536,7 @@
       {
         "Id": 126,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1545,7 +1545,7 @@
       {
         "Id": 127,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1554,7 +1554,7 @@
       {
         "Id": 128,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1563,7 +1563,7 @@
       {
         "Id": 129,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1572,7 +1572,7 @@
       {
         "Id": 130,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1587,8 +1587,8 @@
   },
   {
     "Username": "usuario27",
-    "Password": "600000.aHNMwkmcbu8kQDkPbpfJXQ==.9/EQdOfaDcxjbPfahQQpzsHLptA3qNwvvX5ufX1PsVQ=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1597,7 +1597,7 @@
       {
         "Id": 131,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1606,7 +1606,7 @@
       {
         "Id": 132,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1615,7 +1615,7 @@
       {
         "Id": 133,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1624,7 +1624,7 @@
       {
         "Id": 134,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1633,7 +1633,7 @@
       {
         "Id": 135,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1648,8 +1648,8 @@
   },
   {
     "Username": "usuario28",
-    "Password": "600000.C/Vp5abLw6rjIA3Fd1k\u002Bow==.AIMM3xSWsW2qHNi3e/vlt8eATJg4HGNZ7d1uRio8Z1g=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1658,7 +1658,7 @@
       {
         "Id": 136,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1667,7 +1667,7 @@
       {
         "Id": 137,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1676,7 +1676,7 @@
       {
         "Id": 138,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1685,7 +1685,7 @@
       {
         "Id": 139,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1694,7 +1694,7 @@
       {
         "Id": 140,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1709,8 +1709,8 @@
   },
   {
     "Username": "usuario29",
-    "Password": "600000.3mRrsZdW47ZyfN5dLkWfjw==.ZKhjN9N9ZzQRKrmlRa0S\u002BOOSA33k7gva3ydjrod\u002BUsU=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1719,7 +1719,7 @@
       {
         "Id": 141,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1728,7 +1728,7 @@
       {
         "Id": 142,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1737,7 +1737,7 @@
       {
         "Id": 143,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1746,7 +1746,7 @@
       {
         "Id": 144,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1755,7 +1755,7 @@
       {
         "Id": 145,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1770,8 +1770,8 @@
   },
   {
     "Username": "usuario30",
-    "Password": "600000.woUWlqLxH5Td433EyhKFWg==.FlWKT//K1rBhnWtWy9I3QpvzLcf/hyqak7Uv/wMIdMk=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1780,7 +1780,7 @@
       {
         "Id": 146,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1789,7 +1789,7 @@
       {
         "Id": 147,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1798,7 +1798,7 @@
       {
         "Id": 148,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1807,7 +1807,7 @@
       {
         "Id": 149,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1816,7 +1816,7 @@
       {
         "Id": 150,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1831,8 +1831,8 @@
   },
   {
     "Username": "usuario31",
-    "Password": "600000.uOGsscQkA\u002B0fR5QiMPKs9A==.XM1YIdyw92NlQLlFRcT\u002BM68tIFwIEUp42BpHGEyYNco=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1841,7 +1841,7 @@
       {
         "Id": 151,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1850,7 +1850,7 @@
       {
         "Id": 152,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1859,7 +1859,7 @@
       {
         "Id": 153,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1868,7 +1868,7 @@
       {
         "Id": 154,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1877,7 +1877,7 @@
       {
         "Id": 155,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1892,8 +1892,8 @@
   },
   {
     "Username": "usuario32",
-    "Password": "600000.cR1DayguIVtlr7OGxJOuKA==.VObw0AjBSTyEL8oo2iOXKHz427/tTn8Cp6DZxk8bAuk=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1902,7 +1902,7 @@
       {
         "Id": 156,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1911,7 +1911,7 @@
       {
         "Id": 157,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1920,7 +1920,7 @@
       {
         "Id": 158,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1929,7 +1929,7 @@
       {
         "Id": 159,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1938,7 +1938,7 @@
       {
         "Id": 160,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1953,8 +1953,8 @@
   },
   {
     "Username": "usuario33",
-    "Password": "600000.mrzGnX68aLW6NH5aT6vXsQ==.VOnSH/CZLKevTw2DdN6YWSC5LHcyflk32QbBpPPsSdA=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -1963,7 +1963,7 @@
       {
         "Id": 161,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1972,7 +1972,7 @@
       {
         "Id": 162,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1981,7 +1981,7 @@
       {
         "Id": 163,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1990,7 +1990,7 @@
       {
         "Id": 164,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -1999,7 +1999,7 @@
       {
         "Id": 165,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2014,8 +2014,8 @@
   },
   {
     "Username": "usuario34",
-    "Password": "600000.utwFQEevJlhpBzBMNCdnBw==.LdIFk\u002BanQoXvy1A/Hdo/WGgI1Bqgc2iEGxdhQ6l88JQ=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -2024,7 +2024,7 @@
       {
         "Id": 166,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2033,7 +2033,7 @@
       {
         "Id": 167,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2042,7 +2042,7 @@
       {
         "Id": 168,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2051,7 +2051,7 @@
       {
         "Id": 169,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2060,7 +2060,7 @@
       {
         "Id": 170,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2075,8 +2075,8 @@
   },
   {
     "Username": "usuario35",
-    "Password": "600000.k9poe8D473Q7R\u002BrW\u002BT9GQQ==.Gcnq\u002BKCOMtKll5BMeOyCTqwnun3VhDbdaC7Git4/hns=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -2085,7 +2085,7 @@
       {
         "Id": 171,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2094,7 +2094,7 @@
       {
         "Id": 172,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2103,7 +2103,7 @@
       {
         "Id": 173,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2112,7 +2112,7 @@
       {
         "Id": 174,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2121,7 +2121,7 @@
       {
         "Id": 175,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2136,8 +2136,8 @@
   },
   {
     "Username": "usuario36",
-    "Password": "600000.iL61GTLAP\u002BUIkgFKIU1aZw==.pBV1iHMYLDpUbSXdvY84PiykcxoDwh7kAK2L9ssBoc4=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -2146,7 +2146,7 @@
       {
         "Id": 176,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2155,7 +2155,7 @@
       {
         "Id": 177,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2164,7 +2164,7 @@
       {
         "Id": 178,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2173,7 +2173,7 @@
       {
         "Id": 179,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2182,7 +2182,7 @@
       {
         "Id": 180,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2197,8 +2197,8 @@
   },
   {
     "Username": "usuario37",
-    "Password": "600000.eVr2eAeyvDVUeFsomqbh1Q==.SxMmG8Q03l/dGWgjXHbA2LxU/dPT1d\u002BKFyAr17a5oyo=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -2207,7 +2207,7 @@
       {
         "Id": 181,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2216,7 +2216,7 @@
       {
         "Id": 182,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2225,7 +2225,7 @@
       {
         "Id": 183,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2234,7 +2234,7 @@
       {
         "Id": 184,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00",
@@ -2243,7 +2243,7 @@
       {
         "Id": 185,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2258,8 +2258,8 @@
   },
   {
     "Username": "usuario38",
-    "Password": "600000.jv4CZYFB3KGEZyVeg4P0\u002BA==.xXWtfjtogBbjNEvZJYg1wuGRvUKcSycpveOHNUPrAPM=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -2268,7 +2268,7 @@
       {
         "Id": 186,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2277,7 +2277,7 @@
       {
         "Id": 187,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2286,7 +2286,7 @@
       {
         "Id": 188,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2295,7 +2295,7 @@
       {
         "Id": 189,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2304,7 +2304,7 @@
       {
         "Id": 190,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2319,8 +2319,8 @@
   },
   {
     "Username": "usuario39",
-    "Password": "600000.vnnkAWGDSIOclBankHdIQg==.tHJvh18zb86DqGTFANkmJUHSzTcwWB7mH2SK/Tnug2M=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -2329,7 +2329,7 @@
       {
         "Id": 191,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2338,7 +2338,7 @@
       {
         "Id": 192,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2347,7 +2347,7 @@
       {
         "Id": 193,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2356,7 +2356,7 @@
       {
         "Id": 194,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2365,7 +2365,7 @@
       {
         "Id": 195,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2380,8 +2380,8 @@
   },
   {
     "Username": "usuario40",
-    "Password": "600000.rcGratdoUZBqIaDB5TikyQ==.VwclLiybRSyZoaUPb0q9/ttqEUIdK618UEnn0HsxHV8=",
-    "Goal": "Mejorar condici\u00F3n f\u00EDsica",
+    "Password": "Usuario123",
+    "Goal": "Mejorar condición física",
     "IsAdmin": false,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,
@@ -2390,7 +2390,7 @@
       {
         "Id": 196,
         "Name": "Rutina 1",
-        "Description": "Entrenamiento f\u00EDsico 1",
+        "Description": "Entrenamiento físico 1",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2399,7 +2399,7 @@
       {
         "Id": 197,
         "Name": "Rutina 2",
-        "Description": "Entrenamiento f\u00EDsico 2",
+        "Description": "Entrenamiento físico 2",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2408,7 +2408,7 @@
       {
         "Id": 198,
         "Name": "Rutina 3",
-        "Description": "Entrenamiento f\u00EDsico 3",
+        "Description": "Entrenamiento físico 3",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2417,7 +2417,7 @@
       {
         "Id": 199,
         "Name": "Rutina 4",
-        "Description": "Entrenamiento f\u00EDsico 4",
+        "Description": "Entrenamiento físico 4",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2426,7 +2426,7 @@
       {
         "Id": 200,
         "Name": "Rutina 5",
-        "Description": "Entrenamiento f\u00EDsico 5",
+        "Description": "Entrenamiento físico 5",
         "Duration": 45,
         "StartDate": "2026-11-16T00:00:00-06:00",
         "EndDate": "2026-12-16T00:00:00-06:00",
@@ -2441,8 +2441,8 @@
   },
   {
     "Username": "admin_demo",
-    "Password": "600000.RHpNuS/WsEJhd8r7qCiWhQ==.jEE16FfCbNIr8XMf/mNysWsYgRRdkj3gSNaDlfsIxsw=",
-    "Goal": "Administraci\u00F3n del gimnasio",
+    "Password": "Admin123",
+    "Goal": "Administración del gimnasio",
     "IsAdmin": true,
     "ActivationCodeHash": "",
     "ActivationCodeExpiration": null,

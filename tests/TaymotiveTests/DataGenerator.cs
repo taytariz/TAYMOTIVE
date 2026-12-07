@@ -1,4 +1,6 @@
-
+using System;
+using System.IO;
+using System.Collections.Generic;
 using TaymotiveController.Data;
 using TaymotiveModels.Models;
 
@@ -6,13 +8,30 @@ namespace TaymotiveTests
 {
     public class DataGenerator
     {
+        private static string GetFilePath(string fileName)
+        {
+            string folderPath = Path.Combine(
+                Directory.GetCurrentDirectory(),
+                "Files"
+            );
+
+            Directory.CreateDirectory(folderPath);
+
+            return Path.Combine(folderPath, fileName);
+        }
+
         public static void GenerateUsers()
         {
-            string filePath = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Files",
-                "users.json"
-            );
+            string filePath = GetFilePath("users.json");
+
+            if (File.Exists(filePath))
+            {
+                Console.WriteLine(
+                    "El archivo users.json ya existe."
+                );
+
+                return;
+            }
 
             FileHandler<User> fileHandler =
                 new FileHandler<User>(filePath);
@@ -28,9 +47,15 @@ namespace TaymotiveTests
                     60 + (i % 30),
                     1.60 + (i % 20) * 0.01,
                     "usuario" + i,
-                    string.Empty,
+                    "Usuario123",
                     "Mejorar condición física"
                 );
+
+                user.Role = "User";
+                user.IsActive = true;
+                user.IsActivated = true;
+                user.ActivationCodeHash = string.Empty;
+                user.ActivationCodeExpiration = null;
 
                 for (int j = 1; j <= 5; j++)
                 {
@@ -58,11 +83,16 @@ namespace TaymotiveTests
 
         public static void GenerateTrainers()
         {
-            string filePath = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Files",
-                "trainers.json"
-            );
+            string filePath = GetFilePath("trainers.json");
+
+            if (File.Exists(filePath))
+            {
+                Console.WriteLine(
+                    "El archivo trainers.json ya existe."
+                );
+
+                return;
+            }
 
             FileHandler<Trainer> fileHandler =
                 new FileHandler<Trainer>(filePath);
@@ -71,7 +101,7 @@ namespace TaymotiveTests
 
             string[] specialties =
             {
-                "Musculacion",
+                "Musculación",
                 "CrossFit",
                 "Yoga",
                 "Spinning",
@@ -102,11 +132,16 @@ namespace TaymotiveTests
 
         public static void GenerateVisits()
         {
-            string filePath = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Files",
-                "visits.json"
-            );
+            string filePath = GetFilePath("visits.json");
+
+            if (File.Exists(filePath))
+            {
+                Console.WriteLine(
+                    "El archivo visits.json ya existe."
+                );
+
+                return;
+            }
 
             FileHandler<Visit> fileHandler =
                 new FileHandler<Visit>(filePath);
@@ -119,7 +154,7 @@ namespace TaymotiveTests
                 "Spinning",
                 "CrossFit",
                 "Funcional",
-                "Musculacion"
+                "Musculación"
             };
 
             for (int i = 1; i <= 40; i++)
@@ -143,11 +178,16 @@ namespace TaymotiveTests
 
         public static void GenerateMeasurements()
         {
-            string filePath = Path.Combine(
-                Directory.GetCurrentDirectory(),
-                "Files",
-                "measurements.json"
-            );
+            string filePath = GetFilePath("measurements.json");
+
+            if (File.Exists(filePath))
+            {
+                Console.WriteLine(
+                    "El archivo measurements.json ya existe."
+                );
+
+                return;
+            }
 
             FileHandler<Measurement> fileHandler =
                 new FileHandler<Measurement>(filePath);

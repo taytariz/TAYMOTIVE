@@ -157,10 +157,32 @@ namespace TaymotiveController.Data
                         @IsActivated, @IsActive
                     )";
 
-                string role =
-                    user.GetProperty("IsAdmin").GetBoolean()
-                    ? "Admin"
-                    : "User";
+                string role;
+
+                if (user.TryGetProperty(
+                    "Role", out JsonElement roleValue))
+                {
+                    role = roleValue.GetString() ?? "User";
+                }
+                else
+                {
+                    role = user.GetProperty("IsAdmin").GetBoolean()
+                        ? "Admin"
+                        : "User";
+                }
+
+                if (role != "Admin" &&
+                    role != "User" &&
+                    role != "PaymentAdmin")
+                {
+                    throw new InvalidDataException(
+                        $"Rol no valido: {role}");
+                }
+
+                bool isActive =
+                    !user.TryGetProperty(
+                        "IsActive", out JsonElement activeValue)
+                    || activeValue.GetBoolean();
 
                 AddParameter(command, "@Id",
                     GetValue(user, "Id"));
@@ -197,7 +219,7 @@ namespace TaymotiveController.Data
                 AddParameter(command, "@IsActivated",
                     GetValue(user, "IsActivated"));
 
-                AddParameter(command, "@IsActive", true);
+                AddParameter(command, "@IsActive", isActive);
 
                 command.ExecuteNonQuery();
             }

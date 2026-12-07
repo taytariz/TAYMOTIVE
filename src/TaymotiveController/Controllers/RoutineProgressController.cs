@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,88 +8,101 @@ namespace TaymotiveController.Controllers
 {
     public class RoutineProgressController
     {
-        private readonly FileHandler<RoutineProgress> progressFile;
+        private readonly IRoutineProgressRepository repository;
 
-        public RoutineProgressController(string filePath)
+        // Constructor para MySQL.
+        public RoutineProgressController()
+            : this(new RoutineProgressRepository())
         {
-            progressFile = new FileHandler<RoutineProgress>(
-                filePath
-            );
         }
 
-        // Obtener todos los registros de progreso
+        // Compatibilidad temporal con Windows Forms.
+        public RoutineProgressController(string filePath)
+            : this(new FileRoutineProgressRepository(filePath))
+        {
+        }
+
+        // Inyeccion de dependencias.
+        public RoutineProgressController(
+            IRoutineProgressRepository repository)
+        {
+            this.repository = repository
+                ?? throw new ArgumentNullException(
+                    nameof(repository));
+        }
+
         public List<RoutineProgress> GetProgress()
         {
-            return progressFile.Read();
+            return repository.GetProgress();
         }
 
-        // Obtener el progreso de un usuario
-        public List<RoutineProgress> GetProgressByUser(int userId)
+        public List<RoutineProgress> GetProgressByUser(
+            int userId)
         {
-            return progressFile.Read()
-                .Where(progress => progress.UserId == userId)
-                .OrderByDescending(
-                    progress => progress.ProgressDate
-                )
-                .ThenByDescending(progress => progress.Id)
+            if (userId <= 0)
+            {
+                return new List<RoutineProgress>();
+            }
+
+            return repository
+                .GetProgressByUser(userId)
+                .OrderByDescending(p => p.ProgressDate)
+                .ThenByDescending(p => p.Id)
                 .ToList();
         }
 
-        // Obtener el progreso de una rutina
         public List<RoutineProgress> GetProgressByRoutine(
             int userId,
             int routineId)
         {
-            return progressFile.Read()
-                .Where(progress =>
-                    progress.UserId == userId &&
-                    progress.RoutineId == routineId
-                )
-                .OrderBy(progress => progress.ProgressDate)
-                .ThenBy(progress => progress.Id)
+            if (userId <= 0 || routineId <= 0)
+            {
+                return new List<RoutineProgress>();
+            }
+
+            return repository
+                .GetProgressByRoutine(userId, routineId)
+                .OrderBy(p => p.ProgressDate)
+                .ThenBy(p => p.Id)
                 .ToList();
         }
 
-        // Registrar un nuevo progreso
         public void AddProgress(RoutineProgress progress)
         {
-            if (progress == null)
-            {
-                throw new ArgumentNullException(
-                    nameof(progress)
-                );
-            }
+            ArgumentNullException.ThrowIfNull(progress);
 
             if (progress.UserId <= 0)
             {
                 throw new ArgumentException(
-                    "Debe seleccionar un usuario válido."
-                );
+                    "Debe seleccionar un usuario válido.");
             }
 
             if (progress.RoutineId <= 0)
             {
                 throw new ArgumentException(
-                    "Debe seleccionar una rutina válida."
-                );
+                    "Debe seleccionar una rutina válida.");
             }
 
             if (string.IsNullOrWhiteSpace(
                 progress.ExerciseName))
             {
                 throw new ArgumentException(
-                    "Debe indicar el nombre del ejercicio."
-                );
+                    "Debe indicar el nombre del ejercicio.");
             }
 
-            if (double.IsNaN(progress.Weight) ||
-                double.IsInfinity(progress.Weight) ||
+            if (progress.ExerciseName.Trim().Length > 150)
+            {
+                throw new ArgumentException(
+                    "El nombre del ejercicio no puede " +
+                    "superar los 150 caracteres.");
+            }
+
+            if (!double.IsFinite(progress.Weight) ||
                 progress.Weight < 0)
             {
                 throw new ArgumentException(
                     "El peso debe ser un número válido " +
-                    "mayor o igual a cero."
-                );
+                    "mayor o igual a cero.");
             }
 
             if (progress.ProgressDate == default ||
@@ -98,46 +110,32 @@ namespace TaymotiveController.Controllers
             {
                 throw new ArgumentException(
                     "Debe indicar una fecha válida " +
-                    "que no sea futura."
-                );
+                    "que no sea futura.");
             }
-
-            List<RoutineProgress> records =
-                progressFile.Read();
-
-            progress.Id = records.Count == 0
-                ? 1
-                : records.Max(item => item.Id) + 1;
 
             progress.ExerciseName =
                 progress.ExerciseName.Trim();
 
-            records.Add(progress);
-
-            progressFile.Save(records);
+            if (!repository.AddProgress(progress))
+            {
+                throw new InvalidOperationException(
+                    "No se pudo registrar el progreso. " +
+                    "Verifique el usuario y la rutina.");
+            }
         }
 
-        // Eliminar un registro de progreso
-        public bool DeleteProgress(int progressId, int userId)
+        public bool DeleteProgress(
+            int progressId,
+            int userId)
         {
-            List<RoutineProgress> records =
-                progressFile.Read();
-
-            RoutineProgress? progress =
-                records.FirstOrDefault(item =>
-                    item.Id == progressId &&
-                    item.UserId == userId
-                );
-
-            if (progress == null)
+            if (progressId <= 0 || userId <= 0)
             {
                 return false;
             }
 
-            records.Remove(progress);
-            progressFile.Save(records);
-
-            return true;
+            return repository.DeleteProgress(
+                progressId,
+                userId);
         }
     }
 }

@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,8 +14,10 @@ namespace TaymotiveController.Controllers
 
         private const int MeasurementIntervalDays = 30;
         private const int MeasurementNoticeDays = 7;
+        private const int RoutineNoticeDays = 7;
+        private const int WeeklyRestVisits = 5;
 
-        // Constructor compatible con las vistas existentes
+        // Constructor compatible con las vistas existentes.
         public NotificationsController(
             RoutinesController routinesController,
             VisitsController visitsController,
@@ -29,20 +30,29 @@ namespace TaymotiveController.Controllers
         {
         }
 
-        // Constructor con soporte para mediciones
+        // Constructor con soporte para mediciones.
         public NotificationsController(
             RoutinesController routinesController,
             VisitsController visitsController,
             BadgesController badgesController,
             MeasurementsController? measurementsController)
         {
-            this.routinesController = routinesController;
-            this.visitsController = visitsController;
-            this.badgesController = badgesController;
-            this.measurementsController = measurementsController;
+            this.routinesController = routinesController
+                ?? throw new ArgumentNullException(
+                    nameof(routinesController));
+
+            this.visitsController = visitsController
+                ?? throw new ArgumentNullException(
+                    nameof(visitsController));
+
+            this.badgesController = badgesController
+                ?? throw new ArgumentNullException(
+                    nameof(badgesController));
+
+            this.measurementsController =
+                measurementsController;
         }
 
-        // Obtener timeline de notificaciones del usuario
         public List<Notification> GetUserTimeline(int userId)
         {
             List<Notification> notifications =
@@ -63,7 +73,6 @@ namespace TaymotiveController.Controllers
                 .ToList();
         }
 
-        // Compatibilidad con otras vistas
         public List<string> GetUserNotifications(int userId)
         {
             return GetUserTimeline(userId)
@@ -71,7 +80,6 @@ namespace TaymotiveController.Controllers
                 .ToList();
         }
 
-        // Obtener notificaciones del entrenador
         public List<Notification> GetTrainerTimeline(int trainerId)
         {
             List<Notification> notifications =
@@ -84,13 +92,11 @@ namespace TaymotiveController.Controllers
 
             AddExpiringRoutineNotifications(
                 trainerId,
-                notifications
-            );
+                notifications);
 
             AddUpcomingMeasurementNotifications(
                 trainerId,
-                notifications
-            );
+                notifications);
 
             return notifications
                 .OrderBy(item => item.Date)
@@ -98,7 +104,6 @@ namespace TaymotiveController.Controllers
                 .ToList();
         }
 
-        // Notificaciones de rutinas asignadas al usuario
         private void AddRoutineNotifications(
             int userId,
             List<Notification> notifications)
@@ -108,19 +113,14 @@ namespace TaymotiveController.Controllers
 
             foreach (Routine routine in routines)
             {
-                notifications.Add(
-                    new Notification(
-                        userId,
-                        "Nueva rutina asignada: " +
-                            routine.Name,
-                        "Rutina",
-                        routine.StartDate
-                    )
-                );
+                notifications.Add(new Notification(
+                    userId,
+                    "Nueva rutina asignada: " + routine.Name,
+                    "Rutina",
+                    routine.StartDate));
             }
         }
 
-        // Insignias positivas y negativas
         private void AddBadgeNotifications(
             int userId,
             List<Notification> notifications)
@@ -130,37 +130,30 @@ namespace TaymotiveController.Controllers
 
             foreach (Badge badge in badges)
             {
-                string type = badge.BadgeType;
-
                 string message;
 
-                if (type.Equals(
+                if (string.Equals(
+                    badge.BadgeType,
                     "Negativa",
                     StringComparison.OrdinalIgnoreCase))
                 {
                     message =
-                        "Aviso de mejora: " +
-                        badge.Name;
+                        "Aviso de mejora: " + badge.Name;
                 }
                 else
                 {
                     message =
-                        "Has ganado la insignia: " +
-                        badge.Name;
+                        "Has ganado la insignia: " + badge.Name;
                 }
 
-                notifications.Add(
-                    new Notification(
-                        userId,
-                        message,
-                        type,
-                        badge.AwardedDate
-                    )
-                );
+                notifications.Add(new Notification(
+                    userId,
+                    message,
+                    badge.BadgeType,
+                    badge.AwardedDate));
             }
         }
 
-        // Aviso de descanso después de 5 visitas
         private void AddRestNotifications(
             int userId,
             List<Notification> notifications)
@@ -173,38 +166,31 @@ namespace TaymotiveController.Controllers
             DateTime startOfWeek =
                 today.AddDays(-daysSinceMonday);
 
-            DateTime endOfWeek =
-                startOfWeek.AddDays(7);
-
             List<Visit> weeklyVisits =
-                visitsController.GetVisits()
+                visitsController.GetVisitsByUser(userId)
                     .Where(visit =>
                         visit.UserId == userId &&
                         visit.VisitDate.Date >= startOfWeek &&
-                        visit.VisitDate.Date < endOfWeek
-                    )
+                        visit.VisitDate.Date <= today)
                     .OrderBy(visit => visit.VisitDate)
                     .ToList();
 
-            if (weeklyVisits.Count >= 5)
+            if (weeklyVisits.Count >= WeeklyRestVisits)
             {
                 DateTime notificationDate =
-                    weeklyVisits[4].VisitDate;
+                    weeklyVisits[WeeklyRestVisits - 1]
+                        .VisitDate;
 
-                notifications.Add(
-                    new Notification(
-                        userId,
-                        "Descanso recomendado: " +
-                        "has registrado al menos " +
-                        "5 visitas esta semana.",
-                        "Descanso",
-                        notificationDate
-                    )
-                );
+                notifications.Add(new Notification(
+                    userId,
+                    "Descanso recomendado: " +
+                    "has registrado al menos " +
+                    "5 visitas esta semana.",
+                    "Descanso",
+                    notificationDate));
             }
         }
 
-        // Avisos de rutinas próximas a vencer
         private void AddExpiringRoutineNotifications(
             int trainerId,
             List<Notification> notifications)
@@ -213,8 +199,7 @@ namespace TaymotiveController.Controllers
                 routinesController
                     .GetExpiringRoutinesByTrainer(
                         trainerId,
-                        7
-                    );
+                        RoutineNoticeDays);
 
             List<User> users =
                 routinesController.GetUsers();
@@ -226,9 +211,13 @@ namespace TaymotiveController.Controllers
                         item.Routines.Any(
                             assignedRoutine =>
                                 assignedRoutine.Id ==
-                                routine.Id
-                        )
-                );
+                                routine.Id));
+
+                if (user != null &&
+                    (!user.IsActive || user.Role != "User"))
+                {
+                    continue;
+                }
 
                 string userName = user == null
                     ? "Usuario no identificado"
@@ -241,18 +230,14 @@ namespace TaymotiveController.Controllers
                     routine.EndDate.ToString("dd/MM/yyyy") +
                     ". Se recomienda preparar una nueva rutina.";
 
-                notifications.Add(
-                    new Notification(
-                        trainerId,
-                        message,
-                        "Vencimiento",
-                        routine.EndDate
-                    )
-                );
+                notifications.Add(new Notification(
+                    trainerId,
+                    message,
+                    "Vencimiento",
+                    routine.EndDate));
             }
         }
 
-        // Avisos de próximas mediciones físicas
         private void AddUpcomingMeasurementNotifications(
             int trainerId,
             List<Notification> notifications)
@@ -272,14 +257,16 @@ namespace TaymotiveController.Controllers
 
             foreach (User user in users)
             {
-                // Solo usuarios con rutinas asignadas
-                // al entrenador seleccionado
+                if (!user.IsActive || user.Role != "User")
+                {
+                    continue;
+                }
+
                 bool assignedToTrainer =
                     user.Routines != null &&
                     user.Routines.Any(
                         routine =>
-                            routine.TrainerId == trainerId
-                    );
+                            routine.TrainerId == trainerId);
 
                 if (!assignedToTrainer)
                 {
@@ -290,26 +277,20 @@ namespace TaymotiveController.Controllers
                     measurements
                         .Where(item =>
                             item.UserId == user.Id &&
-                            item.MeasurementDate.Date <= today
-                        )
+                            item.MeasurementDate.Date <= today)
                         .OrderByDescending(item =>
                             item.MeasurementDate)
                         .FirstOrDefault();
 
-                // Si no tiene mediciones, avisar
-                // que debe programarse la primera
                 if (latestMeasurement == null)
                 {
-                    notifications.Add(
-                        new Notification(
-                            trainerId,
-                            "El usuario " + user.Name +
-                            " no tiene mediciones registradas. " +
-                            "Se recomienda programar su primera medición.",
-                            "Medición",
-                            today
-                        )
-                    );
+                    notifications.Add(new Notification(
+                        trainerId,
+                        "El usuario " + user.Name +
+                        " no tiene mediciones registradas. " +
+                        "Se recomienda programar su primera medición.",
+                        "Medición",
+                        today));
 
                     continue;
                 }
@@ -320,11 +301,8 @@ namespace TaymotiveController.Controllers
 
                 DateTime noticeStart =
                     nextMeasurement.AddDays(
-                        -MeasurementNoticeDays
-                    );
+                        -MeasurementNoticeDays);
 
-                // Mostrar desde 7 días antes
-                // y mantener el aviso si está vencida
                 if (today >= noticeStart)
                 {
                     string message;
@@ -347,14 +325,11 @@ namespace TaymotiveController.Controllers
                             ". Se recomienda programarla.";
                     }
 
-                    notifications.Add(
-                        new Notification(
-                            trainerId,
-                            message,
-                            "Medición",
-                            nextMeasurement
-                        )
-                    );
+                    notifications.Add(new Notification(
+                        trainerId,
+                        message,
+                        "Medición",
+                        nextMeasurement));
                 }
             }
         }

@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,36 +8,52 @@ namespace TaymotiveController.Controllers
 {
     public class FitnessGoalsController
     {
-        private readonly FileHandler<FitnessGoal> fileHandler;
+        private readonly IFitnessGoalRepository repository;
 
-        public FitnessGoalsController(string filePath)
+        // Constructor para MySQL.
+        public FitnessGoalsController()
+            : this(new FitnessGoalRepository())
         {
-            fileHandler = new FileHandler<FitnessGoal>(filePath);
         }
 
-        // Obtener todos los objetivos
+        // Compatibilidad temporal con Windows Forms.
+        public FitnessGoalsController(string filePath)
+            : this(new FileFitnessGoalRepository(filePath))
+        {
+        }
+
+        // Inyeccion de dependencias.
+        public FitnessGoalsController(
+            IFitnessGoalRepository repository)
+        {
+            this.repository = repository
+                ?? throw new ArgumentNullException(
+                    nameof(repository));
+        }
+
         public List<FitnessGoal> GetGoals()
         {
-            return fileHandler.Read();
+            return repository.GetGoals();
         }
 
-        // Obtener los objetivos de un usuario
         public List<FitnessGoal> GetGoalsByUser(int userId)
         {
-            return fileHandler.Read()
-                .Where(goal => goal.UserId == userId)
-                .OrderBy(goal => goal.EndDate)
+            if (userId <= 0)
+            {
+                return new List<FitnessGoal>();
+            }
+
+            return repository
+                .GetGoalsByUser(userId)
+                .OrderBy(g => g.EndDate)
                 .ToList();
         }
 
-        // Buscar un objetivo por ID
         public FitnessGoal? GetGoalById(int id)
         {
-            return fileHandler.Read()
-                .FirstOrDefault(goal => goal.Id == id);
+            return repository.GetGoalById(id);
         }
 
-        // Registrar un nuevo objetivo
         public bool RegisterGoal(
             int userId,
             string goalType,
@@ -47,25 +62,19 @@ namespace TaymotiveController.Controllers
             DateTime startDate,
             DateTime endDate)
         {
-            if (userId <= 0 ||
-                string.IsNullOrWhiteSpace(goalType) ||
-                !double.IsFinite(initialValue) ||
-                !double.IsFinite(targetValue) ||
-                initialValue < 0 ||
-                targetValue < 0 ||
-                startDate.Date > endDate.Date)
+            if (!IsValidGoal(
+                userId,
+                goalType,
+                initialValue,
+                targetValue,
+                startDate,
+                endDate))
             {
                 return false;
             }
 
-            List<FitnessGoal> goals = fileHandler.Read();
-
-            int newId = goals.Count > 0
-                ? goals.Max(goal => goal.Id) + 1
-                : 1;
-
-            FitnessGoal newGoal = new FitnessGoal(
-                newId,
+            FitnessGoal goal = new FitnessGoal(
+                0,
                 userId,
                 goalType.Trim(),
                 initialValue,
@@ -74,16 +83,11 @@ namespace TaymotiveController.Controllers
                 endDate
             );
 
-            newGoal.UpdateProgress(initialValue);
+            goal.UpdateProgress(initialValue);
 
-            goals.Add(newGoal);
-
-            fileHandler.Save(goals);
-
-            return true;
+            return repository.AddGoal(goal);
         }
 
-        // Modificar un objetivo existente
         public bool UpdateGoal(
             int id,
             int userId,
@@ -93,22 +97,20 @@ namespace TaymotiveController.Controllers
             DateTime startDate,
             DateTime endDate)
         {
-            if (userId <= 0 ||
-                string.IsNullOrWhiteSpace(goalType) ||
-                !double.IsFinite(initialValue) ||
-                !double.IsFinite(targetValue) ||
-                initialValue < 0 ||
-                targetValue < 0 ||
-                startDate.Date > endDate.Date)
+            if (id <= 0 ||
+                !IsValidGoal(
+                    userId,
+                    goalType,
+                    initialValue,
+                    targetValue,
+                    startDate,
+                    endDate))
             {
                 return false;
             }
 
-            List<FitnessGoal> goals = fileHandler.Read();
-
-            FitnessGoal? goal = goals.FirstOrDefault(
-                item => item.Id == id
-            );
+            FitnessGoal? goal =
+                repository.GetGoalById(id);
 
             if (goal == null)
             {
@@ -124,27 +126,22 @@ namespace TaymotiveController.Controllers
 
             goal.UpdateProgress(goal.CurrentValue);
 
-            fileHandler.Save(goals);
-
-            return true;
+            return repository.UpdateGoal(goal);
         }
 
-        // Actualizar el progreso físico
         public bool UpdateGoalProgress(
             int id,
             double currentValue)
         {
-            if (!double.IsFinite(currentValue) ||
+            if (id <= 0 ||
+                !double.IsFinite(currentValue) ||
                 currentValue < 0)
             {
                 return false;
             }
 
-            List<FitnessGoal> goals = fileHandler.Read();
-
-            FitnessGoal? goal = goals.FirstOrDefault(
-                item => item.Id == id
-            );
+            FitnessGoal? goal =
+                repository.GetGoalById(id);
 
             if (goal == null)
             {
@@ -153,88 +150,81 @@ namespace TaymotiveController.Controllers
 
             goal.UpdateProgress(currentValue);
 
-            fileHandler.Save(goals);
-
-            return true;
+            return repository.UpdateGoal(goal);
         }
 
-        // Obtener porcentaje de progreso
         public double GetGoalProgress(int id)
         {
             FitnessGoal? goal = GetGoalById(id);
 
-            if (goal == null)
-            {
-                return 0;
-            }
-
-            return goal.CalculateProgress();
+            return goal?.CalculateProgress() ?? 0;
         }
 
-        // Eliminar un objetivo
         public bool DeleteGoal(int id)
         {
-            List<FitnessGoal> goals = fileHandler.Read();
-
-            FitnessGoal? goal = goals.FirstOrDefault(
-                item => item.Id == id
-            );
-
-            if (goal == null)
+            if (id <= 0)
             {
                 return false;
             }
 
-            goals.Remove(goal);
-
-            fileHandler.Save(goals);
-
-            return true;
+            return repository.DeleteGoal(id);
         }
 
-        // Actualizar automáticamente los objetivos de visitas
         public void UpdateAllVisitGoals(
             VisitsController visitsController)
         {
-            List<FitnessGoal> goals = fileHandler.Read();
+            ArgumentNullException.ThrowIfNull(
+                visitsController);
+
+            List<FitnessGoal> goals =
+                repository.GetGoals();
 
             List<Visit> visits =
                 visitsController.GetVisits();
 
-            bool changesMade = false;
-
             foreach (FitnessGoal goal in goals)
             {
-                // Verificar si el objetivo es de visitas
-                if (!goal.GoalType.Trim().Equals(
+                if (!string.Equals(
+                    goal.GoalType.Trim(),
                     "Aumentar visitas",
                     StringComparison.OrdinalIgnoreCase))
                 {
                     continue;
                 }
 
-                // Contar las visitas del usuario
-                // dentro del período del objetivo
-                int totalVisits = visits.Count(
-                    visit =>
-                        visit.UserId == goal.UserId &&
-                        visit.VisitDate.Date >=
-                            goal.StartDate.Date &&
-                        visit.VisitDate.Date <=
-                            goal.EndDate.Date
+                int totalVisits = visits.Count(visit =>
+                    visit.UserId == goal.UserId &&
+                    visit.VisitDate.Date >= goal.StartDate.Date &&
+                    visit.VisitDate.Date <= goal.EndDate.Date
                 );
 
-                // Actualizar el progreso del objetivo
                 goal.UpdateProgress(totalVisits);
 
-                changesMade = true;
+                if (!repository.UpdateGoal(goal))
+                {
+                    throw new InvalidOperationException(
+                        $"No se pudo actualizar el objetivo {goal.Id}."
+                    );
+                }
             }
+        }
 
-            // Guardar los cambios en JSON
-            if (changesMade)
-            {
-                fileHandler.Save(goals);
-            }
+        private static bool IsValidGoal(
+            int userId,
+            string goalType,
+            double initialValue,
+            double targetValue,
+            DateTime startDate,
+            DateTime endDate)
+        {
+            return userId > 0 &&
+                   !string.IsNullOrWhiteSpace(goalType) &&
+                   goalType.Trim().Length <= 100 &&
+                   double.IsFinite(initialValue) &&
+                   double.IsFinite(targetValue) &&
+                   initialValue >= 0 &&
+                   targetValue >= 0 &&
+                   startDate.Date <= endDate.Date;
         }
     }
 }

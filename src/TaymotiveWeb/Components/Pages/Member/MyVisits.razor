@@ -1,0 +1,479 @@
+
+@page "/usuario/visitas"
+
+@attribute [Authorize(Policy = "UserOnly")]
+
+@using TaymotiveWeb.Services
+
+@inject VisitsController VisitsController
+@inject ProfileController ProfileController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Mis visitas | TAYMOTIVE</PageTitle>
+
+<div class="visits-page">
+
+    <div class="visits-heading">
+
+        <div>
+
+            <h1>Mis visitas</h1>
+
+            <p>
+                Consulta tu asistencia y las clases
+                realizadas en TAYMOTIVE.
+            </p>
+
+        </div>
+
+        <button type="button"
+                class="tay-button"
+                disabled="@isLoading"
+                @onclick="LoadVisitsAsync">
+
+            Actualizar
+
+        </button>
+
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="visits-panel">
+
+            <p>Cargando visitas...</p>
+
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+
+            @errorMessage
+
+        </div>
+    }
+    else if (visits.Count == 0)
+    {
+        <div class="visits-empty">
+
+            <h3>Aún no tienes visitas registradas</h3>
+
+            <p>
+                Tu historial de asistencia aparecerá
+                aquí cuando se registren tus visitas.
+            </p>
+
+        </div>
+    }
+    else
+    {
+        <div class="visits-statistics">
+
+            <div class="visits-stat-card">
+
+                <span>Total de visitas</span>
+
+                <strong>@visits.Count</strong>
+
+                <small>Historial completo</small>
+
+            </div>
+
+            <div class="visits-stat-card">
+
+                <span>Visitas este mes</span>
+
+                <strong>@MonthlyVisits</strong>
+
+                <small>Mes actual</small>
+
+            </div>
+
+            <div class="visits-stat-card">
+
+                <span>Visitas esta semana</span>
+
+                <strong>@WeeklyVisits</strong>
+
+                <small>Desde el lunes</small>
+
+            </div>
+
+            <div class="visits-stat-card">
+
+                <span>Clase favorita</span>
+
+                <strong class="favorite-class">
+                    @FavoriteClass
+                </strong>
+
+                <small>Clase con mayor asistencia</small>
+
+            </div>
+
+        </div>
+
+        <div class="visits-panel">
+
+            <h2>Asistencia por clase</h2>
+
+            <p class="visits-subtitle">
+                Distribución de tus visitas registradas.
+            </p>
+
+            @foreach (var item in ClassStatistics)
+            {
+                <div class="class-statistic">
+
+                    <div class="class-statistic-heading">
+
+                        <strong>@item.ClassName</strong>
+
+                        <span>
+                            @item.Total visita(s)
+                        </span>
+
+                    </div>
+
+                    <div class="class-progress">
+
+                        <div class="class-progress-value"
+                             style="@GetProgressStyle(item.Total)">
+
+                        </div>
+
+                    </div>
+
+                </div>
+            }
+
+        </div>
+
+        <div class="visits-panel">
+
+            <h2>Historial de visitas</h2>
+
+            <p class="visits-subtitle">
+                Consulta todas tus visitas anteriores.
+            </p>
+
+            <div class="visits-filters">
+
+                <div class="visits-filter">
+
+                    <label>Buscar clase</label>
+
+                    <input type="text"
+                           class="form-control"
+                           placeholder="Yoga, CrossFit..."
+                           @bind="searchText"
+                           @bind:event="oninput" />
+
+                </div>
+
+                <div class="visits-filter">
+
+                    <label>Período</label>
+
+                    <select class="form-select"
+                            @bind="selectedPeriod">
+
+                        <option value="all">
+                            Todas las visitas
+                        </option>
+
+                        <option value="month">
+                            Este mes
+                        </option>
+
+                        <option value="week">
+                            Esta semana
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        @onclick="ClearFilters">
+
+                    Limpiar filtros
+
+                </button>
+
+            </div>
+
+            <div class="visits-summary">
+
+                <strong>
+                    Visitas encontradas:
+                    @FilteredVisits.Count
+                </strong>
+
+                <span>
+                    Última visita:
+                    @visits.First().VisitDate.ToString("dd/MM/yyyy")
+                </span>
+
+            </div>
+
+            @if (FilteredVisits.Count == 0)
+            {
+                <div class="visits-notice">
+
+                    No se encontraron visitas
+                    con los filtros seleccionados.
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table visits-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Fecha</th>
+
+                                <th>Clase</th>
+
+                                <th>Estado</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (Visit visit in FilteredVisits)
+                            {
+                                <tr @key="visit.Id">
+
+                                    <td>
+                                        @visit.VisitDate.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+                                        @visit.ClassName
+                                    </td>
+
+                                    <td>
+
+                                        <span class="visit-status">
+                                            Registrada
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+        <div class="visits-motivation">
+
+            <h3>¡Sigue adelante!</h3>
+
+            <p>
+                Cada visita representa un paso
+                hacia tus objetivos personales.
+            </p>
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private List<Visit> visits = new();
+
+    private string searchText = string.Empty;
+
+    private string selectedPeriod = "all";
+
+    private string errorMessage = string.Empty;
+
+    private bool isLoading = true;
+
+    private DateTime Today => DateTime.Today;
+
+    private DateTime WeekStart =>
+        Today.AddDays(
+            -(((int)Today.DayOfWeek + 6) % 7)
+        );
+
+    private DateTime MonthStart =>
+        new DateTime(
+            Today.Year,
+            Today.Month,
+            1
+        );
+
+    private int MonthlyVisits =>
+        visits.Count(visit =>
+            visit.VisitDate.Date >= MonthStart &&
+            visit.VisitDate.Date <= Today
+        );
+
+    private int WeeklyVisits =>
+        visits.Count(visit =>
+            visit.VisitDate.Date >= WeekStart &&
+            visit.VisitDate.Date <= Today
+        );
+
+    private List<ClassStatistic> ClassStatistics =>
+        visits
+            .GroupBy(
+                visit => visit.ClassName.Trim(),
+                StringComparer.OrdinalIgnoreCase
+            )
+            .Select(group => new ClassStatistic
+            {
+                ClassName = group.Key,
+                Total = group.Count()
+            })
+            .OrderByDescending(item => item.Total)
+            .ThenBy(item => item.ClassName)
+            .ToList();
+
+    private string FavoriteClass =>
+        ClassStatistics.FirstOrDefault()?.ClassName
+        ?? "Sin registros";
+
+    private List<Visit> FilteredVisits
+    {
+        get
+        {
+            IEnumerable<Visit> result = visits;
+
+            if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                result = result.Where(visit =>
+                    visit.ClassName.Contains(
+                        searchText.Trim(),
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                );
+            }
+
+            if (selectedPeriod == "month")
+            {
+                result = result.Where(visit =>
+                    visit.VisitDate.Date >= MonthStart &&
+                    visit.VisitDate.Date <= Today
+                );
+            }
+            else if (selectedPeriod == "week")
+            {
+                result = result.Where(visit =>
+                    visit.VisitDate.Date >= WeekStart &&
+                    visit.VisitDate.Date <= Today
+                );
+            }
+
+            return result.ToList();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadVisitsAsync();
+    }
+
+    private async Task LoadVisitsAsync()
+    {
+        isLoading = true;
+
+        errorMessage = string.Empty;
+
+        visits.Clear();
+
+        try
+        {
+            var currentUser =
+                await UserAccess.GetCurrentUserAsync(
+                    Authentication,
+                    ProfileController
+                );
+
+            if (currentUser == null)
+            {
+                Navigation.NavigateTo(
+                    "/acceso-denegado",
+                    forceLoad: true
+                );
+
+                return;
+            }
+
+            visits = VisitsController
+                .GetVisitsByUser(currentUser.Id)
+                .OrderByDescending(
+                    visit => visit.VisitDate
+                )
+                .ThenByDescending(
+                    visit => visit.Id
+                )
+                .ToList();
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            visits.Clear();
+
+            errorMessage =
+                "No fue posible cargar las visitas. " +
+                "Intenta actualizar nuevamente.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void ClearFilters()
+    {
+        searchText = string.Empty;
+
+        selectedPeriod = "all";
+    }
+
+    private string GetProgressStyle(int total)
+    {
+        if (visits.Count == 0)
+        {
+            return "width: 0%;";
+        }
+
+        double percentage =
+            total * 100.0 / visits.Count;
+
+        return "width: " +
+            percentage.ToString(
+                "0.##",
+                System.Globalization.CultureInfo.InvariantCulture
+            ) + "%;";
+    }
+
+    private sealed class ClassStatistic
+    {
+        public string ClassName { get; set; } =
+            string.Empty;
+
+        public int Total { get; set; }
+    }
+}

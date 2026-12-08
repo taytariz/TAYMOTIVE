@@ -1,0 +1,454 @@
+
+@page "/usuario/rutinas"
+
+@attribute [Authorize(Policy = "UserOnly")]
+
+@using TaymotiveWeb.Services
+
+@inject RoutinesController RoutinesController
+@inject TrainersController TrainersController
+@inject ProfileController ProfileController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Mis rutinas | TAYMOTIVE</PageTitle>
+
+<div class="routines-page">
+
+    <div class="routines-heading">
+
+        <div>
+
+            <h1>Mis rutinas</h1>
+
+            <p>
+                Consulta tus entrenamientos y alcanza
+                tus objetivos.
+            </p>
+
+        </div>
+
+        <button type="button"
+                class="tay-button"
+                disabled="@isLoading"
+                @onclick="LoadRoutinesAsync">
+
+            Actualizar
+
+        </button>
+
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="tay-card">
+
+            <p>Cargando rutinas...</p>
+
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+
+            @errorMessage
+
+        </div>
+    }
+    else
+    {
+        <div class="routines-statistics">
+
+            <div class="routine-stat-card">
+
+                <span>Total de rutinas</span>
+
+                <strong>@routines.Count</strong>
+
+            </div>
+
+            <div class="routine-stat-card">
+
+                <span>Rutinas vigentes</span>
+
+                <strong>@ActiveRoutines</strong>
+
+            </div>
+
+            <div class="routine-stat-card">
+
+                <span>Rutinas vencidas</span>
+
+                <strong>@ExpiredRoutines</strong>
+
+            </div>
+
+        </div>
+
+        <div class="routine-filters">
+
+            <input type="search"
+                   class="form-control"
+                   placeholder="Buscar rutina..."
+                   aria-label="Buscar rutina"
+                   @bind="searchText"
+                   @bind:event="oninput" />
+
+            <select class="form-select"
+                    aria-label="Filtrar rutinas"
+                    @bind="selectedStatus">
+
+                <option value="Todas">
+                    Todas las rutinas
+                </option>
+
+                <option value="Vigente">
+                    Vigentes
+                </option>
+
+                <option value="Proxima">
+                    Próximas
+                </option>
+
+                <option value="Vencida">
+                    Vencidas
+                </option>
+
+            </select>
+
+        </div>
+
+        @if (!FilteredRoutines.Any())
+        {
+            <div class="routine-empty">
+
+                <h3>No hay rutinas disponibles</h3>
+
+                <p>
+                    No se encontraron rutinas que coincidan
+                    con la búsqueda seleccionada.
+                </p>
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        @onclick="ClearFilters">
+
+                    Limpiar filtros
+
+                </button>
+
+            </div>
+        }
+        else
+        {
+            <div class="routines-grid">
+
+                @foreach (Routine routine in FilteredRoutines)
+                {
+                    <article class="routine-card"
+                             @key="routine.Id">
+
+                        <div class="routine-card-header">
+
+                            <span class="routine-label">
+                                ENTRENAMIENTO
+                            </span>
+
+                            <span class="@GetStatusClass(routine)">
+
+                                @GetStatusText(routine)
+
+                            </span>
+
+                        </div>
+
+                        <h2>@routine.Name</h2>
+
+                        <p class="routine-description">
+
+                            @(string.IsNullOrWhiteSpace(
+                                routine.Description)
+                                ? "Sin descripción registrada."
+                                : routine.Description)
+
+                        </p>
+
+                        <div class="routine-details">
+
+                            <div>
+
+                                <span>Duración</span>
+
+                                <strong>
+                                    @routine.Duration min
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <span>Series</span>
+
+                                <strong>
+                                    @FormatExerciseValue(
+                                        routine.Sets)
+                                </strong>
+
+                            </div>
+
+                            <div>
+
+                                <span>Repeticiones</span>
+
+                                <strong>
+                                    @FormatExerciseValue(
+                                        routine.Repetitions)
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                        <div class="routine-information">
+
+                            <div class="routine-info-row">
+
+                                <span>Fecha inicial</span>
+
+                                <strong>
+                                    @routine.StartDate.ToString(
+                                        "dd/MM/yyyy")
+                                </strong>
+
+                            </div>
+
+                            <div class="routine-info-row">
+
+                                <span>Fecha final</span>
+
+                                <strong>
+                                    @routine.EndDate.ToString(
+                                        "dd/MM/yyyy")
+                                </strong>
+
+                            </div>
+
+                            <div class="routine-info-row">
+
+                                <span>Entrenador</span>
+
+                                <strong>
+                                    @GetTrainerName(
+                                        routine.TrainerId)
+                                </strong>
+
+                            </div>
+
+                        </div>
+
+                    </article>
+                }
+
+            </div>
+        }
+    }
+
+</div>
+
+@code {
+
+    private List<Routine> routines = new();
+
+    private Dictionary<int, string> trainerNames = new();
+
+    private string searchText = string.Empty;
+
+    private string selectedStatus = "Todas";
+
+    private string errorMessage = string.Empty;
+
+    private bool isLoading = true;
+
+    private int ActiveRoutines =>
+        routines.Count(routine =>
+            GetRoutineStatus(routine) == "Vigente");
+
+    private int ExpiredRoutines =>
+        routines.Count(routine =>
+            GetRoutineStatus(routine) == "Vencida");
+
+    private IEnumerable<Routine> FilteredRoutines =>
+        routines
+            .Where(MatchesFilters)
+            .OrderBy(routine =>
+                GetRoutineStatus(routine) == "Vencida")
+            .ThenBy(routine => routine.EndDate)
+            .ThenBy(routine => routine.Id);
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadRoutinesAsync();
+    }
+
+    private async Task LoadRoutinesAsync()
+    {
+        isLoading = true;
+
+        errorMessage = string.Empty;
+
+        routines.Clear();
+
+        trainerNames.Clear();
+
+        try
+        {
+            var currentUser =
+                await UserAccess.GetCurrentUserAsync(
+                    Authentication,
+                    ProfileController
+                );
+
+            if (currentUser == null)
+            {
+                Navigation.NavigateTo(
+                    "/acceso-denegado",
+                    forceLoad: true
+                );
+
+                return;
+            }
+
+            routines =
+                RoutinesController.GetRoutinesByUser(
+                    currentUser.Id
+                );
+
+            trainerNames =
+                TrainersController.GetTrainers()
+                    .ToDictionary(
+                        trainer => trainer.Id,
+                        trainer => trainer.Name
+                    );
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            routines.Clear();
+
+            trainerNames.Clear();
+
+            errorMessage =
+                "No fue posible cargar las rutinas. " +
+                "Intenta actualizar nuevamente.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private bool MatchesFilters(Routine routine)
+    {
+        bool matchesStatus =
+            selectedStatus == "Todas" ||
+            GetRoutineStatus(routine) == selectedStatus;
+
+        if (!matchesStatus)
+        {
+            return false;
+        }
+
+        if (string.IsNullOrWhiteSpace(searchText))
+        {
+            return true;
+        }
+
+        string search = searchText.Trim();
+
+        return routine.Name.Contains(
+                   search,
+                   StringComparison.OrdinalIgnoreCase
+               ) ||
+               (routine.Description ?? string.Empty).Contains(
+                   search,
+                   StringComparison.OrdinalIgnoreCase
+               ) ||
+               GetTrainerName(routine.TrainerId).Contains(
+                   search,
+                   StringComparison.OrdinalIgnoreCase
+               );
+    }
+
+    private static string GetRoutineStatus(
+        Routine routine)
+    {
+        DateTime today = DateTime.Today;
+
+        if (routine.EndDate.Date < today)
+        {
+            return "Vencida";
+        }
+
+        if (routine.StartDate.Date > today)
+        {
+            return "Proxima";
+        }
+
+        return "Vigente";
+    }
+
+    private static string GetStatusText(
+        Routine routine)
+    {
+        string status = GetRoutineStatus(routine);
+
+        return status == "Proxima"
+            ? "Próxima"
+            : status;
+    }
+
+    private static string GetStatusClass(
+        Routine routine)
+    {
+        return GetRoutineStatus(routine) switch
+        {
+            "Vigente" =>
+                "routine-status status-active",
+
+            "Proxima" =>
+                "routine-status status-upcoming",
+
+            _ =>
+                "routine-status status-expired"
+        };
+    }
+
+    private string GetTrainerName(int trainerId)
+    {
+        if (trainerId <= 0)
+        {
+            return "Sin asignar";
+        }
+
+        return trainerNames.TryGetValue(
+            trainerId,
+            out string? name)
+            ? name
+            : "No disponible";
+    }
+
+    private static string FormatExerciseValue(
+        int value)
+    {
+        return value > 0
+            ? value.ToString()
+            : "—";
+    }
+
+    private void ClearFilters()
+    {
+        searchText = string.Empty;
+
+        selectedStatus = "Todas";
+    }
+}

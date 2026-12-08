@@ -1,0 +1,439 @@
+
+@page "/usuario/perfil"
+
+@attribute [Authorize(Policy = "UserOnly")]
+
+@using TaymotiveWeb.Services
+
+@inject ProfileController ProfileController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Mi perfil | TAYMOTIVE</PageTitle>
+
+<div class="profile-page">
+
+    <div class="profile-heading">
+
+        <h1>Mi perfil</h1>
+
+        <p>
+            Consulta tu información personal y administra
+            tu contraseña.
+        </p>
+
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="tay-card">
+
+            <p>Cargando información...</p>
+
+        </div>
+    }
+    else if (currentUser == null)
+    {
+        <div class="alert alert-danger">
+
+            No fue posible acceder a tu perfil.
+
+        </div>
+    }
+    else
+    {
+        <div class="profile-banner">
+
+            <div class="profile-avatar">
+
+                @GetInitials(currentUser.Name)
+
+            </div>
+
+            <div class="profile-banner-info">
+
+                <h2>@currentUser.Name</h2>
+
+                <p>@currentUser.Username</p>
+
+                <span class="profile-status">
+                    Cuenta activa
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="profile-statistics">
+
+            <div class="profile-stat-card">
+
+                <span>Edad</span>
+
+                <strong>@currentUser.Age años</strong>
+
+            </div>
+
+            <div class="profile-stat-card">
+
+                <span>Peso</span>
+
+                <strong>
+                    @currentUser.Weight.ToString("F2") kg
+                </strong>
+
+            </div>
+
+            <div class="profile-stat-card">
+
+                <span>Altura</span>
+
+                <strong>
+                    @currentUser.Height.ToString("F2") m
+                </strong>
+
+            </div>
+
+        </div>
+
+        <div class="profile-details-grid">
+
+            <section class="profile-card">
+
+                <h3>Información personal</h3>
+
+                <div class="profile-detail">
+
+                    <span>Nombre completo</span>
+
+                    <strong>@currentUser.Name</strong>
+
+                </div>
+
+                <div class="profile-detail">
+
+                    <span>Nombre de usuario</span>
+
+                    <strong>@currentUser.Username</strong>
+
+                </div>
+
+                <div class="profile-detail">
+
+                    <span>Tipo de cuenta</span>
+
+                    <strong>Usuario</strong>
+
+                </div>
+
+                <div class="profile-detail">
+
+                    <span>Estado</span>
+
+                    <strong>Activo</strong>
+
+                </div>
+
+                <div class="profile-goal">
+
+                    <h4>Mi objetivo fitness</h4>
+
+                    <p>
+                        @(string.IsNullOrWhiteSpace(currentUser.Goal)
+                            ? "Sin objetivo registrado."
+                            : currentUser.Goal)
+                    </p>
+
+                </div>
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        @onclick="LoadProfileAsync">
+
+                    Actualizar información
+
+                </button>
+
+            </section>
+
+            <section class="profile-card">
+
+                <h3>Cambiar contraseña</h3>
+
+                <p class="profile-description">
+
+                    La nueva contraseña debe contener
+                    al menos 8 caracteres.
+
+                </p>
+
+                @if (!string.IsNullOrWhiteSpace(message))
+                {
+                    <div class="alert @(isSuccess
+                        ? "alert-success"
+                        : "alert-danger")"
+                         role="alert">
+
+                        @message
+
+                    </div>
+                }
+
+                <div class="profile-form-group">
+
+                    <label for="currentPassword">
+                        Contraseña actual
+                    </label>
+
+                    <input id="currentPassword"
+                           type="password"
+                           class="form-control"
+                           autocomplete="current-password"
+                           maxlength="512"
+                           @bind="currentPassword"
+                           @bind:event="oninput" />
+
+                </div>
+
+                <div class="profile-form-group">
+
+                    <label for="newPassword">
+                        Nueva contraseña
+                    </label>
+
+                    <input id="newPassword"
+                           type="password"
+                           class="form-control"
+                           autocomplete="new-password"
+                           maxlength="512"
+                           @bind="newPassword"
+                           @bind:event="oninput" />
+
+                </div>
+
+                <div class="profile-form-group">
+
+                    <label for="confirmPassword">
+                        Confirmar nueva contraseña
+                    </label>
+
+                    <input id="confirmPassword"
+                           type="password"
+                           class="form-control"
+                           autocomplete="new-password"
+                           maxlength="512"
+                           @bind="confirmPassword"
+                           @bind:event="oninput" />
+
+                </div>
+
+                <div class="profile-actions">
+
+                    <button type="button"
+                            class="tay-button"
+                            disabled="@isSaving"
+                            @onclick="ChangePasswordAsync">
+
+                        @(isSaving
+                            ? "Guardando..."
+                            : "Actualizar contraseña")
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            disabled="@isSaving"
+                            @onclick="ClearForm">
+
+                        Limpiar
+
+                    </button>
+
+                </div>
+
+            </section>
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private User? currentUser;
+
+    private string currentPassword = string.Empty;
+
+    private string newPassword = string.Empty;
+
+    private string confirmPassword = string.Empty;
+
+    private string message = string.Empty;
+
+    private bool isSuccess;
+
+    private bool isLoading = true;
+
+    private bool isSaving;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProfileAsync();
+    }
+
+    private async Task LoadProfileAsync()
+    {
+        isLoading = true;
+
+        try
+        {
+            currentUser =
+                await UserAccess.GetCurrentUserAsync(
+                    Authentication,
+                    ProfileController
+                );
+
+            if (currentUser == null)
+            {
+                Navigation.NavigateTo(
+                    "/acceso-denegado",
+                    forceLoad: true
+                );
+            }
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task ChangePasswordAsync()
+    {
+        if (isSaving)
+        {
+            return;
+        }
+
+        isSaving = true;
+        message = string.Empty;
+        isSuccess = false;
+
+        try
+        {
+            currentUser =
+                await UserAccess.GetCurrentUserAsync(
+                    Authentication,
+                    ProfileController
+                );
+
+            if (currentUser == null)
+            {
+                ClearForm();
+
+                Navigation.NavigateTo(
+                    "/acceso-denegado",
+                    forceLoad: true
+                );
+
+                return;
+            }
+
+            if (string.IsNullOrWhiteSpace(currentPassword) ||
+                string.IsNullOrWhiteSpace(newPassword) ||
+                string.IsNullOrWhiteSpace(confirmPassword))
+            {
+                message = "Completa todos los campos.";
+                return;
+            }
+
+            if (newPassword.Length < 8 ||
+                newPassword.Length > 512)
+            {
+                message =
+                    "La nueva contraseña debe contener " +
+                    "entre 8 y 512 caracteres.";
+
+                return;
+            }
+
+            if (!string.Equals(
+                newPassword,
+                confirmPassword,
+                StringComparison.Ordinal))
+            {
+                message =
+                    "Las nuevas contraseñas no coinciden.";
+
+                return;
+            }
+
+            if (string.Equals(
+                currentPassword,
+                newPassword,
+                StringComparison.Ordinal))
+            {
+                message =
+                    "La nueva contraseña debe ser diferente " +
+                    "a la contraseña actual.";
+
+                return;
+            }
+
+            bool updated =
+                ProfileController.ChangePassword(
+                    currentUser,
+                    currentPassword,
+                    newPassword
+                );
+
+            if (!updated)
+            {
+                message =
+                    "No se pudo actualizar la contraseña. " +
+                    "Verifica tu contraseña actual.";
+
+                return;
+            }
+
+            ClearForm();
+
+            isSuccess = true;
+
+            message =
+                "Contraseña actualizada correctamente.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void ClearForm()
+    {
+        currentPassword = string.Empty;
+        newPassword = string.Empty;
+        confirmPassword = string.Empty;
+        message = string.Empty;
+        isSuccess = false;
+    }
+
+    private static string GetInitials(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            return "U";
+        }
+
+        string[] words = name.Split(
+            ' ',
+            StringSplitOptions.RemoveEmptyEntries
+        );
+
+        return string.Concat(
+            words.Take(2)
+                .Select(word =>
+                    char.ToUpperInvariant(word[0]))
+        );
+    }
+}
+

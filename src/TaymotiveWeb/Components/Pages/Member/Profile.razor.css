@@ -1,0 +1,283 @@
+
+/* Contenedor principal */
+
+.profile-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    color: #593348;
+}
+
+/* Encabezado */
+
+.profile-heading {
+    margin-bottom: 20px;
+}
+
+.profile-heading h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.profile-heading p {
+    color: #94647d;
+    font-size: 15px;
+    margin-bottom: 0;
+}
+
+/* Informacion principal */
+
+.profile-banner {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    padding: 25px;
+    margin-bottom: 20px;
+    border-radius: 15px;
+    background: linear-gradient(
+        120deg,
+        #f4d0e2,
+        #fceaf3
+    );
+}
+
+.profile-avatar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 85px;
+    height: 85px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background-color: #c95f94;
+    color: #ffffff;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+.profile-banner-info h2 {
+    color: #a83d73;
+    font-size: 25px;
+    font-weight: 700;
+    margin-bottom: 5px;
+}
+
+.profile-banner-info p {
+    color: #94647d;
+    margin-bottom: 10px;
+}
+
+.profile-status {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    background-color: #d9eee4;
+    color: #24734e;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Estadisticas */
+
+.profile-statistics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.profile-stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 20px;
+    border: 1px solid #ecd0de;
+    border-radius: 12px;
+    background-color: #ffffff;
+}
+
+.profile-stat-card span {
+    font-size: 14px;
+    color: #94647d;
+}
+
+.profile-stat-card strong {
+    font-size: 25px;
+    font-weight: 700;
+    color: #a83d73;
+}
+
+/* Distribucion de tarjetas */
+
+.profile-details-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: stretch;
+}
+
+.profile-card {
+    padding: 24px;
+    border: 1px solid #ecd0de;
+    border-radius: 15px;
+    background-color: #ffffff;
+    box-shadow: 0 3px 12px rgba(89, 51, 72, 0.04);
+}
+
+.profile-card h3 {
+    font-size: 21px;
+    font-weight: 700;
+    margin-bottom: 20px;
+    color: #593348;
+}
+
+/* Datos personales */
+
+.profile-detail {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #f1e4eb;
+}
+
+.profile-detail span {
+    color: #94647d;
+    font-size: 14px;
+}
+
+.profile-detail strong {
+    font-size: 14px;
+    text-align: right;
+    overflow-wrap: anywhere;
+}
+
+/* Objetivo fitness */
+
+.profile-goal {
+    padding: 16px;
+    margin-top: 20px;
+    margin-bottom: 20px;
+    border-radius: 10px;
+    background-color: #fff0f7;
+}
+
+.profile-goal h4 {
+    color: #a83d73;
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.profile-goal p {
+    font-size: 14px;
+    margin-bottom: 0;
+    overflow-wrap: anywhere;
+}
+
+/* Formulario */
+
+.profile-description {
+    color: #94647d;
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.profile-form-group {
+    margin-bottom: 18px;
+}
+
+.profile-form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 7px;
+}
+
+.profile-form-group .form-control {
+    min-height: 43px;
+    font-size: 14px;
+    border: 1px solid #ecd0de;
+    border-radius: 8px;
+}
+
+.profile-form-group .form-control:focus {
+    border-color: #c95f94;
+    box-shadow: 0 0 0 3px rgba(201, 95, 148, 0.12);
+}
+
+/* Botones */
+
+.profile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+}
+
+.tay-button {
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.btn {
+    font-size: 14px;
+    border-radius: 8px;
+}
+
+/* Mensajes */
+
+.alert {
+    font-size: 14px;
+    padding: 12px 15px;
+    border-radius: 8px;
+}
+
+/* Diseno adaptable */
+
+@media (max-width: 900px) {
+
+    .profile-details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .profile-banner {
+        padding: 18px;
+        gap: 15px;
+    }
+
+    .profile-avatar {
+        width: 60px;
+        height: 60px;
+        font-size: 22px;
+    }
+
+    .profile-banner-info h2 {
+        font-size: 19px;
+    }
+
+    .profile-statistics {
+        gap: 8px;
+    }
+
+    .profile-stat-card {
+        padding: 12px;
+    }
+
+    .profile-stat-card strong {
+        font-size: 17px;
+    }
+
+    .profile-card {
+        padding: 16px;
+    }
+
+    .profile-heading h1 {
+        font-size: 25px;
+    }
+}

@@ -1,0 +1,619 @@
+
+@page "/usuario/insignias"
+
+@attribute [Authorize(Policy = "UserOnly")]
+
+@using TaymotiveWeb.Services
+
+@inject BadgesController BadgesController
+@inject ProfileController ProfileController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Mis insignias | TAYMOTIVE</PageTitle>
+
+<div class="badges-page">
+
+    <div class="badges-heading">
+
+        <div>
+
+            <h1>Mis insignias</h1>
+
+            <p>
+                Celebra tus logros y continúa mejorando
+                con TAYMOTIVE.
+            </p>
+
+        </div>
+
+        <button type="button"
+                class="tay-button"
+                disabled="@isLoading"
+                @onclick="LoadBadgesAsync">
+
+            Actualizar
+
+        </button>
+
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="badges-panel">
+
+            <p>Cargando insignias...</p>
+
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+
+            @errorMessage
+
+        </div>
+    }
+    else
+    {
+        <div class="badges-statistics">
+
+            <div class="badge-stat-card">
+
+                <span>Total de insignias</span>
+
+                <strong>@badges.Count</strong>
+
+                <small>Reconocimientos y avisos</small>
+
+            </div>
+
+            <div class="badge-stat-card">
+
+                <span>Logros obtenidos</span>
+
+                <strong class="positive-number">
+                    @PositiveBadges
+                </strong>
+
+                <small>Insignias positivas</small>
+
+            </div>
+
+            <div class="badge-stat-card">
+
+                <span>Avisos de mejora</span>
+
+                <strong class="negative-number">
+                    @NegativeBadges
+                </strong>
+
+                <small>Oportunidades de mejora</small>
+
+            </div>
+
+        </div>
+
+        @if (badges.Count == 0)
+        {
+            <div class="badges-empty">
+
+                <div class="badge-icon empty-icon"
+                     aria-hidden="true">
+
+                    @RenderBadgeIcon("meta cumplida")
+
+                </div>
+
+                <h3>Aún no tienes insignias</h3>
+
+                <p>
+                    Tus reconocimientos aparecerán aquí
+                    cuando sean registrados en TAYMOTIVE.
+                </p>
+
+            </div>
+        }
+        else
+        {
+            <div class="badges-panel">
+
+                <h2>Mi colección de insignias</h2>
+
+                <p class="badges-subtitle">
+
+                    Consulta tus reconocimientos
+                    y oportunidades de mejora.
+
+                </p>
+
+                <div class="badges-filters">
+
+                    <div class="badges-filter">
+
+                        <label for="badge-search">
+
+                            Buscar insignia
+
+                        </label>
+
+                        <input id="badge-search"
+                               type="text"
+                               class="form-control"
+                               placeholder="Buscar por nombre..."
+                               @bind="searchText"
+                               @bind:event="oninput" />
+
+                    </div>
+
+                    <div class="badges-filter">
+
+                        <label for="badge-type">
+
+                            Categoría
+
+                        </label>
+
+                        <select id="badge-type"
+                                class="form-select"
+                                @bind="selectedType">
+
+                            <option value="all">
+
+                                Todas las insignias
+
+                            </option>
+
+                            <option value="positive">
+
+                                Logros obtenidos
+
+                            </option>
+
+                            <option value="negative">
+
+                                Avisos de mejora
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            @onclick="ClearFilters">
+
+                        Limpiar filtros
+
+                    </button>
+
+                </div>
+
+                <div class="badges-summary">
+
+                    Insignias encontradas:
+                    @FilteredBadges.Count
+
+                </div>
+
+                @if (FilteredBadges.Count == 0)
+                {
+                    <div class="badges-notice">
+
+                        No se encontraron insignias
+                        con los filtros seleccionados.
+
+                    </div>
+                }
+                else
+                {
+                    @if (FilteredPositiveBadges.Count > 0)
+                    {
+                        <h3 class="badge-section-title">
+
+                            Mis logros
+
+                        </h3>
+
+                        <div class="badges-grid">
+
+                            @foreach (Badge badge in FilteredPositiveBadges)
+                            {
+                                <article class="badge-card"
+                                         @key="badge.Id">
+
+                                    <div class="badge-icon"
+                                         aria-hidden="true">
+
+                                        @RenderBadgeIcon(badge.Name)
+
+                                    </div>
+
+                                    <h3>@badge.Name</h3>
+
+                                    <p class="badge-description">
+
+                                        @badge.Description
+
+                                    </p>
+
+                                    <span class="badge-status status-positive">
+
+                                        Obtenida
+
+                                    </span>
+
+                                    <div class="badge-date">
+
+                                        <strong>
+
+                                            @badge.AwardedDate.ToString("dd/MM/yyyy")
+
+                                        </strong>
+
+                                    </div>
+
+                                </article>
+                            }
+
+                        </div>
+                    }
+
+                    @if (FilteredNegativeBadges.Count > 0)
+                    {
+                        <h3 class="badge-section-title">
+
+                            Avisos de mejora
+
+                        </h3>
+
+                        <div class="badges-grid">
+
+                            @foreach (Badge badge in FilteredNegativeBadges)
+                            {
+                                <article class="badge-card improvement-card"
+                                         @key="badge.Id">
+
+                                    <div class="badge-icon"
+                                         aria-hidden="true">
+
+                                        @RenderBadgeIcon(
+                                            badge.Name,
+                                            true
+                                        )
+
+                                    </div>
+
+                                    <h3>@badge.Name</h3>
+
+                                    <p class="badge-description">
+
+                                        @badge.Description
+
+                                    </p>
+
+                                    <span class="badge-status status-negative">
+
+                                        Por mejorar
+
+                                    </span>
+
+                                    <div class="badge-date">
+
+                                        <strong>
+
+                                            @badge.AwardedDate.ToString("dd/MM/yyyy")
+
+                                        </strong>
+
+                                    </div>
+
+                                </article>
+                            }
+
+                        </div>
+                    }
+                }
+
+            </div>
+        }
+
+        <div class="badges-motivation">
+
+            <h3>¡Celebra cada pequeño logro!</h3>
+
+            <p>
+
+                La constancia y el esfuerzo forman
+                parte de tu crecimiento personal.
+
+            </p>
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private List<Badge> badges = new();
+
+    private string searchText = string.Empty;
+
+    private string selectedType = "all";
+
+    private string errorMessage = string.Empty;
+
+    private bool isLoading = true;
+
+    private int PositiveBadges =>
+        badges.Count(badge =>
+            !IsNegativeBadge(badge)
+        );
+
+    private int NegativeBadges =>
+        badges.Count(badge =>
+            IsNegativeBadge(badge)
+        );
+
+    private List<Badge> FilteredBadges
+    {
+        get
+        {
+            IEnumerable<Badge> result = badges;
+
+            if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                string search = searchText.Trim();
+
+                result = result.Where(badge =>
+                    badge.Name.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase
+                    ) ||
+                    (badge.Description ?? string.Empty)
+                        .Contains(
+                            search,
+                            StringComparison.OrdinalIgnoreCase
+                        )
+                );
+            }
+
+            if (selectedType == "positive")
+            {
+                result = result.Where(badge =>
+                    !IsNegativeBadge(badge)
+                );
+            }
+            else if (selectedType == "negative")
+            {
+                result = result.Where(badge =>
+                    IsNegativeBadge(badge)
+                );
+            }
+
+            return result.ToList();
+        }
+    }
+
+    private List<Badge> FilteredPositiveBadges =>
+        FilteredBadges
+            .Where(badge => !IsNegativeBadge(badge))
+            .ToList();
+
+    private List<Badge> FilteredNegativeBadges =>
+        FilteredBadges
+            .Where(badge => IsNegativeBadge(badge))
+            .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadBadgesAsync();
+    }
+
+    private async Task LoadBadgesAsync()
+    {
+        isLoading = true;
+
+        errorMessage = string.Empty;
+
+        badges.Clear();
+
+        try
+        {
+            var currentUser =
+                await UserAccess.GetCurrentUserAsync(
+                    Authentication,
+                    ProfileController
+                );
+
+            if (currentUser == null)
+            {
+                Navigation.NavigateTo(
+                    "/acceso-denegado",
+                    forceLoad: true
+                );
+
+                return;
+            }
+
+            badges = BadgesController
+                .GetBadgesByUser(currentUser.Id)
+                .OrderByDescending(
+                    badge => badge.AwardedDate
+                )
+                .ThenByDescending(
+                    badge => badge.Id
+                )
+                .ToList();
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            badges.Clear();
+
+            errorMessage =
+                "No fue posible cargar las insignias. " +
+                "Intenta actualizar nuevamente.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private static bool IsNegativeBadge(Badge badge)
+    {
+        string type =
+            badge.BadgeType?.Trim() ?? string.Empty;
+
+        return string.Equals(
+                   type,
+                   "Negative",
+                   StringComparison.OrdinalIgnoreCase
+               ) ||
+               string.Equals(
+                   type,
+                   "Negativa",
+                   StringComparison.OrdinalIgnoreCase
+               ) ||
+               string.Equals(
+                   type,
+                   "Negativo",
+                   StringComparison.OrdinalIgnoreCase
+               );
+    }
+
+    private RenderFragment RenderBadgeIcon(
+        string badgeName,
+        bool isNegative = false) =>
+
+        @<svg xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              width="38"
+              height="38"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+
+            @switch (badgeName.Trim().ToLowerInvariant())
+            {
+                case "primera visita":
+
+                    <path d="M4 16.5a2.5 2.5 0 0 1-2.5-2.5V12c0-1.1.4-2.2 1-3.1l.9-1.3A3 3 0 0 1 9 9.3c0 1.7-.6 2.6-1.5 3.7l-1 1.5A3 3 0 0 1 4 16.5Z" />
+
+                    <path d="M3 16.5v2a2 2 0 0 0 4 0v-2.8" />
+
+                    <path d="M19 18.5a2.5 2.5 0 0 0 2.5-2.5v-2c0-1.1-.4-2.2-1-3.1l-.9-1.3A3 3 0 0 0 14 11.3c0 1.7.6 2.6 1.5 3.7l1 1.5a3 3 0 0 0 2.5 2Z" />
+
+                    <path d="M20 18.5v2a2 2 0 0 1-4 0v-2.8" />
+
+                    break;
+
+                case "constancia":
+
+                    <path d="M4 3h16l-5 9H9L4 3Z" />
+
+                    <path d="M8 3l4 7 4-7" />
+
+                    <circle cx="12"
+                            cy="16"
+                            r="5" />
+
+                    <path d="m11 15 1-1v4" />
+
+                    break;
+
+                case "meta cumplida":
+
+                    <path d="M8 3h8v7a4 4 0 0 1-8 0V3Z" />
+
+                    <path d="M8 5H4v2a4 4 0 0 0 4 4" />
+
+                    <path d="M16 5h4v2a4 4 0 0 1-4 4" />
+
+                    <path d="M12 14v4" />
+
+                    <path d="M9 18h6a2 2 0 0 1 2 2v1H7v-1a2 2 0 0 1 2-2Z" />
+
+                    break;
+
+                case "meta incumplida":
+
+                    <circle cx="12"
+                            cy="12"
+                            r="9" />
+
+                    <circle cx="12"
+                            cy="12"
+                            r="5" />
+
+                    <circle cx="12"
+                            cy="12"
+                            r="1" />
+
+                    <path d="m12 12 8-8" />
+
+                    <path d="M17 4h3v3" />
+
+                    break;
+
+                case "baja asistencia":
+
+                    <rect x="3"
+                          y="5"
+                          width="18"
+                          height="16"
+                          rx="2" />
+
+                    <path d="M16 3v4" />
+
+                    <path d="M8 3v4" />
+
+                    <path d="M3 10h18" />
+
+                    <path d="m10 14 4 4" />
+
+                    <path d="m14 14-4 4" />
+
+                    break;
+
+                case "progreso desactualizado":
+
+                    <path d="M3 3v18h18" />
+
+                    <path d="m7 15 4-5 4 3 5-7" />
+
+                    <path d="M16 6h4v4" />
+
+                    break;
+
+                default:
+
+                    @if (isNegative)
+                    {
+                        <path d="M12 3a7 7 0 0 0-4 12.7V18h8v-2.3A7 7 0 0 0 12 3Z" />
+
+                        <path d="M9 21h6" />
+                    }
+                    else
+                    {
+                        <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z" />
+                    }
+
+                    break;
+            }
+
+        </svg>;
+
+    private void ClearFilters()
+    {
+        searchText = string.Empty;
+
+        selectedType = "all";
+    }
+}

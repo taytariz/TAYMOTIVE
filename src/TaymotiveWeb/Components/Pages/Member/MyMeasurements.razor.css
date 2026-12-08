@@ -1,0 +1,251 @@
+
+/* Contenedor principal */
+
+.measurements-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    color: #593348;
+}
+
+/* Encabezado */
+
+.measurements-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.measurements-heading h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.measurements-heading p {
+    font-size: 15px;
+    color: #94647d;
+    margin-bottom: 0;
+}
+
+/* Tarjetas de estadisticas */
+
+.measurement-statistics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.measurement-stat-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+    background-color: #ffffff;
+    border: 1px solid #ecd0de;
+    border-radius: 12px;
+}
+
+.measurement-stat-card span {
+    font-size: 14px;
+    color: #94647d;
+}
+
+.measurement-stat-card strong {
+    font-size: 27px;
+    font-weight: 700;
+    color: #a83d73;
+}
+
+.measurement-stat-card small {
+    font-size: 11px;
+    color: #94647d;
+}
+
+/* Paneles */
+
+.measurement-panel {
+    padding: 24px;
+    margin-bottom: 22px;
+    background-color: #ffffff;
+    border: 1px solid #ecd0de;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(89, 51, 72, 0.04);
+}
+
+.measurement-panel h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #593348;
+    margin-bottom: 6px;
+}
+
+.measurement-subtitle {
+    font-size: 14px;
+    color: #94647d;
+    margin-bottom: 20px;
+}
+
+/* Grafico */
+
+.weight-chart {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.weight-chart svg {
+    display: block;
+    width: 100%;
+    min-width: 500px;
+    max-height: 320px;
+}
+
+/* Resumen del historial */
+
+.measurement-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 15px;
+    margin-bottom: 18px;
+    background-color: #fff0f7;
+    border: 1px solid #ecd0de;
+    border-radius: 9px;
+}
+
+.measurement-summary strong {
+    font-size: 14px;
+    color: #593348;
+}
+
+.measurement-summary span {
+    font-size: 13px;
+    color: #94647d;
+}
+
+/* Tabla */
+
+.measurement-table {
+    width: 100%;
+    margin-bottom: 15px;
+    font-size: 14px;
+    vertical-align: middle;
+}
+
+.measurement-table thead th {
+    padding: 14px;
+    background-color: #f8dce9;
+    color: #593348;
+    font-weight: 600;
+    border-bottom: 1px solid #ecd0de;
+    white-space: nowrap;
+}
+
+.measurement-table tbody td {
+    padding: 14px;
+    color: #593348;
+    border-bottom: 1px solid #f1e4eb;
+    white-space: nowrap;
+}
+
+.measurement-table tbody tr:hover td {
+    background-color: #fff7fb;
+}
+
+.measurement-note {
+    display: block;
+    color: #94647d;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+/* Mensajes */
+
+.measurement-empty {
+    padding: 40px 20px;
+    text-align: center;
+    background-color: #ffffff;
+    border: 1px solid #ecd0de;
+    border-radius: 14px;
+}
+
+.measurement-empty h3 {
+    font-size: 22px;
+    color: #a83d73;
+}
+
+.measurement-empty p {
+    font-size: 14px;
+    color: #94647d;
+}
+
+.measurement-notice {
+    padding: 20px;
+    background-color: #fff0f7;
+    color: #94647d;
+    border-radius: 9px;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Botones */
+
+.tay-button {
+    padding: 11px 18px;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+/* Diseno adaptable */
+
+@media (max-width: 1000px) {
+
+    .measurement-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+
+    .measurements-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .measurements-heading h1 {
+        font-size: 25px;
+    }
+
+    .measurement-statistics {
+        gap: 10px;
+    }
+
+    .measurement-stat-card {
+        padding: 14px;
+    }
+
+    .measurement-stat-card span {
+        font-size: 12px;
+    }
+
+    .measurement-stat-card strong {
+        font-size: 21px;
+    }
+
+    .measurement-panel {
+        padding: 16px;
+    }
+
+    .measurement-panel h2 {
+        font-size: 19px;
+    }
+
+    .measurement-summary {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}

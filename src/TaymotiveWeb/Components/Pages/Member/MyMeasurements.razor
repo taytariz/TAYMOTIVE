@@ -1,0 +1,528 @@
+
+@page "/usuario/mediciones"
+
+@attribute [Authorize(Policy = "UserOnly")]
+
+@using TaymotiveWeb.Services
+@using System.Globalization
+
+@inject MeasurementsController MeasurementsController
+@inject ProfileController ProfileController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Mis mediciones | TAYMOTIVE</PageTitle>
+
+<div class="measurements-page">
+
+    <div class="measurements-heading">
+
+        <div>
+
+            <h1>Mis mediciones</h1>
+
+            <p>
+                Consulta tus mediciones y conoce
+                tu evolución física.
+            </p>
+
+        </div>
+
+        <button type="button"
+                class="tay-button"
+                disabled="@isLoading"
+                @onclick="LoadMeasurementsAsync">
+
+            Actualizar
+
+        </button>
+
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="measurement-panel">
+
+            <p>Cargando mediciones...</p>
+
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+
+            @errorMessage
+
+        </div>
+    }
+    else if (measurements.Count == 0)
+    {
+        <div class="measurement-empty">
+
+            <h3>Aún no tienes mediciones</h3>
+
+            <p>
+                Tus mediciones aparecerán aquí cuando
+                sean registradas por el administrador.
+            </p>
+
+        </div>
+    }
+    else
+    {
+        <div class="measurement-statistics">
+
+            <div class="measurement-stat-card">
+
+                <span>Peso actual</span>
+
+                <strong>
+                    @LatestMeasurement?.Weight.ToString("F2") kg
+                </strong>
+
+            </div>
+
+            <div class="measurement-stat-card">
+
+                <span>Altura actual</span>
+
+                <strong>
+                    @LatestMeasurement?.Height.ToString("F2") m
+                </strong>
+
+            </div>
+
+            <div class="measurement-stat-card">
+
+                <span>IMC actual</span>
+
+                <strong>
+                    @LatestMeasurement?.BMI.ToString("F2")
+                </strong>
+
+            </div>
+
+            <div class="measurement-stat-card">
+
+                <span>Variación de peso</span>
+
+                <strong>
+                    @WeightVariation
+                </strong>
+
+                <small>
+                    Desde la primera medición
+                </small>
+
+            </div>
+
+        </div>
+
+        <div class="measurement-panel">
+
+            <h2>Evolución del peso</h2>
+
+            <p class="measurement-subtitle">
+                Comparación de tus últimas 10 mediciones.
+            </p>
+
+            @if (ChartMeasurements.Count < 2)
+            {
+                <div class="measurement-notice">
+
+                    Necesitas al menos dos mediciones
+                    para visualizar tu evolución.
+
+                </div>
+            }
+            else
+            {
+                <div class="weight-chart">
+
+                    <svg viewBox="0 0 640 250"
+                         role="img"
+                         aria-label="Gráfico de evolución del peso">
+
+                        @foreach (double level in ChartLevels)
+                        {
+                            <g>
+
+                                <line x1="60"
+                                      y1="@SvgNumber(GetChartY(level))"
+                                      x2="610"
+                                      y2="@SvgNumber(GetChartY(level))"
+                                      stroke="#ecd0de"
+                                      stroke-dasharray="5 5" />
+
+                                <text x="48"
+                                      y="@SvgNumber(GetChartY(level) + 4)"
+                                      text-anchor="end"
+                                      font-size="12"
+                                      fill="#94647d">
+
+                                    @level.ToString("F1")
+
+                                </text>
+
+                            </g>
+                        }
+
+                        <polyline points="@ChartPoints"
+                                  fill="none"
+                                  stroke="#c95f94"
+                                  stroke-width="3"
+                                  stroke-linejoin="round"
+                                  stroke-linecap="round" />
+
+                        @for (int i = 0;
+                              i < ChartMeasurements.Count;
+                              i++)
+                        {
+                            Measurement measurement =
+                                ChartMeasurements[i];
+
+                            double x = GetChartX(i);
+
+                            double y =
+                                GetChartY(measurement.Weight);
+
+                            <g>
+
+                                <circle cx="@SvgNumber(x)"
+                                        cy="@SvgNumber(y)"
+                                        r="5"
+                                        fill="#c95f94">
+
+                                    <title>
+                                        @measurement.MeasurementDate.ToString("dd/MM/yyyy")
+                                        -
+                                        @measurement.Weight.ToString("F2") kg
+                                    </title>
+
+                                </circle>
+
+                                <text x="@SvgNumber(x)"
+                                      y="@SvgNumber(y - 12)"
+                                      text-anchor="middle"
+                                      font-size="11"
+                                      fill="#a83d73">
+
+                                    @measurement.Weight.ToString("F1")
+
+                                </text>
+
+                                <text x="@SvgNumber(x)"
+                                      y="230"
+                                      text-anchor="middle"
+                                      font-size="10"
+                                      fill="#94647d">
+
+                                    @measurement.MeasurementDate.ToString("dd/MM")
+
+                                </text>
+
+                            </g>
+                        }
+
+                    </svg>
+
+                </div>
+            }
+
+        </div>
+
+        <div class="measurement-panel">
+
+            <h2>Historial de mediciones</h2>
+
+            <p class="measurement-subtitle">
+                Consulta tus registros anteriores.
+            </p>
+
+            <div class="measurement-summary">
+
+                <strong>
+                    Total de mediciones: @measurements.Count
+                </strong>
+
+                <span>
+                    Último registro:
+                    @LatestMeasurement?.MeasurementDate.ToString("dd/MM/yyyy")
+                </span>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table measurement-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Fecha</th>
+
+                            <th>Peso</th>
+
+                            <th>Altura</th>
+
+                            <th>IMC</th>
+
+                            <th>Variación</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        @for (int i = 0;
+                              i < measurements.Count;
+                              i++)
+                        {
+                            Measurement measurement =
+                                measurements[i];
+
+                            <tr @key="measurement.Id">
+
+                                <td>
+                                    @measurement.MeasurementDate.ToString("dd/MM/yyyy")
+                                </td>
+
+                                <td>
+                                    @measurement.Weight.ToString("F2") kg
+                                </td>
+
+                                <td>
+                                    @measurement.Height.ToString("F2") m
+                                </td>
+
+                                <td>
+                                    @measurement.BMI.ToString("F2")
+                                </td>
+
+                                <td>
+                                    @GetMeasurementVariation(i)
+                                </td>
+
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            <small class="measurement-note">
+
+                La variación representa la diferencia de
+                peso respecto a la medición anterior.
+
+                El IMC es un indicador orientativo y no
+                constituye un diagnóstico médico.
+
+            </small>
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private List<Measurement> measurements = new();
+
+    private List<Measurement> ChartMeasurements = new();
+
+    private string errorMessage = string.Empty;
+
+    private bool isLoading = true;
+
+    private Measurement? LatestMeasurement =>
+        measurements.FirstOrDefault();
+
+    private string WeightVariation
+    {
+        get
+        {
+            if (measurements.Count < 2)
+            {
+                return "—";
+            }
+
+            double difference =
+                measurements.First().Weight -
+                measurements.Last().Weight;
+
+            return FormatVariation(difference);
+        }
+    }
+
+    private double ChartMinimum =>
+        ChartMeasurements.Count == 0
+            ? 0
+            : Math.Max(
+                0,
+                Math.Floor(
+                    ChartMeasurements.Min(
+                        measurement => measurement.Weight
+                    )
+                ) - 1
+            );
+
+    private double ChartMaximum =>
+        ChartMeasurements.Count == 0
+            ? 1
+            : Math.Ceiling(
+                ChartMeasurements.Max(
+                    measurement => measurement.Weight
+                )
+            ) + 1;
+
+    private IEnumerable<double> ChartLevels =>
+        Enumerable.Range(0, 5)
+            .Select(index =>
+                ChartMinimum +
+                (ChartMaximum - ChartMinimum)
+                * index / 4.0
+            );
+
+    private string ChartPoints =>
+        string.Join(
+            " ",
+            ChartMeasurements.Select(
+                (measurement, index) =>
+                    SvgNumber(GetChartX(index)) +
+                    "," +
+                    SvgNumber(
+                        GetChartY(measurement.Weight)
+                    )
+            )
+        );
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadMeasurementsAsync();
+    }
+
+    private async Task LoadMeasurementsAsync()
+    {
+        isLoading = true;
+
+        errorMessage = string.Empty;
+
+        measurements.Clear();
+
+        ChartMeasurements.Clear();
+
+        try
+        {
+            var currentUser =
+                await UserAccess.GetCurrentUserAsync(
+                    Authentication,
+                    ProfileController
+                );
+
+            if (currentUser == null)
+            {
+                Navigation.NavigateTo(
+                    "/acceso-denegado",
+                    forceLoad: true
+                );
+
+                return;
+            }
+
+            measurements =
+                MeasurementsController
+                    .GetMeasurementsByUser(currentUser.Id)
+                    .OrderByDescending(
+                        measurement =>
+                            measurement.MeasurementDate
+                    )
+                    .ThenByDescending(
+                        measurement => measurement.Id
+                    )
+                    .ToList();
+
+            ChartMeasurements =
+                measurements
+                    .Take(10)
+                    .Reverse()
+                    .ToList();
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            measurements.Clear();
+
+            ChartMeasurements.Clear();
+
+            errorMessage =
+                "No fue posible cargar las mediciones. " +
+                "Intenta actualizar nuevamente.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private string GetMeasurementVariation(int index)
+    {
+        if (index < 0 ||
+            index >= measurements.Count - 1)
+        {
+            return "—";
+        }
+
+        double difference =
+            measurements[index].Weight -
+            measurements[index + 1].Weight;
+
+        return FormatVariation(difference);
+    }
+
+    private static string FormatVariation(
+        double difference)
+    {
+        return difference.ToString(
+            "+0.00;-0.00;0.00"
+        ) + " kg";
+    }
+
+    private double GetChartX(int index)
+    {
+        if (ChartMeasurements.Count <= 1)
+        {
+            return 335;
+        }
+
+        return 60 +
+            550.0 * index /
+            (ChartMeasurements.Count - 1);
+    }
+
+    private double GetChartY(double weight)
+    {
+        double range =
+            ChartMaximum - ChartMinimum;
+
+        if (range <= 0)
+        {
+            return 120;
+        }
+
+        return 200 -
+            ((weight - ChartMinimum) / range) * 160;
+    }
+
+    private static string SvgNumber(double value)
+    {
+        return value.ToString(
+            "0.##",
+            CultureInfo.InvariantCulture
+        );
+    }
+}

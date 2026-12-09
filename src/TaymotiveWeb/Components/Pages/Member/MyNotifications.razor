@@ -1,0 +1,710 @@
+
+@page "/usuario/notificaciones"
+
+@attribute [Authorize(Policy = "UserOnly")]
+
+@using TaymotiveWeb.Services
+@using System.Globalization
+
+@inject NotificationsController NotificationsController
+@inject ProfileController ProfileController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Notificaciones | TAYMOTIVE</PageTitle>
+
+<div class="notifications-page">
+
+    <div class="notifications-heading">
+
+        <div>
+            <h1>Notificaciones</h1>
+
+            <p>
+                Mantente al día con tu entrenamiento
+                y tus objetivos personales.
+            </p>
+        </div>
+
+        <button type="button"
+                class="tay-button"
+                disabled="@isLoading"
+                @onclick="LoadNotificationsAsync">
+
+            Actualizar
+
+        </button>
+
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="notifications-panel">
+
+            <p>Cargando notificaciones...</p>
+
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+
+            @errorMessage
+
+        </div>
+    }
+    else
+    {
+        <div class="notifications-statistics">
+
+            <div class="notification-stat-card">
+
+                <div class="notification-icon">
+
+                    @RenderNotificationIcon("all")
+
+                </div>
+
+                <span>Total de notificaciones</span>
+
+                <strong>@notifications.Count</strong>
+
+                <small>Actividad registrada</small>
+
+            </div>
+
+            <div class="notification-stat-card">
+
+                <div class="notification-icon">
+
+                    @RenderNotificationIcon("week")
+
+                </div>
+
+                <span>Esta semana</span>
+
+                <strong>@WeeklyNotifications</strong>
+
+                <small>Actividad de la semana actual</small>
+
+            </div>
+
+            <div class="notification-stat-card">
+
+                <div class="notification-icon">
+
+                    @RenderNotificationIcon("positive")
+
+                </div>
+
+                <span>Reconocimientos</span>
+
+                <strong>@PositiveNotifications</strong>
+
+                <small>Logros e insignias obtenidas</small>
+
+            </div>
+
+        </div>
+
+        @if (notifications.Count == 0)
+        {
+            <div class="notifications-empty">
+
+                <div class="notification-icon empty-icon">
+
+                    @RenderNotificationIcon("all")
+
+                </div>
+
+                <h3>No tienes notificaciones</h3>
+
+                <p>
+                    Aquí aparecerán las novedades
+                    relacionadas con tu entrenamiento.
+                </p>
+
+            </div>
+        }
+        else
+        {
+            <div class="notifications-panel">
+
+                <h2>Mis notificaciones</h2>
+
+                <p class="notifications-subtitle">
+
+                    Consulta tus novedades,
+                    reconocimientos y avisos de mejora.
+
+                </p>
+
+                <div class="notifications-filters">
+
+                    <div class="notification-field">
+
+                        <label for="notification-search">
+
+                            Buscar notificación
+
+                        </label>
+
+                        <input id="notification-search"
+                               type="text"
+                               class="form-control"
+                               placeholder="Buscar notificación..."
+                               @bind="searchText"
+                               @bind:event="oninput" />
+
+                    </div>
+
+                    <div class="notification-field">
+
+                        <label for="notification-category">
+
+                            Categoría
+
+                        </label>
+
+                        <select id="notification-category"
+                                class="form-select"
+                                @bind="selectedCategory">
+
+                            <option value="all">
+
+                                Todas las categorías
+
+                            </option>
+
+                            <option value="routine">
+
+                                Rutinas
+
+                            </option>
+
+                            <option value="positive">
+
+                                Reconocimientos
+
+                            </option>
+
+                            <option value="negative">
+
+                                Avisos de mejora
+
+                            </option>
+
+                            <option value="rest">
+
+                                Descanso
+
+                            </option>
+
+                            <option value="other">
+
+                                Otras notificaciones
+
+                            </option>
+
+                        </select>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            @onclick="ClearFilters">
+
+                        Limpiar filtros
+
+                    </button>
+
+                </div>
+
+                <div class="notifications-summary">
+
+                    Notificaciones encontradas:
+                    @FilteredNotifications.Count
+
+                </div>
+
+                @if (FilteredNotifications.Count == 0)
+                {
+                    <div class="notifications-notice">
+
+                        No se encontraron notificaciones
+                        con los filtros seleccionados.
+
+                    </div>
+                }
+                else
+                {
+                    @foreach (var group in FilteredNotifications
+                        .GroupBy(notification =>
+                            notification.Date.Date))
+                    {
+                        <div class="notification-date-group">
+
+                            <h3 class="notification-group-title">
+
+                                @GetDateTitle(group.Key)
+
+                            </h3>
+
+                            @foreach (Notification notification in group)
+                            {
+                                string category =
+                                    GetCategory(notification);
+
+                                <article class="notification-card">
+
+                                    <div class="notification-icon">
+
+                                        @RenderNotificationIcon(category)
+
+                                    </div>
+
+                                    <div class="notification-content">
+
+                                        <div class="notification-card-header">
+
+                                            <h3>
+
+                                                @GetCategoryTitle(category)
+
+                                            </h3>
+
+                                            <span class="@GetStatusClass(category)">
+
+                                                @GetCategoryLabel(category)
+
+                                            </span>
+
+                                        </div>
+
+                                        <p>
+
+                                            @notification.Message
+
+                                        </p>
+
+                                        <small class="notification-date">
+
+                                            @notification.Date.ToString("dd/MM/yyyy")
+
+                                        </small>
+
+                                        @if (category == "routine")
+                                        {
+                                            <a href="/usuario/rutinas"
+                                               class="notification-link">
+
+                                                Ver mis rutinas
+
+                                            </a>
+                                        }
+                                        else if (category == "positive" ||
+                                                 category == "negative")
+                                        {
+                                            <a href="/usuario/insignias"
+                                               class="notification-link">
+
+                                                Ver mis insignias
+
+                                            </a>
+                                        }
+                                        else if (category == "rest")
+                                        {
+                                            <a href="/usuario/visitas"
+                                               class="notification-link">
+
+                                                Ver mis visitas
+
+                                            </a>
+                                        }
+
+                                    </div>
+
+                                </article>
+                            }
+
+                        </div>
+                    }
+                }
+
+            </div>
+        }
+
+        <div class="notifications-motivation">
+
+            <h3>¡Sigue avanzando hacia tus metas!</h3>
+
+            <p>
+                Mantente al día con tus actividades
+                y celebra cada paso de tu progreso.
+            </p>
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private List<Notification> notifications = new();
+
+    private string searchText = string.Empty;
+
+    private string selectedCategory = "all";
+
+    private string errorMessage = string.Empty;
+
+    private bool isLoading = true;
+
+    private static readonly CultureInfo SpanishCulture =
+        CultureInfo.GetCultureInfo("es-CR");
+
+    private int WeeklyNotifications
+    {
+        get
+        {
+            DateTime today = DateTime.Today;
+
+            int daysSinceMonday =
+                ((int)today.DayOfWeek + 6) % 7;
+
+            DateTime weekStart =
+                today.AddDays(-daysSinceMonday);
+
+            return notifications.Count(notification =>
+                notification.Date.Date >= weekStart &&
+                notification.Date.Date <= today
+            );
+        }
+    }
+
+    private int PositiveNotifications =>
+        notifications.Count(notification =>
+            GetCategory(notification) == "positive"
+        );
+
+    private List<Notification> FilteredNotifications
+    {
+        get
+        {
+            IEnumerable<Notification> result =
+                notifications;
+
+            if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                string search = searchText.Trim();
+
+                result = result.Where(notification =>
+                    notification.Message.Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase
+                    ) ||
+                    (notification.Type ?? string.Empty)
+                        .Contains(
+                            search,
+                            StringComparison.OrdinalIgnoreCase
+                        )
+                );
+            }
+
+            if (selectedCategory != "all")
+            {
+                result = result.Where(notification =>
+                    GetCategory(notification) ==
+                    selectedCategory
+                );
+            }
+
+            return result
+                .OrderByDescending(
+                    notification => notification.Date
+                )
+                .ThenBy(
+                    notification => notification.Message
+                )
+                .ToList();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadNotificationsAsync();
+    }
+
+    private async Task LoadNotificationsAsync()
+    {
+        if (isLoading && notifications.Count > 0)
+        {
+            return;
+        }
+
+        isLoading = true;
+
+        errorMessage = string.Empty;
+
+        notifications.Clear();
+
+        try
+        {
+            var currentUser =
+                await UserAccess.GetCurrentUserAsync(
+                    Authentication,
+                    ProfileController
+                );
+
+            if (currentUser == null)
+            {
+                Navigation.NavigateTo(
+                    "/acceso-denegado",
+                    forceLoad: true
+                );
+
+                return;
+            }
+
+            notifications = NotificationsController
+                .GetUserTimeline(currentUser.Id)
+                .Where(notification =>
+                    notification.UserId == currentUser.Id
+                )
+                .OrderByDescending(
+                    notification => notification.Date
+                )
+                .ThenBy(
+                    notification => notification.Message
+                )
+                .ToList();
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            notifications.Clear();
+
+            errorMessage =
+                "No fue posible cargar las notificaciones. " +
+                "Intenta actualizar nuevamente.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private static string GetCategory(
+        Notification notification)
+    {
+        string type =
+            notification.Type?.Trim()
+                .ToLowerInvariant() ?? string.Empty;
+
+        string message =
+            notification.Message ?? string.Empty;
+
+        if (type == "rutina" ||
+            type == "routine")
+        {
+            return "routine";
+        }
+
+        if (type == "negative" ||
+            type == "negativa" ||
+            type == "negativo" ||
+            message.StartsWith(
+                "Aviso de mejora:",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return "negative";
+        }
+
+        if (type == "positive" ||
+            type == "positiva" ||
+            type == "positivo" ||
+            message.StartsWith(
+                "Has ganado la insignia:",
+                StringComparison.OrdinalIgnoreCase))
+        {
+            return "positive";
+        }
+
+        if (type == "descanso" ||
+            type == "rest")
+        {
+            return "rest";
+        }
+
+        return "other";
+    }
+
+    private static string GetCategoryTitle(
+        string category)
+    {
+        return category switch
+        {
+            "routine" => "Rutina asignada",
+
+            "positive" => "Nuevo reconocimiento",
+
+            "negative" => "Aviso de mejora",
+
+            "rest" => "Recomendación de descanso",
+
+            _ => "Notificación"
+        };
+    }
+
+    private static string GetCategoryLabel(
+        string category)
+    {
+        return category switch
+        {
+            "routine" => "Rutina",
+
+            "positive" => "Logro",
+
+            "negative" => "Por mejorar",
+
+            "rest" => "Descanso",
+
+            _ => "General"
+        };
+    }
+
+    private static string GetStatusClass(
+        string category)
+    {
+        return category switch
+        {
+            "positive" =>
+                "notification-status status-positive",
+
+            "negative" =>
+                "notification-status status-negative",
+
+            _ =>
+                "notification-status status-general"
+        };
+    }
+
+    private static string GetDateTitle(
+        DateTime date)
+    {
+        if (date.Date == DateTime.Today)
+        {
+            return "Hoy";
+        }
+
+        if (date.Date == DateTime.Today.AddDays(-1))
+        {
+            return "Ayer";
+        }
+
+        return date.ToString(
+            "dd 'de' MMMM 'de' yyyy",
+            SpanishCulture
+        );
+    }
+
+    private RenderFragment RenderNotificationIcon(
+        string category) =>
+
+        @<svg xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              width="26"
+              height="26"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+
+            @switch (category)
+            {
+                case "routine":
+
+                    <rect x="3"
+                          y="7"
+                          width="4"
+                          height="10"
+                          rx="1" />
+
+                    <rect x="17"
+                          y="7"
+                          width="4"
+                          height="10"
+                          rx="1" />
+
+                    <path d="M7 12h10M1 10v4M23 10v4" />
+
+                    break;
+
+                case "positive":
+
+                    <path d="M8 3h8v7a4 4 0 0 1-8 0V3Z" />
+
+                    <path d="M8 5H4v2a4 4 0 0 0 4 4" />
+
+                    <path d="M16 5h4v2a4 4 0 0 1-4 4" />
+
+                    <path d="M12 14v4M8 21h8M9 18h6v3H9Z" />
+
+                    break;
+
+                case "negative":
+
+                    <circle cx="12"
+                            cy="12"
+                            r="9" />
+
+                    <path d="M12 7v6" />
+
+                    <path d="M12 17h.01" />
+
+                    break;
+
+                case "rest":
+
+                    <path d="M3 8h14v6a5 5 0 0 1-5 5H8a5 5 0 0 1-5-5V8Z" />
+
+                    <path d="M17 9h2a3 3 0 0 1 0 6h-2" />
+
+                    <path d="M3 22h17M7 2v3M12 2v3" />
+
+                    break;
+
+                case "week":
+
+                    <rect x="3"
+                          y="5"
+                          width="18"
+                          height="16"
+                          rx="2" />
+
+                    <path d="M8 3v4M16 3v4M3 10h18" />
+
+                    <path d="M8 14h2M14 14h2M8 17h2" />
+
+                    break;
+
+                default:
+
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+
+                    <path d="M10 21h4" />
+
+                    break;
+            }
+
+        </svg>;
+
+    private void ClearFilters()
+    {
+        searchText = string.Empty;
+
+        selectedCategory = "all";
+    }
+}

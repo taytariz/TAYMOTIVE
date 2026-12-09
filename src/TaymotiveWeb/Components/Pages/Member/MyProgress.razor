@@ -1,0 +1,1284 @@
+
+@page "/usuario/progreso"
+
+@attribute [Authorize(Policy = "UserOnly")]
+
+@using TaymotiveWeb.Services
+@using System.Globalization
+
+@inject RoutineProgressController ProgressController
+@inject RoutinesController RoutinesController
+@inject ProfileController ProfileController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Mi progreso | TAYMOTIVE</PageTitle>
+
+<div class="progress-page">
+
+    <div class="progress-heading">
+
+        <div>
+            <h1>Mi progreso</h1>
+
+            <p>
+                Cada entrenamiento te acerca a tu meta.
+            </p>
+        </div>
+
+        <button type="button"
+                class="tay-button"
+                disabled="@(isLoading || isSaving)"
+                @onclick="LoadProgressAsync">
+            Actualizar
+        </button>
+
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="progress-panel">
+            <p>Cargando progreso...</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+    else
+    {
+        <div class="progress-statistics">
+
+            <div class="progress-stat-card">
+
+                <div class="progress-icon">
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <rect x="5" y="4"
+                              width="14" height="17"
+                              rx="2" />
+
+                        <rect x="9" y="2"
+                              width="6" height="4"
+                              rx="1" />
+
+                        <path d="M9 11h6M9 15h6M9 18h4" />
+
+                    </svg>
+                </div>
+
+                <span>Total de registros</span>
+
+                <strong>@records.Count</strong>
+
+                <small>Entrenamientos registrados</small>
+
+            </div>
+
+            <div class="progress-stat-card">
+
+                <div class="progress-icon">
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <rect x="3" y="7"
+                              width="4" height="10"
+                              rx="1" />
+
+                        <rect x="17" y="7"
+                              width="4" height="10"
+                              rx="1" />
+
+                        <path d="M7 12h10M1 10v4M23 10v4" />
+
+                    </svg>
+                </div>
+
+                <span>Ejercicios registrados</span>
+
+                <strong>@TotalExercises</strong>
+
+                <small>Ejercicios diferentes</small>
+
+            </div>
+
+            <div class="progress-stat-card">
+
+                <div class="progress-icon">
+                    <svg viewBox="0 0 24 24"
+                         fill="none"
+                         stroke="currentColor"
+                         stroke-width="1.8"
+                         stroke-linecap="round"
+                         stroke-linejoin="round"
+                         aria-hidden="true">
+
+                        <rect x="3" y="5"
+                              width="18" height="16"
+                              rx="2" />
+
+                        <path d="M8 3v4M16 3v4M3 10h18" />
+
+                        <path d="m9 15 2 2 4-4" />
+
+                    </svg>
+                </div>
+
+                <span>Último registro</span>
+
+                <strong class="progress-date-value">
+                    @LastRecordDate
+                </strong>
+
+                <small>Fecha de entrenamiento</small>
+
+            </div>
+
+        </div>
+
+        <div class="progress-panel">
+
+            <h2>Registrar progreso</h2>
+
+            <p class="progress-subtitle">
+                Registra el peso utilizado en tus ejercicios
+                para llevar un seguimiento de tu evolución.
+            </p>
+
+            @if (routines.Count == 0)
+            {
+                <div class="progress-notice">
+                    No tienes rutinas asignadas.
+                    Necesitas una rutina para registrar progreso.
+                </div>
+            }
+            else
+            {
+                <div class="progress-form">
+
+                    <div class="progress-field">
+
+                        <label for="progress-routine">
+                            Rutina
+                        </label>
+
+                        <select id="progress-routine"
+                                class="form-select"
+                                disabled="@isSaving"
+                                @bind="selectedRoutineId">
+
+                            <option value="0">
+                                Selecciona una rutina
+                            </option>
+
+                            @foreach (Routine routine in routines)
+                            {
+                                <option value="@routine.Id">
+                                    @routine.Name
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <div class="progress-field">
+
+                        <label for="progress-exercise">
+                            Nombre del ejercicio
+                        </label>
+
+                        <input id="progress-exercise"
+                               type="text"
+                               class="form-control"
+                               maxlength="150"
+                               placeholder="Ejemplo: Sentadilla"
+                               disabled="@isSaving"
+                               @bind="exerciseName"
+                               @bind:event="oninput" />
+
+                    </div>
+
+                    <div class="progress-field">
+
+                        <label for="progress-weight">
+                            Peso utilizado (kg)
+                        </label>
+
+                        <input id="progress-weight"
+                               type="number"
+                               class="form-control"
+                               min="0"
+                               step="0.01"
+                               disabled="@isSaving"
+                               @bind="exerciseWeight" />
+
+                    </div>
+
+                    <div class="progress-field">
+
+                        <label for="progress-date">
+                            Fecha del entrenamiento
+                        </label>
+
+                        <input id="progress-date"
+                               type="date"
+                               class="form-control"
+                               max="@DateTime.Today.ToString("yyyy-MM-dd")"
+                               disabled="@isSaving"
+                               @bind="progressDate"
+                               @bind:format="yyyy-MM-dd" />
+
+                    </div>
+
+                </div>
+
+                <div class="progress-actions">
+
+                    <button type="button"
+                            class="tay-button"
+                            disabled="@isSaving"
+                            @onclick="SaveProgressAsync">
+
+                        @(isSaving
+                            ? "Guardando..."
+                            : "Guardar progreso")
+
+                    </button>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            disabled="@isSaving"
+                            @onclick="ClearForm">
+
+                        Limpiar
+
+                    </button>
+
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(message))
+            {
+                <div class="@(isSuccess
+                    ? "alert alert-success mt-3"
+                    : "alert alert-danger mt-3")">
+
+                    @message
+
+                </div>
+            }
+
+        </div>
+
+        @if (records.Count == 0)
+        {
+            <div class="progress-empty">
+
+                <h3>Aún no tienes registros de progreso</h3>
+
+                <p>
+                    Registra tu primer ejercicio
+                    para comenzar a visualizar tu evolución.
+                </p>
+
+            </div>
+        }
+        else
+        {
+            <div class="progress-panel">
+
+                <h2>Evolución del ejercicio</h2>
+
+                <p class="progress-subtitle">
+                    Compara el peso utilizado en un mismo
+                    ejercicio a lo largo del tiempo.
+                </p>
+
+                <div class="progress-filters">
+
+                    <div class="progress-field">
+
+                        <label for="chart-routine">
+                            Rutina
+                        </label>
+
+                        <select id="chart-routine"
+                                class="form-select"
+                                @bind="chartRoutineId"
+                                @bind:after="SelectFirstExercise">
+
+                            @foreach (Routine routine in routines)
+                            {
+                                @if (records.Any(record =>
+                                    record.RoutineId == routine.Id))
+                                {
+                                    <option value="@routine.Id">
+                                        @routine.Name
+                                    </option>
+                                }
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <div class="progress-field">
+
+                        <label for="chart-exercise">
+                            Ejercicio
+                        </label>
+
+                        <select id="chart-exercise"
+                                class="form-select"
+                                @bind="chartExercise">
+
+                            @foreach (string exercise in ChartExercises)
+                            {
+                                <option value="@exercise">
+                                    @exercise
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                </div>
+
+                @if (ChartRecords.Count > 0)
+                {
+                    <div class="progress-comparison">
+
+                        <div class="comparison-card">
+
+                            <span>Peso inicial</span>
+
+                            <strong>
+                                @InitialWeight.ToString("0.##") kg
+                            </strong>
+
+                        </div>
+
+                        <div class="comparison-card">
+
+                            <span>Peso actual</span>
+
+                            <strong>
+                                @CurrentWeight.ToString("0.##") kg
+                            </strong>
+
+                        </div>
+
+                        <div class="comparison-card">
+
+                            <span>Variación</span>
+
+                            <strong>
+                                @WeightVariation.ToString("+0.##;-0.##;0") kg
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                    <div class="progress-chart">
+
+                        <svg viewBox="0 0 700 280"
+                             role="img"
+                             aria-label="Gráfico de evolución del peso utilizado">
+
+                            @for (int i = 0; i <= 4; i++)
+                            {
+                                double y = 20 + i * 52.5;
+
+                                double value =
+                                    ChartMaximum -
+                                    i * ChartMaximum / 4;
+
+                                <line x1="65"
+                                      y1="@FormatSvg(y)"
+                                      x2="670"
+                                      y2="@FormatSvg(y)"
+                                      stroke="#f1e4eb"
+                                      stroke-width="1" />
+
+                                <g><text x="55"
+                                      y="@FormatSvg(y + 4)"
+                                      text-anchor="end"
+                                      font-size="12"
+                                      fill="#94647d">
+
+                                    @value.ToString("0.##")
+
+                                </text></g>
+                            }
+
+                            <line x1="65"
+                                  y1="20"
+                                  x2="65"
+                                  y2="230"
+                                  stroke="#ecd0de" />
+
+                            <line x1="65"
+                                  y1="230"
+                                  x2="670"
+                                  y2="230"
+                                  stroke="#ecd0de" />
+
+                            @if (ChartRecords.Count > 1)
+                            {
+                                <polyline points="@ChartPoints"
+                                          fill="none"
+                                          stroke="#c95f94"
+                                          stroke-width="3"
+                                          stroke-linecap="round"
+                                          stroke-linejoin="round" />
+                            }
+
+                            @for (int i = 0;
+                                i < ChartRecords.Count;
+                                i++)
+                            {
+                                RoutineProgress record =
+                                    ChartRecords[i];
+
+                                double x = GetChartX(i);
+
+                                double y =
+                                    GetChartY(record.Weight);
+
+                                <circle cx="@FormatSvg(x)"
+                                        cy="@FormatSvg(y)"
+                                        r="5"
+                                        fill="#c95f94"
+                                        stroke="#ffffff"
+                                        stroke-width="2">
+
+                                    <title>
+                                        @record.ProgressDate.ToString("dd/MM/yyyy")
+                                        -
+                                        @record.Weight.ToString("0.##") kg
+                                    </title>
+
+                                </circle>
+
+                                @if (ChartRecords.Count <= 8 ||
+                                    i == 0 ||
+                                    i == ChartRecords.Count - 1 ||
+                                    i % Math.Max(
+                                        1,
+                                        (int)Math.Ceiling(
+                                            ChartRecords.Count / 6.0
+                                        )
+                                    ) == 0)
+                                {
+                                    <g><text x="@FormatSvg(x)"
+                                          y="255"
+                                          text-anchor="middle"
+                                          font-size="11"
+                                          fill="#94647d">
+
+                                        @record.ProgressDate.ToString("dd/MM")
+
+                                    </text></g>
+                                }
+                            }
+
+                        </svg>
+
+                        <div class="chart-caption">
+
+                            <span class="chart-legend"></span>
+
+                            Peso utilizado (kg)
+
+                        </div>
+
+                    </div>
+
+                    @if (ChartRecords.Count == 1)
+                    {
+                        <p class="progress-subtitle mt-3 mb-0">
+                            Registra más entrenamientos de este
+                            ejercicio para visualizar su evolución.
+                        </p>
+                    }
+                    else
+                    {
+                        <p class="progress-subtitle mt-3 mb-0">
+                            El gráfico muestra los registros
+                            del ejercicio seleccionado
+                            en orden cronológico.
+                        </p>
+                    }
+                }
+                else
+                {
+                    <div class="progress-notice">
+                        No hay registros disponibles
+                        para el ejercicio seleccionado.
+                    </div>
+                }
+
+            </div>
+
+            <div class="progress-panel">
+
+                <h2>Historial de entrenamiento</h2>
+
+                <p class="progress-subtitle">
+                    Consulta y administra tus registros personales.
+                </p>
+
+                <div class="progress-filters">
+
+                    <div class="progress-field">
+
+                        <label for="history-search">
+                            Buscar ejercicio
+                        </label>
+
+                        <input id="history-search"
+                               type="text"
+                               class="form-control"
+                               placeholder="Buscar ejercicio..."
+                               @bind="searchText"
+                               @bind:event="oninput" />
+
+                    </div>
+
+                    <div class="progress-field">
+
+                        <label for="history-routine">
+                            Filtrar por rutina
+                        </label>
+
+                        <select id="history-routine"
+                                class="form-select"
+                                @bind="filterRoutineId">
+
+                            <option value="0">
+                                Todas las rutinas
+                            </option>
+
+                            @foreach (Routine routine in routines)
+                            {
+                                <option value="@routine.Id">
+                                    @routine.Name
+                                </option>
+                            }
+
+                        </select>
+
+                    </div>
+
+                    <button type="button"
+                            class="btn btn-outline-secondary"
+                            @onclick="ClearFilters">
+
+                        Limpiar filtros
+
+                    </button>
+
+                </div>
+
+                <div class="progress-summary">
+
+                    Registros encontrados:
+                    @FilteredRecords.Count
+
+                </div>
+
+                @if (FilteredRecords.Count == 0)
+                {
+                    <div class="progress-notice">
+                        No se encontraron registros
+                        con los filtros seleccionados.
+                    </div>
+                }
+                else
+                {
+                    <div class="table-responsive">
+
+                        <table class="progress-table">
+
+                            <thead>
+
+                                <tr>
+                                    <th>Rutina</th>
+                                    <th>Ejercicio</th>
+                                    <th>Peso</th>
+                                    <th>Fecha</th>
+                                    <th>Acciones</th>
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                @foreach (RoutineProgress record
+                                    in FilteredRecords)
+                                {
+                                    <tr @key="record.Id">
+
+                                        <td>
+                                            @GetRoutineName(record.RoutineId)
+                                        </td>
+
+                                        <td>
+                                            @record.ExerciseName
+                                        </td>
+
+                                        <td>
+                                            <span class="weight-tag">
+                                                @record.Weight.ToString("0.##") kg
+                                            </span>
+                                        </td>
+
+                                        <td>
+                                            @record.ProgressDate.ToString("dd/MM/yyyy")
+                                        </td>
+
+                                        <td>
+
+                                            <button type="button"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    disabled="@isSaving"
+                                                    @onclick="() => RequestDelete(record.Id)">
+
+                                                Eliminar
+
+                                            </button>
+
+                                        </td>
+
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+                }
+
+                @if (pendingDeleteId > 0)
+                {
+                    <div class="delete-confirmation">
+
+                        <h3>Confirmar eliminación</h3>
+
+                        <p>
+                            ¿Deseas eliminar este registro?
+                            Esta acción no se puede deshacer.
+                        </p>
+
+                        <div class="progress-actions">
+
+                            <button type="button"
+                                    class="btn btn-danger"
+                                    disabled="@isSaving"
+                                    @onclick="DeleteProgressAsync">
+
+                                Confirmar eliminación
+
+                            </button>
+
+                            <button type="button"
+                                    class="btn btn-outline-secondary"
+                                    disabled="@isSaving"
+                                    @onclick="CancelDelete">
+
+                                Cancelar
+
+                            </button>
+
+                        </div>
+
+                    </div>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(deleteMessage))
+                {
+                    <div class="@(deleteSuccess
+                        ? "alert alert-success mt-3"
+                        : "alert alert-danger mt-3")">
+
+                        @deleteMessage
+
+                    </div>
+                }
+
+            </div>
+        }
+
+        <div class="progress-motivation">
+
+            <h3>¡Tu progreso merece ser celebrado!</h3>
+
+            <p>
+                Entrena a tu ritmo, mantén la constancia
+                y registra cada avance.
+            </p>
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private List<Routine> routines = new();
+
+    private List<RoutineProgress> records = new();
+
+    private int selectedRoutineId;
+
+    private string exerciseName = string.Empty;
+
+    private double exerciseWeight;
+
+    private DateTime progressDate = DateTime.Today;
+
+    private int chartRoutineId;
+
+    private string chartExercise = string.Empty;
+
+    private string searchText = string.Empty;
+
+    private int filterRoutineId;
+
+    private int pendingDeleteId;
+
+    private string message = string.Empty;
+
+    private string deleteMessage = string.Empty;
+
+    private string errorMessage = string.Empty;
+
+    private bool isSuccess;
+
+    private bool deleteSuccess;
+
+    private bool isLoading = true;
+
+    private bool isSaving;
+
+    private int TotalExercises =>
+        records
+            .Select(record => record.ExerciseName.Trim())
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .Count();
+
+    private string LastRecordDate =>
+        records.Count == 0
+            ? "Sin registros"
+            : records.Max(record => record.ProgressDate)
+                .ToString("dd/MM/yyyy");
+
+    private List<RoutineProgress> FilteredRecords
+    {
+        get
+        {
+            IEnumerable<RoutineProgress> result = records;
+
+            if (filterRoutineId > 0)
+            {
+                result = result.Where(record =>
+                    record.RoutineId == filterRoutineId
+                );
+            }
+
+            if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                result = result.Where(record =>
+                    record.ExerciseName.Contains(
+                        searchText.Trim(),
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                );
+            }
+
+            return result
+                .OrderByDescending(record => record.ProgressDate)
+                .ThenByDescending(record => record.Id)
+                .ToList();
+        }
+    }
+
+    private List<string> ChartExercises =>
+        records
+            .Where(record =>
+                record.RoutineId == chartRoutineId
+            )
+            .Select(record =>
+                record.ExerciseName.Trim()
+            )
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(name => name)
+            .ToList();
+
+    private List<RoutineProgress> ChartRecords =>
+        records
+            .Where(record =>
+                record.RoutineId == chartRoutineId &&
+                string.Equals(
+                    record.ExerciseName.Trim(),
+                    chartExercise,
+                    StringComparison.OrdinalIgnoreCase
+                )
+            )
+            .OrderBy(record => record.ProgressDate)
+            .ThenBy(record => record.Id)
+            .ToList();
+
+    private double InitialWeight =>
+        ChartRecords.Count == 0
+            ? 0
+            : ChartRecords.First().Weight;
+
+    private double CurrentWeight =>
+        ChartRecords.Count == 0
+            ? 0
+            : ChartRecords.Last().Weight;
+
+    private double WeightVariation =>
+        CurrentWeight - InitialWeight;
+
+    private double ChartMaximum =>
+        ChartRecords.Count == 0
+            ? 10
+            : Math.Max(
+                10,
+                Math.Ceiling(
+                    ChartRecords.Max(record => record.Weight) / 10
+                ) * 10
+            );
+
+    private string ChartPoints =>
+        string.Join(
+            " ",
+            ChartRecords.Select(
+                (record, index) =>
+                    FormatSvg(GetChartX(index)) +
+                    "," +
+                    FormatSvg(GetChartY(record.Weight))
+            )
+        );
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadProgressAsync();
+    }
+
+    private async Task LoadProgressAsync()
+    {
+        isLoading = true;
+
+        errorMessage = string.Empty;
+
+        pendingDeleteId = 0;
+
+        routines.Clear();
+
+        records.Clear();
+
+        try
+        {
+            var currentUser =
+                await UserAccess.GetCurrentUserAsync(
+                    Authentication,
+                    ProfileController
+                );
+
+            if (currentUser == null)
+            {
+                Navigation.NavigateTo(
+                    "/acceso-denegado",
+                    forceLoad: true
+                );
+
+                return;
+            }
+
+            RefreshRecords(currentUser.Id);
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            routines.Clear();
+
+            records.Clear();
+
+            errorMessage =
+                "No fue posible cargar el progreso. " +
+                "Intenta actualizar nuevamente.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void RefreshRecords(int userId)
+    {
+        routines = RoutinesController
+            .GetRoutinesByUser(userId)
+            .OrderBy(routine => routine.Name)
+            .ToList();
+
+        records = ProgressController
+            .GetProgressByUser(userId)
+            .OrderByDescending(record => record.ProgressDate)
+            .ThenByDescending(record => record.Id)
+            .ToList();
+
+        if (!routines.Any(routine =>
+            routine.Id == selectedRoutineId))
+        {
+            selectedRoutineId = 0;
+        }
+
+        if (!routines.Any(routine =>
+            routine.Id == filterRoutineId))
+        {
+            filterRoutineId = 0;
+        }
+
+        if (!routines.Any(routine =>
+            routine.Id == chartRoutineId) ||
+            !records.Any(record =>
+                record.RoutineId == chartRoutineId))
+        {
+            chartRoutineId = routines
+                .Where(routine =>
+                    records.Any(record =>
+                        record.RoutineId == routine.Id
+                    )
+                )
+                .Select(routine => routine.Id)
+                .FirstOrDefault();
+        }
+
+        if (!ChartExercises.Contains(
+            chartExercise,
+            StringComparer.OrdinalIgnoreCase))
+        {
+            SelectFirstExercise();
+        }
+    }
+
+    private async Task SaveProgressAsync()
+    {
+        if (isSaving)
+        {
+            return;
+        }
+
+        message = string.Empty;
+
+        isSuccess = false;
+
+        if (selectedRoutineId <= 0)
+        {
+            message = "Selecciona una rutina.";
+
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(exerciseName) ||
+            exerciseName.Trim().Length > 150)
+        {
+            message =
+                "Ingresa un nombre de ejercicio válido.";
+
+            return;
+        }
+
+        if (!double.IsFinite(exerciseWeight) ||
+            exerciseWeight < 0)
+        {
+            message =
+                "El peso debe ser un número mayor o igual a cero.";
+
+            return;
+        }
+
+        if (progressDate == default ||
+            progressDate.Date > DateTime.Today)
+        {
+            message =
+                "Selecciona una fecha válida, no futura.";
+
+            return;
+        }
+
+        isSaving = true;
+
+        try
+        {
+            var currentUser =
+                await UserAccess.GetCurrentUserAsync(
+                    Authentication,
+                    ProfileController
+                );
+
+            if (currentUser == null)
+            {
+                Navigation.NavigateTo(
+                    "/acceso-denegado",
+                    forceLoad: true
+                );
+
+                return;
+            }
+
+            var userRoutines =
+                RoutinesController.GetRoutinesByUser(
+                    currentUser.Id
+                );
+
+            if (!userRoutines.Any(routine =>
+                routine.Id == selectedRoutineId))
+            {
+                message =
+                    "La rutina seleccionada no está asignada " +
+                    "a tu usuario.";
+
+                return;
+            }
+
+            RoutineProgress progress = new RoutineProgress(
+                0,
+                currentUser.Id,
+                selectedRoutineId,
+                exerciseName.Trim(),
+                exerciseWeight,
+                progressDate.Date
+            );
+
+            ProgressController.AddProgress(progress);
+
+            chartRoutineId = selectedRoutineId;
+
+            chartExercise = exerciseName.Trim();
+
+            ClearForm();
+
+            isSuccess = true;
+
+            message =
+                "Progreso registrado correctamente.";
+
+            try
+            {
+                RefreshRecords(currentUser.Id);
+            }
+            catch
+            {
+                errorMessage =
+                    "El progreso fue guardado, pero no fue " +
+                    "posible actualizar la pantalla. " +
+                    "Presiona Actualizar.";
+            }
+        }
+        catch (ArgumentException)
+        {
+            message =
+                "Los datos del progreso no son válidos.";
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            message =
+                "No fue posible registrar el progreso. " +
+                "Verifica los datos e intenta nuevamente.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void RequestDelete(int recordId)
+    {
+        pendingDeleteId = recordId;
+
+        deleteMessage = string.Empty;
+    }
+
+    private void CancelDelete()
+    {
+        pendingDeleteId = 0;
+    }
+
+    private async Task DeleteProgressAsync()
+    {
+        if (isSaving || pendingDeleteId <= 0)
+        {
+            return;
+        }
+
+        isSaving = true;
+
+        deleteMessage = string.Empty;
+
+        deleteSuccess = false;
+
+        try
+        {
+            var currentUser =
+                await UserAccess.GetCurrentUserAsync(
+                    Authentication,
+                    ProfileController
+                );
+
+            if (currentUser == null)
+            {
+                Navigation.NavigateTo(
+                    "/acceso-denegado",
+                    forceLoad: true
+                );
+
+                return;
+            }
+
+            var userRecords =
+                ProgressController.GetProgressByUser(
+                    currentUser.Id
+                );
+
+            if (!userRecords.Any(record =>
+                record.Id == pendingDeleteId))
+            {
+                deleteMessage =
+                    "El registro no existe o no pertenece a tu usuario.";
+
+                pendingDeleteId = 0;
+
+                return;
+            }
+
+            bool deleted =
+                ProgressController.DeleteProgress(
+                    pendingDeleteId,
+                    currentUser.Id
+                );
+
+            if (!deleted)
+            {
+                deleteMessage =
+                    "No fue posible eliminar el registro.";
+
+                return;
+            }
+
+            pendingDeleteId = 0;
+
+            deleteSuccess = true;
+
+            deleteMessage =
+                "Registro eliminado correctamente.";
+
+            try
+            {
+                RefreshRecords(currentUser.Id);
+            }
+            catch
+            {
+                errorMessage =
+                    "El registro fue eliminado, pero no fue " +
+                    "posible actualizar la pantalla. " +
+                    "Presiona Actualizar.";
+            }
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            deleteMessage =
+                "Ocurrió un error al eliminar el registro.";
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void SelectFirstExercise()
+    {
+        chartExercise =
+            ChartExercises.FirstOrDefault() ??
+            string.Empty;
+    }
+
+    private string GetRoutineName(int routineId)
+    {
+        return routines
+            .FirstOrDefault(routine =>
+                routine.Id == routineId
+            )?.Name ?? "Rutina no disponible";
+    }
+
+    private double GetChartX(int index)
+    {
+        if (ChartRecords.Count <= 1)
+        {
+            return 367.5;
+        }
+
+        return 65 +
+            index * 605.0 /
+            (ChartRecords.Count - 1);
+    }
+
+    private double GetChartY(double weight)
+    {
+        return 230 -
+            weight / ChartMaximum * 210;
+    }
+
+    private static string FormatSvg(double value)
+    {
+        return value.ToString(
+            "0.##",
+            CultureInfo.InvariantCulture
+        );
+    }
+
+    private void ClearForm()
+    {
+        selectedRoutineId = 0;
+
+        exerciseName = string.Empty;
+
+        exerciseWeight = 0;
+
+        progressDate = DateTime.Today;
+
+        message = string.Empty;
+
+        isSuccess = false;
+    }
+
+    private void ClearFilters()
+    {
+        searchText = string.Empty;
+
+        filterRoutineId = 0;
+    }
+}
+

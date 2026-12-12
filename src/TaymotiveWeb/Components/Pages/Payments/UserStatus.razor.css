@@ -1,0 +1,475 @@
+
+/* Contenedor principal */
+
+.user-status-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    color: #593348;
+}
+
+/* Encabezado */
+
+.status-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.status-heading h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.status-heading p {
+    font-size: 15px;
+    color: #94647d;
+    margin-bottom: 0;
+}
+
+/* Estadisticas */
+
+.status-statistics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.status-stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    padding: 20px;
+    background-color: #ffffff;
+    border: 1px solid #ecd0de;
+    border-radius: 12px;
+}
+
+.status-stat-card span {
+    font-size: 14px;
+    color: #94647d;
+}
+
+.status-stat-card strong {
+    font-size: 30px;
+    font-weight: 700;
+    color: #a83d73;
+}
+
+.status-stat-card small {
+    font-size: 12px;
+    color: #94647d;
+}
+
+.status-stat-card .active-number {
+    color: #287d46;
+}
+
+.status-stat-card .inactive-number {
+    color: #94647d;
+}
+
+/* Iconos SVG */
+
+.status-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    background-color: #fff0f7;
+    border-radius: 50%;
+    color: #c95f94;
+}
+
+.status-icon ::deep svg {
+    width: 28px;
+    height: 28px;
+    fill: none;
+    stroke: currentColor;
+}
+
+/* Panel principal */
+
+.status-panel {
+    padding: 24px;
+    margin-bottom: 24px;
+    background-color: #ffffff;
+    border: 1px solid #ecd0de;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(89, 51, 72, 0.04);
+}
+
+.status-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.status-panel-heading h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #593348;
+    margin-bottom: 6px;
+}
+
+.status-panel-heading p {
+    font-size: 14px;
+    color: #94647d;
+    margin-bottom: 0;
+}
+
+/* Filtros */
+
+.status-filters {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.status-field {
+    flex: 1;
+    min-width: 180px;
+}
+
+.status-field label {
+    display: block;
+    margin-bottom: 7px;
+    font-size: 14px;
+    font-weight: 500;
+    color: #593348;
+}
+
+.status-field .form-control,
+.status-field .form-select {
+    min-height: 44px;
+    border-color: #ecd0de;
+    border-radius: 8px;
+    color: #593348;
+}
+
+.status-field .form-control:focus,
+.status-field .form-select:focus {
+    border-color: #c95f94;
+    box-shadow: 0 0 0 3px rgba(201, 95, 148, 0.12);
+}
+
+/* Resumen */
+
+.status-summary {
+    padding: 14px;
+    margin-bottom: 20px;
+    background-color: #fff0f7;
+    border: 1px solid #ecd0de;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Tabla */
+
+.status-table {
+    width: 100%;
+    min-width: 650px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.status-table thead {
+    background-color: #fff0f7;
+}
+
+.status-table th {
+    padding: 14px 12px;
+    border-bottom: 1px solid #ecd0de;
+    color: #a83d73;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.status-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #f1e4eb;
+    color: #593348;
+    vertical-align: middle;
+}
+
+.status-table tbody tr:hover {
+    background-color: #fff7fb;
+}
+
+/* Estados de cuentas */
+
+.account-status {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.account-active {
+    background-color: #e4f5e9;
+    color: #287d46;
+}
+
+.account-inactive {
+    background-color: #f1e9ed;
+    color: #94647d;
+}
+
+/* Botones de acciones */
+
+.status-action {
+    min-width: 100px;
+    padding: 8px 12px;
+    border: 1px solid transparent;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.deactivate-button {
+    background-color: #fff0f7;
+    border-color: #ecd0de;
+    color: #a83d73;
+}
+
+.deactivate-button:hover {
+    background-color: #f8dce9;
+}
+
+.activate-button {
+    background-color: #e4f5e9;
+    border-color: #b8dfc4;
+    color: #287d46;
+}
+
+.activate-button:hover {
+    background-color: #ccebd5;
+}
+
+.status-action:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* Confirmacion */
+
+.confirmation-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-color: rgba(59, 34, 48, 0.45);
+}
+
+.confirmation-dialog {
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    background-color: #ffffff;
+    border: 1px solid #ecd0de;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(59, 34, 48, 0.18);
+}
+
+.confirmation-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 66px;
+    height: 66px;
+    margin: 0 auto 18px;
+    background-color: #fff0f7;
+    border-radius: 50%;
+    color: #c95f94;
+}
+
+.confirmation-icon ::deep svg {
+    width: 34px;
+    height: 34px;
+}
+
+.confirmation-dialog h2 {
+    margin-bottom: 20px;
+    color: #593348;
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.confirmation-user {
+    padding: 14px;
+    margin-bottom: 18px;
+    background-color: #fff7fb;
+    border: 1px solid #ecd0de;
+    border-radius: 9px;
+    text-align: center;
+}
+
+.confirmation-user strong {
+    display: block;
+    margin-bottom: 5px;
+    color: #a83d73;
+    font-size: 16px;
+}
+
+.confirmation-user span {
+    display: block;
+    color: #94647d;
+    font-size: 13px;
+}
+
+.confirmation-dialog p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #593348;
+}
+
+.confirmation-dialog .confirmation-note {
+    padding: 12px;
+    background-color: #fff0f7;
+    border-radius: 8px;
+    color: #94647d;
+    font-size: 13px;
+}
+
+.confirmation-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 24px;
+}
+
+/* Estado vacio */
+
+.status-notice {
+    padding: 22px;
+    background-color: #fff0f7;
+    border-radius: 9px;
+    color: #94647d;
+    font-size: 14px;
+    text-align: center;
+}
+
+/* Informacion */
+
+.status-information {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 24px;
+    background: linear-gradient(
+        120deg,
+        #f8dce9,
+        #fff0f7
+    );
+    border: 1px solid #ecd0de;
+    border-radius: 14px;
+}
+
+.status-information h3 {
+    font-size: 19px;
+    font-weight: 700;
+    color: #a83d73;
+    margin-bottom: 8px;
+}
+
+.status-information p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #94647d;
+    margin-bottom: 0;
+}
+
+/* Diseno adaptable */
+
+@media (max-width: 900px) {
+
+    .status-statistics {
+        gap: 10px;
+    }
+
+    .status-stat-card {
+        padding: 15px;
+    }
+}
+
+@media (max-width: 600px) {
+
+    .status-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .status-heading h1 {
+        font-size: 25px;
+    }
+
+    .status-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .status-stat-card:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .status-stat-card strong {
+        font-size: 25px;
+    }
+
+    .status-panel {
+        padding: 16px;
+    }
+
+    .status-panel-heading h2 {
+        font-size: 19px;
+    }
+
+    .status-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .status-field {
+        min-width: 0;
+    }
+
+    .confirmation-dialog {
+        padding: 20px;
+    }
+
+    .confirmation-actions {
+        flex-direction: column-reverse;
+    }
+
+    .status-information {
+        align-items: flex-start;
+        padding: 18px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .status-action {
+        transition: none;
+    }
+}

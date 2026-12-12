@@ -1,0 +1,435 @@
+
+@page "/pagos"
+
+@attribute [Authorize(Policy = "PaymentAdminOnly")]
+
+@using TaymotiveWeb.Services
+
+@inject UsersController UsersController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Administración de pagos | TAYMOTIVE</PageTitle>
+
+<div class="payments-page">
+
+    <div class="payments-heading">
+
+        <h1>Administración de pagos</h1>
+
+        <p>
+            Gestiona las mensualidades y los pagos
+            de los miembros del gimnasio.
+        </p>
+
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="payments-panel">
+
+            <p>Cargando información...</p>
+
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+
+            @errorMessage
+
+        </div>
+
+        <button type="button"
+                class="tay-button"
+                @onclick="LoadDashboardAsync">
+
+            Intentar nuevamente
+
+        </button>
+    }
+    else
+    {
+        <div class="payments-welcome">
+
+            <div class="payments-welcome-content">
+
+                <span>ADMINISTRACIÓN DE PAGOS</span>
+
+                <h2>¡Bienvenido, @administratorName!</h2>
+
+                <p>
+                    Desde este panel podrás administrar
+                    las mensualidades, registrar pagos
+                    y controlar los vencimientos.
+                </p>
+
+            </div>
+
+            <div class="payments-welcome-icon">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     stroke-linecap="round"
+                     stroke-linejoin="round"
+                     aria-hidden="true">
+
+                    <rect x="3"
+                          y="5"
+                          width="18"
+                          height="14"
+                          rx="3" />
+
+                    <path d="M3 10h18M7 15h4" />
+
+                    <circle cx="17"
+                            cy="15"
+                            r="1" />
+
+                </svg>
+
+            </div>
+
+        </div>
+
+        <div class="payments-statistics">
+
+            <div class="payments-stat-card">
+
+                <div class="payments-icon">
+
+                    @RenderIcon("users")
+
+                </div>
+
+                <span>Usuarios activos</span>
+
+                <strong>@activeUsers</strong>
+
+                <small>Miembros activos del gimnasio</small>
+
+            </div>
+
+            <div class="payments-stat-card">
+
+                <div class="payments-icon">
+
+                    @RenderIcon("calendar")
+
+                </div>
+
+                <span>Periodo actual</span>
+
+                <strong class="payments-period">
+
+                    @DateTime.Today.ToString(
+                        "MMMM yyyy",
+                        System.Globalization.CultureInfo
+                            .GetCultureInfo("es-CR")
+                    )
+
+                </strong>
+
+                <small>Mes de gestión</small>
+
+            </div>
+
+            <div class="payments-stat-card">
+
+                <div class="payments-icon">
+
+                    @RenderIcon("shield")
+
+                </div>
+
+                <span>Tipo de acceso</span>
+
+                <strong class="payments-role">
+
+                    Pagos
+
+                </strong>
+
+                <small>Administrador autorizado</small>
+
+            </div>
+
+        </div>
+
+        <h2 class="payments-section-title">
+
+            Gestión financiera
+
+        </h2>
+
+        <div class="payments-modules">
+
+            <div class="payments-module-card">
+
+                <div class="payments-icon">
+
+                    @RenderIcon("calendar")
+
+                </div>
+
+                <h3>Mensualidades</h3>
+
+                <p>
+                    Administra las cuotas mensuales
+                    y las fechas de vencimiento
+                    de los usuarios.
+                </p>
+
+                <span class="payments-pending">
+
+                    Próximamente
+
+                </span>
+
+            </div>
+
+            <div class="payments-module-card">
+
+                <div class="payments-icon">
+
+                    @RenderIcon("wallet")
+
+                </div>
+
+                <h3>Registrar pagos</h3>
+
+                <p>
+                    Registra los pagos realizados
+                    y consulta el historial de
+                    mensualidades.
+                </p>
+
+                <span class="payments-pending">
+
+                    Próximamente
+
+                </span>
+
+            </div>
+
+            <div class="payments-module-card">
+
+                <div class="payments-icon">
+
+                    @RenderIcon("receipt")
+
+                </div>
+
+                <h3>Facturación</h3>
+
+                <p>
+                    Consulta y genera comprobantes
+                    de los pagos registrados.
+                </p>
+
+                <span class="payments-pending">
+
+                    Próximamente
+
+                </span>
+
+            </div>
+
+            <div class="payments-module-card">
+
+                <div class="payments-icon">
+
+                    @RenderIcon("bell")
+
+                </div>
+
+                <h3>Vencimientos</h3>
+
+                <p>
+                    Identifica las mensualidades
+                    próximas a vencer y los
+                    pagos pendientes.
+                </p>
+
+                <span class="payments-pending">
+
+                    Próximamente
+
+                </span>
+
+            </div>
+
+        </div>
+
+        <div class="payments-motivation">
+
+            <h3>
+                Una gestión organizada,
+                un gimnasio más eficiente.
+            </h3>
+
+            <p>
+                Mantén el control de las mensualidades
+                de forma sencilla y ordenada.
+            </p>
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private string administratorName = string.Empty;
+
+    private string errorMessage = string.Empty;
+
+    private int activeUsers;
+
+    private bool isLoading = true;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadDashboardAsync();
+    }
+
+    private async Task LoadDashboardAsync()
+    {
+        isLoading = true;
+
+        errorMessage = string.Empty;
+
+        administratorName = string.Empty;
+
+        activeUsers = 0;
+
+        try
+        {
+            bool authorized =
+                await PaymentAdminAccess.IsAuthorizedAsync(
+                    Authentication,
+                    UsersController
+                );
+
+            if (!authorized)
+            {
+                Navigation.NavigateTo(
+                    "/acceso-denegado",
+                    forceLoad: true
+                );
+
+                return;
+            }
+
+            var authenticationState =
+                await Authentication
+                    .GetAuthenticationStateAsync();
+
+            administratorName =
+                authenticationState.User.Identity?.Name
+                ?? "Administrador de pagos";
+
+            activeUsers = UsersController
+                .GetUsers()
+                .Count(user =>
+                    user.Role == "User" &&
+                    user.IsActive
+                );
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            errorMessage =
+                "No fue posible cargar el panel de pagos. " +
+                "Intenta nuevamente.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private RenderFragment RenderIcon(string category) =>
+
+        @<svg xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              width="26"
+              height="26"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+
+            @switch (category)
+            {
+                case "users":
+
+                    <circle cx="9"
+                            cy="7"
+                            r="3" />
+
+                    <path d="M3 21v-3a6 6 0 0 1 12 0v3" />
+
+                    <path d="M16 4a3 3 0 0 1 0 6M21 21v-3a6 6 0 0 0-4-5" />
+
+                    break;
+
+                case "calendar":
+
+                    <rect x="3"
+                          y="5"
+                          width="18"
+                          height="16"
+                          rx="2" />
+
+                    <path d="M8 3v4M16 3v4M3 10h18" />
+
+                    <path d="M8 14h2M14 14h2M8 17h2" />
+
+                    break;
+
+                case "wallet":
+
+                    <rect x="3"
+                          y="5"
+                          width="18"
+                          height="15"
+                          rx="3" />
+
+                    <path d="M3 8h18M15 11h6v6h-6a3 3 0 0 1 0-6Z" />
+
+                    <path d="M16 14h.01" />
+
+                    break;
+
+                case "receipt":
+
+                    <path d="M5 3l3 2 4-2 4 2 3-2v18l-3-2-4 2-4-2-3 2V3Z" />
+
+                    <path d="M9 9h6M9 13h6M9 17h4" />
+
+                    break;
+
+                case "shield":
+
+                    <path d="M12 3l8 3v6c0 5-4 8-8 10-4-2-8-5-8-10V6l8-3Z" />
+
+                    <path d="m8 12 3 3 5-6" />
+
+                    break;
+
+                default:
+
+                    <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+
+                    <path d="M10 21h4" />
+
+                    break;
+            }
+
+        </svg>;
+}

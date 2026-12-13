@@ -1,0 +1,158 @@
+
+.trainer-notifications-page {
+    max-width: 1400px;
+    margin: 0 auto;
+    color: #593348;
+}
+
+.trainer-notifications-heading {
+    margin-bottom: 24px;
+}
+
+.trainer-notifications-heading h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.trainer-notifications-heading p {
+    color: #94647d;
+    font-size: 14px;
+}
+
+.trainer-notifications-panel {
+    background: #ffffff;
+    border: 1px solid #ecd0de;
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+}
+
+.trainer-notifications-panel label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.trainer-notifications-panel select {
+    border: 1px solid #ecd0de;
+    color: #593348;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    min-height: 44px;
+}
+
+.trainer-notifications-panel select:focus {
+    border-color: #c95f94;
+    box-shadow: 0 0 0 3px rgba(201, 95, 148, 0.12);
+}
+
+.trainer-notifications-panel h2 {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+.trainer-notifications-statistics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.trainer-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: #ffffff;
+    border: 1px solid #ecd0de;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.trainer-stat span {
+    color: #94647d;
+    font-size: 14px;
+}
+
+.trainer-stat strong {
+    font-size: 30px;
+    color: #a83d73;
+}
+
+.trainer-notification {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+    margin-bottom: 14px;
+    background: #fff7fb;
+    border: 1px solid #ecd0de;
+    border-radius: 12px;
+}
+
+.trainer-notification-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    background: #f8dce9;
+    color: #a83d73;
+    border-radius: 50%;
+}
+
+.trainer-notification-content {
+    flex: 1;
+}
+
+.trainer-notification-type {
+    display: inline-block;
+    background: #f8dce9;
+    color: #a83d73;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.trainer-notification-content h3 {
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.5;
+    margin-bottom: 8px;
+}
+
+.trainer-notification-content p {
+    color: #94647d;
+    font-size: 13px;
+    margin-bottom: 0;
+}
+
+.trainer-notifications-empty {
+    padding: 30px;
+    text-align: center;
+    color: #94647d;
+}
+
+.trainer-notifications-empty h3 {
+    color: #593348;
+    font-size: 20px;
+}
+
+@media (max-width: 700px) {
+
+    .trainer-notifications-statistics {
+        grid-template-columns: 1fr;
+    }
+
+    .trainer-notifications-panel {
+        padding: 16px;
+    }
+
+    .trainer-notifications-heading h1 {
+        font-size: 24px;
+    }
+}

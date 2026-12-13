@@ -1,0 +1,279 @@
+
+@page "/admin/notificaciones-entrenadores"
+
+@attribute [Authorize(Policy = "AdminOnly")]
+
+@using TaymotiveWeb.Services
+
+@inject TrainersController TrainersController
+@inject NotificationsController NotificationsController
+@inject UsersController UsersController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Notificaciones de entrenadores | TAYMOTIVE</PageTitle>
+
+<div class="trainer-notifications-page">
+
+    <div class="trainer-notifications-heading">
+
+        <h1>Notificaciones de entrenadores</h1>
+
+        <p>
+            Consulta los avisos de rutinas próximas
+            a vencer y mediciones pendientes.
+        </p>
+
+    </div>
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+
+    <div class="trainer-notifications-panel">
+
+        <label for="trainer-selection">
+            Seleccionar entrenador
+        </label>
+
+        <select id="trainer-selection"
+                class="form-select"
+                @bind="selectedTrainerId"
+                @bind:after="LoadNotificationsAsync">
+
+            <option value="0">
+                Seleccione un entrenador
+            </option>
+
+            @foreach (Trainer trainer in trainers)
+            {
+                <option value="@trainer.Id">
+                    @trainer.Name
+                </option>
+            }
+
+        </select>
+
+        <button type="button"
+                class="tay-button"
+                disabled="@(selectedTrainerId <= 0)"
+                @onclick="LoadNotificationsAsync">
+
+            Actualizar notificaciones
+
+        </button>
+
+    </div>
+
+    @if (selectedTrainerId > 0)
+    {
+        <div class="trainer-notifications-statistics">
+
+            <div class="trainer-stat">
+
+                <span>Total de avisos</span>
+
+                <strong>@notifications.Count</strong>
+
+            </div>
+
+            <div class="trainer-stat">
+
+                <span>Rutinas por vencer</span>
+
+                <strong>@RoutineCount</strong>
+
+            </div>
+
+            <div class="trainer-stat">
+
+                <span>Mediciones</span>
+
+                <strong>@MeasurementCount</strong>
+
+            </div>
+
+        </div>
+
+        <div class="trainer-notifications-panel">
+
+            <h2>Avisos del entrenador</h2>
+
+            @if (notifications.Count == 0)
+            {
+                <div class="trainer-notifications-empty">
+
+                    <h3>Sin notificaciones</h3>
+
+                    <p>
+                        No existen avisos disponibles
+                        para este entrenador.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                @foreach (var notification in notifications)
+                {
+                    <article class="trainer-notification">
+
+                        <div class="trainer-notification-icon">
+
+                            <svg xmlns="http://www.w3.org/2000/svg"
+                                 width="26"
+                                 height="26"
+                                 viewBox="0 0 24 24"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8"
+                                 stroke-linecap="round"
+                                 stroke-linejoin="round">
+
+                                <rect x="3"
+                                      y="5"
+                                      width="18"
+                                      height="16"
+                                      rx="2" />
+
+                                <path d="M7 3v4M17 3v4M3 10h18" />
+
+                                <path d="M12 13v3l2 1" />
+
+                            </svg>
+
+                        </div>
+
+                        <div class="trainer-notification-content">
+
+                            <span class="trainer-notification-type">
+
+                                @notification.Type
+
+                            </span>
+
+                            <h3>@notification.Message</h3>
+
+                            <p>
+
+                                Fecha:
+
+                                @notification.Date.ToString("dd/MM/yyyy")
+
+                            </p>
+
+                        </div>
+
+                    </article>
+                }
+            }
+
+        </div>
+    }
+
+    <a href="/admin/entrenadores"
+       class="btn btn-outline-secondary">
+
+        Volver a entrenadores
+
+    </a>
+
+</div>
+
+@code {
+
+    private List<Trainer> trainers = new();
+
+    private List<Notification> notifications = new();
+
+    private int selectedTrainerId;
+
+    private string errorMessage = string.Empty;
+
+    private int RoutineCount =>
+        notifications.Count(notification =>
+            notification.Type == "Vencimiento");
+
+    private int MeasurementCount =>
+        notifications.Count(notification =>
+            notification.Type == "Medición");
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            if (!await AdminAccess.IsAuthorizedAsync(
+                Authentication,
+                UsersController))
+            {
+                DenyAccess();
+                return;
+            }
+
+            trainers = TrainersController
+                .GetTrainers()
+                .OrderBy(trainer => trainer.Name)
+                .ToList();
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            errorMessage =
+                "No fue posible consultar los entrenadores.";
+        }
+    }
+
+    private async Task LoadNotificationsAsync()
+    {
+        errorMessage = string.Empty;
+
+        notifications.Clear();
+
+        try
+        {
+            if (!await AdminAccess.IsAuthorizedAsync(
+                Authentication,
+                UsersController))
+            {
+                DenyAccess();
+                return;
+            }
+
+            if (selectedTrainerId <= 0)
+            {
+                return;
+            }
+
+            if (!trainers.Any(trainer =>
+                trainer.Id == selectedTrainerId))
+            {
+                errorMessage =
+                    "El entrenador seleccionado no existe.";
+
+                return;
+            }
+
+            notifications = NotificationsController
+                .GetTrainerTimeline(selectedTrainerId)
+                .OrderBy(notification => notification.Date)
+                .ToList();
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            errorMessage =
+                "No fue posible consultar las notificaciones.";
+        }
+    }
+
+    private void DenyAccess()
+    {
+        Navigation.NavigateTo(
+            "/acceso-denegado",
+            forceLoad: true
+        );
+    }
+}

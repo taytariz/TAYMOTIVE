@@ -1,0 +1,973 @@
+
+@page "/usuario/pagos"
+
+@attribute [Authorize(Policy = "UserOnly")]
+
+@using System.Globalization
+@using TaymotiveController.Data
+@using TaymotiveWeb.Services
+
+@inject DatabaseConnection DatabaseConnection
+@inject IUserRepository UserRepository
+@inject ProfileController ProfileController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+@inject IJSRuntime JS
+
+<PageTitle>Mis pagos | TAYMOTIVE</PageTitle>
+
+<div class="my-payments-page">
+
+    <div class="my-payments-heading">
+
+        <div>
+
+            <h1>Mis pagos</h1>
+
+            <p>
+                Consulta tus mensualidades y
+                tu historial de pagos.
+            </p>
+
+        </div>
+
+        <button type="button"
+                class="tay-button"
+                disabled="@isLoading"
+                @onclick="LoadPaymentsAsync">
+
+            Actualizar
+
+        </button>
+
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="my-payments-panel">
+
+            Cargando mensualidades...
+
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+
+            @errorMessage
+
+        </div>
+    }
+    else
+    {
+        <div class="my-payments-statistics">
+
+            <div class="my-payment-stat">
+
+                <div class="my-payment-icon">
+
+                    @RenderIcon("wallet")
+
+                </div>
+
+                <span>Total pagado</span>
+
+                <strong class="paid-amount">
+
+                    @FormatMoney(TotalPaid)
+
+                </strong>
+
+                <small>
+                    Mensualidades canceladas
+                </small>
+
+            </div>
+
+            <div class="my-payment-stat">
+
+                <div class="my-payment-icon">
+
+                    @RenderIcon("clock")
+
+                </div>
+
+                <span>Saldo pendiente</span>
+
+                <strong>
+
+                    @FormatMoney(PendingBalance)
+
+                </strong>
+
+                <small>
+                    Incluye mensualidades vencidas
+                </small>
+
+            </div>
+
+            <div class="my-payment-stat">
+
+                <div class="my-payment-icon">
+
+                    @RenderIcon("alert")
+
+                </div>
+
+                <span>Saldo vencido</span>
+
+                <strong class="overdue-amount">
+
+                    @FormatMoney(OverdueBalance)
+
+                </strong>
+
+                <small>
+                    Mensualidades atrasadas
+                </small>
+
+            </div>
+
+            <div class="my-payment-stat">
+
+                <div class="my-payment-icon">
+
+                    @RenderIcon("receipt")
+
+                </div>
+
+                <span>Pagos realizados</span>
+
+                <strong>@PaidCount</strong>
+
+                <small>
+                    Comprobantes disponibles
+                </small>
+
+            </div>
+
+        </div>
+
+        @if (OverdueCount > 0)
+        {
+            <div class="my-payments-warning">
+
+                <div class="my-payment-icon">
+
+                    @RenderIcon("alert")
+
+                </div>
+
+                <div>
+
+                    <h3>Mensualidades vencidas</h3>
+
+                    <p>
+
+                        Tienes @OverdueCount
+                        mensualidad(es) vencida(s).
+
+                        Comunícate con el administrador
+                        de pagos para regularizar
+                        tu saldo.
+
+                    </p>
+
+                </div>
+
+            </div>
+        }
+        else if (NextPayment != null)
+        {
+            <div class="my-payments-notice">
+
+                <div class="my-payment-icon">
+
+                    @RenderIcon("calendar")
+
+                </div>
+
+                <div>
+
+                    <h3>Próximo vencimiento</h3>
+
+                    <p>
+
+                        Tu próxima mensualidad vence el
+
+                        <strong>
+                            @NextPayment.DueDate.ToString("dd/MM/yyyy")
+                        </strong>.
+
+                        Monto:
+
+                        <strong>
+                            @FormatMoney(NextPayment.Amount)
+                        </strong>.
+
+                    </p>
+
+                </div>
+
+            </div>
+        }
+        else
+        {
+            <div class="my-payments-notice">
+
+                <div class="my-payment-icon">
+
+                    @RenderIcon("check")
+
+                </div>
+
+                <div>
+
+                    <h3>Sin pagos pendientes</h3>
+
+                    <p>
+                        Actualmente no tienes
+                        mensualidades pendientes.
+                    </p>
+
+                </div>
+
+            </div>
+        }
+
+        <div class="my-payments-panel">
+
+            <h2>Historial de mensualidades</h2>
+
+            <div class="my-payments-filters">
+
+                <div class="my-payment-field">
+
+                    <label for="payment-status">
+                        Estado
+                    </label>
+
+                    <select id="payment-status"
+                            class="form-select"
+                            @bind="selectedStatus">
+
+                        <option value="all">
+                            Todos los estados
+                        </option>
+
+                        <option value="Pagado">
+                            Pagados
+                        </option>
+
+                        <option value="Pendiente">
+                            Pendientes
+                        </option>
+
+                        <option value="Vencido">
+                            Vencidos
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="my-payment-field">
+
+                    <label for="payment-month">
+                        Mes de cobro
+                    </label>
+
+                    <select id="payment-month"
+                            class="form-select"
+                            @bind="selectedMonth">
+
+                        <option value="all">
+                            Todos los meses
+                        </option>
+
+                        @foreach (DateTime month
+                            in AvailableMonths)
+                        {
+                            <option value="@GetMonthKey(month)">
+
+                                @FormatMonth(month)
+
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        @onclick="ClearFilters">
+
+                    Limpiar filtros
+
+                </button>
+
+            </div>
+
+            <div class="my-payments-summary">
+
+                Mensualidades encontradas:
+                @FilteredPayments.Count
+
+            </div>
+
+            @if (FilteredPayments.Count == 0)
+            {
+                <div class="my-payments-empty">
+
+                    <h3>No hay mensualidades disponibles</h3>
+
+                    <p>
+                        No existen registros que
+                        coincidan con los filtros.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="my-payments-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Mes de cobro</th>
+
+                                <th>Monto</th>
+
+                                <th>Vencimiento</th>
+
+                                <th>Fecha de pago</th>
+
+                                <th>Estado</th>
+
+                                <th>Comprobante</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (MonthlyPayment payment
+                                in FilteredPayments)
+                            {
+                                <tr @key="payment.Id">
+
+                                    <td>
+
+                                        @FormatMonth(
+                                            payment.BillingMonth
+                                        )
+
+                                    </td>
+
+                                    <td>
+
+                                        @FormatMoney(
+                                            payment.Amount
+                                        )
+
+                                    </td>
+
+                                    <td>
+
+                                        @payment.DueDate.ToString("dd/MM/yyyy")
+
+                                    </td>
+
+                                    <td>
+
+                                        @(payment.PaymentDate?.ToString("dd/MM/yyyy") ?? "—")
+
+                                    </td>
+
+                                    <td>
+
+                                        <span class="@GetStatusClass(payment)">
+
+                                            @payment.GetStatus()
+
+                                        </span>
+
+                                    </td>
+
+                                    <td>
+
+                                        @if (payment.IsPaid &&
+                                            payment.PaymentDate.HasValue)
+                                        {
+                                            <button type="button"
+                                                    class="my-invoice-button"
+                                                    @onclick="() => OpenInvoiceAsync(payment.Id)">
+
+                                                Ver comprobante
+
+                                            </button>
+                                        }
+                                        else
+                                        {
+                                            <span class="my-payment-muted">
+
+                                                No disponible
+
+                                            </span>
+                                        }
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+        <div class="my-payments-panel">
+
+            <h2>Información de pagos</h2>
+
+            <p>
+                El registro de pagos es realizado
+                por el administrador de pagos
+                de TAYMOTIVE.
+            </p>
+
+            <p>
+                Puedes consultar tus recordatorios
+                de vencimiento desde la sección
+                de notificaciones.
+            </p>
+
+            <a href="/usuario/notificaciones"
+               class="tay-button">
+
+                Ver notificaciones
+
+            </a>
+
+        </div>
+    }
+
+</div>
+
+@if (selectedInvoice != null)
+{
+    <div class="my-invoice-overlay">
+
+        <section class="my-invoice-dialog"
+                 role="dialog"
+                 aria-modal="true"
+                 aria-label="Comprobante de pago">
+
+            <div class="my-invoice-brand">
+
+                <h2>TAYMOTIVE</h2>
+
+                <p>Fitness Management</p>
+
+                <h3>Comprobante de pago</h3>
+
+                <strong>
+
+                    @selectedInvoice.InvoiceNumber
+
+                </strong>
+
+            </div>
+
+            <div class="my-invoice-details">
+
+                <div>
+
+                    <span>Cliente</span>
+
+                    <strong>
+                        @selectedInvoice.CustomerName
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Usuario</span>
+
+                    <strong>
+                        @selectedInvoice.Username
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Mensualidad</span>
+
+                    <strong>
+
+                        @FormatMonth(
+                            selectedInvoice.BillingMonth
+                        )
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Fecha de vencimiento</span>
+
+                    <strong>
+
+                        @selectedInvoice.DueDate.ToString("dd/MM/yyyy")
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Fecha de pago</span>
+
+                    <strong>
+
+                        @selectedInvoice.PaymentDate.ToString("dd/MM/yyyy")
+
+                    </strong>
+
+                </div>
+
+                <div>
+
+                    <span>Descripción</span>
+
+                    <strong>
+                        @selectedInvoice.Description
+                    </strong>
+
+                </div>
+
+            </div>
+
+            <div class="my-invoice-total">
+
+                <span>Total pagado</span>
+
+                <strong>
+
+                    @FormatMoney(
+                        selectedInvoice.Total
+                    )
+
+                </strong>
+
+            </div>
+
+            <div class="my-invoice-balance">
+
+                Saldo pendiente:
+
+                @FormatMoney(
+                    selectedInvoice.PendingBalance
+                )
+
+            </div>
+
+            <div class="my-invoice-paid">
+
+                Estado: PAGADO
+
+            </div>
+
+            <p class="my-invoice-footer">
+
+                Gracias por formar parte de TAYMOTIVE.
+
+                Este documento es un comprobante
+                interno de pago.
+
+            </p>
+
+            <div class="my-invoice-actions">
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        @onclick="CloseInvoice">
+
+                    Cerrar
+
+                </button>
+
+                <button type="button"
+                        class="tay-button"
+                        @onclick="PrintInvoiceAsync">
+
+                    Imprimir / Guardar PDF
+
+                </button>
+
+            </div>
+
+        </section>
+
+    </div>
+}
+
+@code {
+
+    private List<MonthlyPayment> payments =
+        new();
+
+    private Invoice? selectedInvoice;
+
+    private string selectedStatus = "all";
+
+    private string selectedMonth = "all";
+
+    private string errorMessage = string.Empty;
+
+    private bool isLoading = true;
+
+    private static readonly CultureInfo CostaRica =
+        CultureInfo.GetCultureInfo("es-CR");
+
+    private decimal TotalPaid =>
+        payments
+            .Where(payment => payment.IsPaid)
+            .Sum(payment => payment.Amount);
+
+    private decimal PendingBalance =>
+        payments
+            .Where(payment => !payment.IsPaid)
+            .Sum(payment => payment.Amount);
+
+    private decimal OverdueBalance =>
+        payments
+            .Where(payment => payment.IsOverdue())
+            .Sum(payment => payment.Amount);
+
+    private int PaidCount =>
+        payments.Count(payment => payment.IsPaid);
+
+    private int OverdueCount =>
+        payments.Count(payment => payment.IsOverdue());
+
+    private MonthlyPayment? NextPayment =>
+        payments
+            .Where(payment =>
+                !payment.IsPaid &&
+                payment.DueDate.Date >= DateTime.Today
+            )
+            .OrderBy(payment => payment.DueDate)
+            .FirstOrDefault();
+
+    private List<DateTime> AvailableMonths =>
+        payments
+            .Select(payment => payment.BillingMonth.Date)
+            .Distinct()
+            .OrderByDescending(month => month)
+            .ToList();
+
+    private List<MonthlyPayment> FilteredPayments
+    {
+        get
+        {
+            IEnumerable<MonthlyPayment> result =
+                payments;
+
+            if (selectedStatus != "all")
+            {
+                result = result.Where(payment =>
+                    payment.GetStatus() == selectedStatus
+                );
+            }
+
+            if (selectedMonth != "all")
+            {
+                result = result.Where(payment =>
+                    GetMonthKey(payment.BillingMonth)
+                        == selectedMonth
+                );
+            }
+
+            return result.ToList();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadPaymentsAsync();
+    }
+
+    private MyPaymentsController CreateController()
+    {
+        IMonthlyPaymentRepository repository =
+            new MonthlyPaymentRepository(
+                DatabaseConnection
+            );
+
+        return new MyPaymentsController(
+            repository,
+            UserRepository
+        );
+    }
+
+    private async Task LoadPaymentsAsync()
+    {
+        isLoading = true;
+
+        errorMessage = string.Empty;
+
+        selectedInvoice = null;
+
+        payments.Clear();
+
+        try
+        {
+            User? currentUser =
+                await UserAccess.GetCurrentUserAsync(
+                    Authentication,
+                    ProfileController
+                );
+
+            if (currentUser == null)
+            {
+                DenyAccess();
+                return;
+            }
+
+            payments = CreateController()
+                .GetMyPayments(currentUser.Id);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            DenyAccess();
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            errorMessage =
+                "No fue posible consultar tus mensualidades.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task OpenInvoiceAsync(
+        int paymentId)
+    {
+        selectedInvoice = null;
+
+        errorMessage = string.Empty;
+
+        try
+        {
+            User? currentUser =
+                await UserAccess.GetCurrentUserAsync(
+                    Authentication,
+                    ProfileController
+                );
+
+            if (currentUser == null)
+            {
+                DenyAccess();
+                return;
+            }
+
+            selectedInvoice = CreateController()
+                .GetMyInvoice(
+                    currentUser.Id,
+                    paymentId
+                );
+
+            if (selectedInvoice == null)
+            {
+                errorMessage =
+                    "El comprobante no está disponible.";
+            }
+        }
+        catch (UnauthorizedAccessException)
+        {
+            DenyAccess();
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            errorMessage =
+                "No fue posible consultar el comprobante.";
+        }
+    }
+
+    private void CloseInvoice()
+    {
+        selectedInvoice = null;
+    }
+
+    private async Task PrintInvoiceAsync()
+    {
+        if (selectedInvoice == null)
+        {
+            return;
+        }
+
+        int paymentId = selectedInvoice.PaymentId;
+
+        await OpenInvoiceAsync(paymentId);
+
+        if (selectedInvoice != null)
+        {
+            await JS.InvokeVoidAsync("window.print");
+        }
+    }
+
+    private void ClearFilters()
+    {
+        selectedStatus = "all";
+
+        selectedMonth = "all";
+    }
+
+    private void DenyAccess()
+    {
+        Navigation.NavigateTo(
+            "/acceso-denegado",
+            forceLoad: true
+        );
+    }
+
+    private static string GetStatusClass(
+        MonthlyPayment payment)
+    {
+        if (payment.IsPaid)
+        {
+            return "my-payment-status status-paid";
+        }
+
+        if (payment.IsOverdue())
+        {
+            return "my-payment-status status-overdue";
+        }
+
+        return "my-payment-status status-pending";
+    }
+
+    private static string FormatMoney(decimal amount)
+    {
+        return "₡" + amount.ToString(
+            "N2",
+            CostaRica
+        );
+    }
+
+    private static string FormatMonth(DateTime date)
+    {
+        return CostaRica.TextInfo.ToTitleCase(
+            date.ToString(
+                "MMMM yyyy",
+                CostaRica
+            )
+        );
+    }
+
+    private static string GetMonthKey(DateTime date)
+    {
+        return date.ToString(
+            "yyyy-MM",
+            CultureInfo.InvariantCulture
+        );
+    }
+
+    private RenderFragment RenderIcon(string category) =>
+
+        @<svg xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              width="28"
+              height="28"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+
+            @switch (category)
+            {
+                case "wallet":
+
+                    <rect x="3"
+                          y="5"
+                          width="18"
+                          height="15"
+                          rx="3" />
+
+                    <path d="M16 10h5v5h-5a2.5 2.5 0 0 1 0-5Z" />
+
+                    break;
+
+                case "clock":
+
+                    <circle cx="12"
+                            cy="12"
+                            r="9" />
+
+                    <path d="M12 7v5l3 2" />
+
+                    break;
+
+                case "alert":
+
+                    <circle cx="12"
+                            cy="12"
+                            r="9" />
+
+                    <path d="M12 7v6M12 16h.01" />
+
+                    break;
+
+                case "receipt":
+
+                    <path d="M5 3h14v18l-3-2-4 2-4-2-3 2V3Z" />
+
+                    <path d="M8 8h8M8 12h8M8 16h5" />
+
+                    break;
+
+                case "calendar":
+
+                    <rect x="3"
+                          y="5"
+                          width="18"
+                          height="16"
+                          rx="2" />
+
+                    <path d="M7 3v4M17 3v4M3 10h18" />
+
+                    break;
+
+                default:
+
+                    <circle cx="12"
+                            cy="12"
+                            r="9" />
+
+                    <path d="m8 12 3 3 5-6" />
+
+                    break;
+            }
+
+        </svg>;
+}

@@ -377,3 +377,18 @@ textarea {
         font-size: 30px;
     }
 }
+/* Impresion de comprobantes personales */
+@media print {
+    body:has(.my-invoice-overlay) * {
+        visibility: hidden;
+    }
+
+    body:has(.my-invoice-overlay) .my-invoice-overlay,
+    body:has(.my-invoice-overlay) .my-invoice-overlay * {
+        visibility: visible;
+    }
+
+    body:has(.my-invoice-overlay) .my-invoice-actions {
+        display: none !important;
+    }
+}

@@ -1,0 +1,541 @@
+
+@page "/pagos/facturacion/{PaymentId:int}"
+
+@attribute [Authorize(Policy = "PaymentAdminOnly")]
+
+@using System.Globalization
+@using TaymotiveController.Data
+@using TaymotiveWeb.Services
+
+@inject DatabaseConnection DatabaseConnection
+@inject IUserRepository UserRepository
+@inject UsersController UsersController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+@inject IJSRuntime JavaScript
+
+<PageTitle>Factura | TAYMOTIVE</PageTitle>
+
+<style>
+
+    @@media print {
+
+        @@page {
+            size: A4;
+            margin: 15mm;
+        }
+
+        body * {
+            visibility: hidden !important;
+        }
+
+        #taymotive-invoice,
+        #taymotive-invoice * {
+            visibility: visible !important;
+        }
+
+        #taymotive-invoice {
+            position: absolute !important;
+            left: 0 !important;
+            top: 0 !important;
+            width: 100% !important;
+            max-width: none !important;
+            margin: 0 !important;
+            padding: 20px !important;
+            box-shadow: none !important;
+            border: none !important;
+            box-sizing: border-box !important;
+            print-color-adjust: exact;
+            -webkit-print-color-adjust: exact;
+        }
+
+        .invoice-toolbar {
+            display: none !important;
+        }
+    }
+
+</style>
+
+<div class="invoice-details-page">
+
+    <div class="invoice-toolbar">
+
+        <a href="/pagos/facturacion"
+           class="btn btn-outline-secondary">
+
+            Volver a facturación
+
+        </a>
+
+        @if (invoice != null && !isLoading)
+        {
+            <button type="button"
+                    class="tay-button"
+                    @onclick="PrintInvoiceAsync">
+
+                Imprimir factura
+
+            </button>
+        }
+
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="invoice-message">
+            Cargando factura...
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+    else if (invoice == null)
+    {
+        <div class="invoice-message">
+
+            <h2>Factura no disponible</h2>
+
+            <p>
+
+                La mensualidad no existe o
+                todavía no ha sido pagada.
+
+            </p>
+
+            <a href="/pagos/facturacion"
+               class="tay-button">
+
+                Volver a facturación
+
+            </a>
+
+        </div>
+    }
+    else
+    {
+        @if (!string.IsNullOrWhiteSpace(printError))
+        {
+            <div class="alert alert-danger">
+                @printError
+            </div>
+        }
+
+        <article id="taymotive-invoice"
+                 class="invoice-paper">
+
+            <header class="invoice-header">
+
+                <div class="invoice-brand">
+
+                    <h1>TAYMOTIVE</h1>
+
+                    <span>Fitness Management</span>
+
+                </div>
+
+                <div class="invoice-heading">
+
+                    <h2>FACTURA</h2>
+
+                    <strong>
+                        @invoice.InvoiceNumber
+                    </strong>
+
+                    <span class="invoice-status">
+                        PAGADO
+                    </span>
+
+                </div>
+
+            </header>
+
+            <div class="invoice-divider"></div>
+
+            <section class="invoice-customer">
+
+                <div class="invoice-customer-block">
+
+                    <h3>Datos del cliente</h3>
+
+                    <span>Nombre</span>
+
+                    <strong>
+                        @invoice.CustomerName
+                    </strong>
+
+                    <span>Usuario</span>
+
+                    <strong>
+                        @invoice.Username
+                    </strong>
+
+                    <span>ID del cliente</span>
+
+                    <strong>
+                        @invoice.UserId
+                    </strong>
+
+                </div>
+
+                <div class="invoice-customer-block">
+
+                    <h3>Datos del comprobante</h3>
+
+                    <span>Fecha del comprobante</span>
+
+                    <strong>
+                        @invoice.PaymentDate.ToString("dd/MM/yyyy")
+                    </strong>
+
+                    <span>Fecha de pago</span>
+
+                    <strong>
+                        @invoice.PaymentDate.ToString("dd/MM/yyyy")
+                    </strong>
+
+                    <span>Vencimiento original</span>
+
+                    <strong>
+                        @invoice.DueDate.ToString("dd/MM/yyyy")
+                    </strong>
+
+                </div>
+
+            </section>
+
+            <section class="invoice-items">
+
+                <h3>Detalle del servicio</h3>
+
+                <div class="table-responsive">
+
+                    <table class="invoice-items-table">
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Descripción</th>
+
+                                <th>Cantidad</th>
+
+                                <th>Precio</th>
+
+                                <th>Total</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            <tr>
+
+                                <td>
+
+                                    <strong>
+                                        @invoice.Description
+                                    </strong>
+
+                                    <small>
+
+                                        @FormatMonth(invoice.BillingMonth)
+
+                                    </small>
+
+                                </td>
+
+                                <td>1</td>
+
+                                <td>
+
+                                    @FormatMoney(invoice.Amount)
+
+                                </td>
+
+                                <td>
+
+                                    @FormatMoney(invoice.Total)
+
+                                </td>
+
+                            </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+            <section class="invoice-totals">
+
+                <div class="invoice-total-row">
+
+                    <span>Subtotal</span>
+
+                    <strong>
+                        @FormatMoney(invoice.Amount)
+                    </strong>
+
+                </div>
+
+                <div class="invoice-total-row invoice-grand-total">
+
+                    <span>Total pagado</span>
+
+                    <strong>
+                        @FormatMoney(invoice.Total)
+                    </strong>
+
+                </div>
+
+                <div class="invoice-total-row invoice-balance">
+
+                    <span>Saldo pendiente de esta mensualidad</span>
+
+                    <strong>
+
+                        @FormatMoney(invoice.PendingBalance)
+
+                    </strong>
+
+                </div>
+
+            </section>
+
+            <div class="invoice-confirmation">
+
+                <svg viewBox="0 0 24 24"
+                     width="30"
+                     height="30"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8">
+
+                    <circle cx="12"
+                            cy="12"
+                            r="9" />
+
+                    <path d="m8 12 3 3 5-6" />
+
+                </svg>
+
+                <div>
+
+                    <strong>Pago completado</strong>
+
+                    <p>
+
+                        La mensualidad indicada
+                        ha sido cancelada en su totalidad.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <footer class="invoice-footer">
+
+                <h3>
+
+                    ¡Gracias por ser parte de TAYMOTIVE!
+
+                </h3>
+
+                <p>
+
+                    Sigue trabajando por tus objetivos.
+
+                </p>
+
+                <small>
+
+                    Comprobante interno de pago.
+                    Proyecto académico TAYMOTIVE.
+                    No corresponde a una factura
+                    electrónica tributaria.
+
+                </small>
+
+            </footer>
+
+        </article>
+    }
+
+</div>
+
+@code {
+
+    [Parameter]
+    public int PaymentId { get; set; }
+
+    private Invoice? invoice;
+
+    private bool isLoading = true;
+
+    private string errorMessage = string.Empty;
+
+    private string printError = string.Empty;
+
+    private static readonly CultureInfo CostaRica =
+        CultureInfo.GetCultureInfo("es-CR");
+
+    protected override async Task OnParametersSetAsync()
+    {
+        await LoadInvoiceAsync();
+    }
+
+    private async Task<int> GetAdministratorIdAsync()
+    {
+        bool authorized =
+            await PaymentAdminAccess.IsAuthorizedAsync(
+                Authentication,
+                UsersController
+            );
+
+        if (!authorized)
+        {
+            return 0;
+        }
+
+        var state =
+            await Authentication
+                .GetAuthenticationStateAsync();
+
+        string? idValue =
+            state.User
+                .FindFirst(ClaimTypes.NameIdentifier)
+                ?.Value;
+
+        return int.TryParse(
+            idValue,
+            out int administratorId
+        )
+            ? administratorId
+            : 0;
+    }
+
+    private async Task LoadInvoiceAsync()
+    {
+        isLoading = true;
+
+        invoice = null;
+
+        errorMessage = string.Empty;
+
+        printError = string.Empty;
+
+        try
+        {
+            int administratorId =
+                await GetAdministratorIdAsync();
+
+            if (administratorId <= 0)
+            {
+                DenyAccess();
+                return;
+            }
+
+            IMonthlyPaymentRepository repository =
+                new MonthlyPaymentRepository(
+                    DatabaseConnection
+                );
+
+            MonthlyPaymentsController paymentsController =
+                new(
+                    repository,
+                    UserRepository
+                );
+
+            InvoicesController invoicesController =
+                new(paymentsController);
+
+            invoice =
+                invoicesController.GetInvoiceByPaymentId(
+                    administratorId,
+                    PaymentId
+                );
+        }
+        catch (UnauthorizedAccessException)
+        {
+            DenyAccess();
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            errorMessage =
+                "No fue posible consultar la factura.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private async Task PrintInvoiceAsync()
+    {
+        printError = string.Empty;
+
+        try
+        {
+            int administratorId =
+                await GetAdministratorIdAsync();
+
+            if (administratorId <= 0)
+            {
+                DenyAccess();
+                return;
+            }
+
+            if (invoice != null)
+            {
+                await JavaScript.InvokeVoidAsync(
+                    "window.print"
+                );
+            }
+        }
+        catch (UnauthorizedAccessException)
+        {
+            DenyAccess();
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            printError =
+                "No fue posible abrir la impresión. " +
+                "Intenta nuevamente.";
+        }
+    }
+
+    private void DenyAccess()
+    {
+        Navigation.NavigateTo(
+            "/acceso-denegado",
+            forceLoad: true
+        );
+    }
+
+    private static string FormatMoney(decimal value)
+    {
+        return "₡" + value.ToString(
+            "N2",
+            CostaRica
+        );
+    }
+
+    private static string FormatMonth(DateTime value)
+    {
+        return CostaRica.TextInfo.ToTitleCase(
+            value.ToString(
+                "MMMM yyyy",
+                CostaRica
+            )
+        );
+    }
+}

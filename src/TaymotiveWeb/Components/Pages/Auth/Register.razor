@@ -1,0 +1,350 @@
+
+@page "/registro"
+
+@attribute [AllowAnonymous]
+@attribute [ExcludeFromInteractiveRouting]
+
+@layout LoginLayout
+
+@using System.ComponentModel.DataAnnotations
+
+@inject UsersController UsersController
+
+<PageTitle>Crear cuenta | TAYMOTIVE</PageTitle>
+
+<div class="register-page">
+
+    <div class="register-container">
+
+        <div class="register-brand">
+
+            <h1>TAYMOTIVE</h1>
+
+            <p>Fitness Management</p>
+
+        </div>
+
+        <div class="register-card">
+
+            @if (registrationCompleted)
+            {
+                <div class="register-success">
+
+                    <div class="register-success-icon">
+
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                             width="40"
+                             height="40"
+                             viewBox="0 0 24 24"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="2"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <circle cx="12"
+                                    cy="12"
+                                    r="9" />
+
+                            <path d="m8 12 3 3 5-6" />
+
+                        </svg>
+
+                    </div>
+
+                    <h2>¡Cuenta creada!</h2>
+
+                    <p>
+                        Tu registro se completó correctamente.
+                        Ya puedes iniciar sesión en TAYMOTIVE.
+                    </p>
+
+                    <a href="/login"
+                       class="register-button">
+
+                        Iniciar sesión
+
+                    </a>
+
+                </div>
+            }
+            else
+            {
+                <div class="register-heading">
+
+                    <h2>Crea tu cuenta</h2>
+
+                    <p>
+                        Comienza tu experiencia fitness
+                        con TAYMOTIVE.
+                    </p>
+
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(errorMessage))
+                {
+                    <div class="register-error"
+                         role="alert">
+
+                        @errorMessage
+
+                    </div>
+                }
+
+                <EditForm Model="Request"
+                          FormName="PublicRegistration"
+                          OnValidSubmit="RegisterUser">
+
+                    <DataAnnotationsValidator />
+
+                    <div class="register-field">
+
+                        <label for="register-name">
+
+                            Nombre completo
+
+                        </label>
+
+                        <InputText id="register-name"
+                                   class="register-input"
+                                   autocomplete="name"
+                                   placeholder="Ingresa tu nombre completo"
+                                   maxlength="150"
+                                   @bind-Value="Request!.Name" />
+
+                        <ValidationMessage For="@(() => Request!.Name)" />
+
+                    </div>
+
+                    <div class="register-measurements">
+
+                        <div class="register-field">
+
+                            <label for="register-age">
+
+                                Edad
+
+                            </label>
+
+                            <InputNumber id="register-age"
+                                         class="register-input"
+                                         min="18"
+                                         max="100"
+                                         @bind-Value="Request!.Age" />
+
+                            <ValidationMessage For="@(() => Request!.Age)" />
+
+                        </div>
+
+                        <div class="register-field">
+
+                            <label for="register-weight">
+
+                                Peso (kg)
+
+                            </label>
+
+                            <InputNumber id="register-weight"
+                                         class="register-input"
+                                         min="20"
+                                         max="400"
+                                         step="0.01"
+                                         @bind-Value="Request!.Weight" />
+
+                            <ValidationMessage For="@(() => Request!.Weight)" />
+
+                        </div>
+
+                        <div class="register-field">
+
+                            <label for="register-height">
+
+                                Altura (m)
+
+                            </label>
+
+                            <InputNumber id="register-height"
+                                         class="register-input"
+                                         min="0.80"
+                                         max="2.50"
+                                         step="0.01"
+                                         @bind-Value="Request!.Height" />
+
+                            <ValidationMessage For="@(() => Request!.Height)" />
+
+                        </div>
+
+                    </div>
+
+                    <div class="register-field">
+
+                        <label for="register-goal">
+
+                            Objetivo físico
+
+                        </label>
+
+                        <InputTextArea id="register-goal"
+                                       class="register-input register-textarea"
+                                       placeholder="Ejemplo: Mejorar mi condición física"
+                                       maxlength="255"
+                                       @bind-Value="Request!.Goal" />
+
+                        <ValidationMessage For="@(() => Request!.Goal)" />
+
+                    </div>
+
+                    <div class="register-field">
+
+                        <label for="register-username">
+
+                            Nombre de usuario
+
+                        </label>
+
+                        <InputText id="register-username"
+                                   class="register-input"
+                                   autocomplete="username"
+                                   placeholder="Crea tu nombre de usuario"
+                                   maxlength="100"
+                                   @bind-Value="Request!.Username" />
+
+                        <ValidationMessage For="@(() => Request!.Username)" />
+
+                    </div>
+
+                    <div class="register-field">
+
+                        <label for="register-password">
+
+                            Contraseña
+
+                        </label>
+
+                        <InputText id="register-password"
+                                   type="password"
+                                   class="register-input"
+                                   autocomplete="new-password"
+                                   placeholder="Mínimo 8 caracteres"
+                                   maxlength="100"
+                                   @bind-Value="Request!.Password" />
+
+                        <ValidationMessage For="@(() => Request!.Password)" />
+
+                    </div>
+
+                    <div class="register-field">
+
+                        <label for="register-confirm-password">
+
+                            Confirmar contraseña
+
+                        </label>
+
+                        <InputText id="register-confirm-password"
+                                   type="password"
+                                   class="register-input"
+                                   autocomplete="new-password"
+                                   placeholder="Repite tu contraseña"
+                                   maxlength="100"
+                                   @bind-Value="Request!.ConfirmPassword" />
+
+                        <ValidationMessage For="@(() => Request!.ConfirmPassword)" />
+
+                    </div>
+
+                    <div class="register-information">
+
+                        Tu cuenta será registrada como
+                        usuario de TAYMOTIVE.
+
+                    </div>
+
+                    <button type="submit"
+                            class="register-button">
+
+                        Crear cuenta
+
+                    </button>
+
+                </EditForm>
+
+                <div class="register-login">
+
+                    <p>¿Ya tienes una cuenta?</p>
+
+                    <a href="/login">
+
+                        Iniciar sesión
+
+                    </a>
+
+                </div>
+            }
+
+        </div>
+
+        <div class="register-footer">
+
+            TAYMOTIVE — Fitness Management
+
+        </div>
+
+    </div>
+
+</div>
+
+@code {
+
+    [SupplyParameterFromForm]
+    private RegistrationRequest? Request { get; set; }
+
+    private string errorMessage = string.Empty;
+
+    private bool registrationCompleted;
+
+    protected override void OnInitialized()
+    {
+        Request ??= new RegistrationRequest();
+    }
+
+    private void RegisterUser()
+    {
+        errorMessage = string.Empty;
+
+        if (Request == null)
+        {
+            errorMessage =
+                "Completa la información del formulario.";
+
+            return;
+        }
+
+        try
+        {
+            var controller =
+                new PublicRegistrationController(
+                    UsersController);
+
+            registrationCompleted = controller.Register(
+                Request,
+                out string message);
+
+            if (!registrationCompleted)
+            {
+                errorMessage = message;
+            }
+        }
+        catch
+        {
+            errorMessage =
+                "No fue posible crear la cuenta. Inténtalo nuevamente.";
+        }
+        finally
+        {
+            Request.Password = string.Empty;
+
+            Request.ConfirmPassword = string.Empty;
+        }
+    }
+}

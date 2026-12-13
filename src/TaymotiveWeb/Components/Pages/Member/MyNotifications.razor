@@ -1,4 +1,4 @@
-
+﻿
 @page "/usuario/notificaciones"
 
 @attribute [Authorize(Policy = "UserOnly")]
@@ -12,6 +12,8 @@
 @inject NavigationManager Navigation
 
 <PageTitle>Notificaciones | TAYMOTIVE</PageTitle>
+
+<PaymentAlerts />
 
 <div class="notifications-page">
 
@@ -708,3 +710,4 @@
         selectedCategory = "all";
     }
 }
+

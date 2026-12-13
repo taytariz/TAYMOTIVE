@@ -1,0 +1,331 @@
+
+@using System.Globalization
+@using TaymotiveController.Data
+@using TaymotiveWeb.Services
+
+@inject DatabaseConnection DatabaseConnection
+@inject IUserRepository UserRepository
+@inject ProfileController ProfileController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<div class="payment-alerts-section">
+
+    <div class="payment-alerts-heading">
+
+        <div>
+
+            <h2>Notificaciones de pagos</h2>
+
+            <p>
+                Mantente al día con tus mensualidades.
+            </p>
+
+        </div>
+
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm"
+                disabled="@isLoading"
+                @onclick="LoadAlertsAsync">
+
+            Actualizar
+
+        </button>
+
+    </div>
+
+    @if (isLoading)
+    {
+        <p class="payment-alerts-loading">
+
+            Consultando mensualidades...
+
+        </p>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+    else if (notifications.Count == 0)
+    {
+        <div class="payment-alerts-empty">
+
+            <div class="payment-alert-icon">
+
+                <svg viewBox="0 0 24 24"
+                     width="28"
+                     height="28"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.8">
+
+                    <circle cx="12"
+                            cy="12"
+                            r="9" />
+
+                    <path d="m8 12 3 3 5-6" />
+
+                </svg>
+
+            </div>
+
+            <div>
+
+                <strong>
+                    No tienes avisos de vencimiento
+                </strong>
+
+                <p>
+                    No hay mensualidades vencidas
+                    ni próximas a vencer.
+                </p>
+
+            </div>
+
+        </div>
+    }
+    else
+    {
+        <div class="payment-alerts-list">
+
+            @foreach (PaymentNotification item
+                in notifications)
+            {
+                <article class="@GetAlertClass(item)"
+                         @key="item.PaymentId">
+
+                    <div class="payment-alert-icon">
+
+                        @if (item.IsOverdue)
+                        {
+                            <svg viewBox="0 0 24 24"
+                                 width="28"
+                                 height="28"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8">
+
+                                <circle cx="12"
+                                        cy="12"
+                                        r="9" />
+
+                                <path d="M12 7v6M12 16h.01" />
+
+                            </svg>
+                        }
+                        else
+                        {
+                            <svg viewBox="0 0 24 24"
+                                 width="28"
+                                 height="28"
+                                 fill="none"
+                                 stroke="currentColor"
+                                 stroke-width="1.8">
+
+                                <path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9" />
+
+                                <path d="M10 21h4" />
+
+                            </svg>
+                        }
+
+                    </div>
+
+                    <div class="payment-alert-content">
+
+                        <div class="payment-alert-title">
+
+                            <h3>@GetTitle(item)</h3>
+
+                            <span class="payment-alert-status">
+                                @item.Status
+                            </span>
+
+                        </div>
+
+                        <p class="payment-alert-message">
+
+                            @item.Message
+
+                        </p>
+
+                        <div class="payment-alert-details">
+
+                            <span>
+
+                                Mensualidad:
+                                <strong>
+                                    @FormatMonth(item.BillingMonth)
+                                </strong>
+
+                            </span>
+
+                            <span>
+
+                                Monto:
+                                <strong>
+                                    @FormatMoney(item.Amount)
+                                </strong>
+
+                            </span>
+
+                            <span>
+
+                                Vencimiento:
+                                <strong>
+                                    @item.DueDate.ToString("dd/MM/yyyy")
+                                </strong>
+
+                            </span>
+
+                        </div>
+
+                        <small class="payment-alert-help">
+
+                            Consulta con el administrador
+                            de pagos para cancelar tu
+                            mensualidad.
+
+                        </small>
+
+                    </div>
+
+                </article>
+            }
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private List<PaymentNotification> notifications =
+        new();
+
+    private string errorMessage = string.Empty;
+
+    private bool isLoading = true;
+
+    private static readonly CultureInfo CostaRica =
+        CultureInfo.GetCultureInfo("es-CR");
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAlertsAsync();
+    }
+
+    private async Task LoadAlertsAsync()
+    {
+        isLoading = true;
+
+        errorMessage = string.Empty;
+
+        notifications.Clear();
+
+        try
+        {
+            User? currentUser =
+                await UserAccess.GetCurrentUserAsync(
+                    Authentication,
+                    ProfileController
+                );
+
+            if (currentUser == null)
+            {
+                DenyAccess();
+                return;
+            }
+
+            IMonthlyPaymentRepository repository =
+                new MonthlyPaymentRepository(
+                    DatabaseConnection
+                );
+
+            PaymentNotificationsController controller =
+                new(
+                    repository,
+                    UserRepository
+                );
+
+            notifications =
+                controller.GetUserNotifications(
+                    currentUser.Id
+                );
+        }
+        catch (UnauthorizedAccessException)
+        {
+            DenyAccess();
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            errorMessage =
+                "No fue posible consultar tus avisos de pago.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void DenyAccess()
+    {
+        Navigation.NavigateTo(
+            "/acceso-denegado",
+            forceLoad: true
+        );
+    }
+
+    private static string GetTitle(
+        PaymentNotification item)
+    {
+        if (item.IsOverdue)
+        {
+            return "Mensualidad vencida";
+        }
+
+        if (item.IsDueToday)
+        {
+            return "Tu mensualidad vence hoy";
+        }
+
+        return "Próximo vencimiento";
+    }
+
+    private static string GetAlertClass(
+        PaymentNotification item)
+    {
+        if (item.IsOverdue)
+        {
+            return "payment-alert alert-overdue";
+        }
+
+        if (item.IsDueToday)
+        {
+            return "payment-alert alert-today";
+        }
+
+        return "payment-alert alert-upcoming";
+    }
+
+    private static string FormatMoney(decimal value)
+    {
+        return "₡" + value.ToString(
+            "N2",
+            CostaRica
+        );
+    }
+
+    private static string FormatMonth(DateTime value)
+    {
+        return CostaRica.TextInfo.ToTitleCase(
+            value.ToString(
+                "MMMM yyyy",
+                CostaRica
+            )
+        );
+    }
+}

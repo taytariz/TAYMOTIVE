@@ -1,0 +1,198 @@
+
+.payment-alerts-section {
+    max-width: 1400px;
+    margin: 0 auto 26px;
+    padding: 24px;
+    background: #ffffff;
+    border: 1px solid #ecd0de;
+    border-radius: 14px;
+    color: #593348;
+}
+
+.payment-alerts-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.payment-alerts-heading h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #a83d73;
+    margin-bottom: 6px;
+}
+
+.payment-alerts-heading p {
+    margin-bottom: 0;
+    color: #94647d;
+    font-size: 14px;
+}
+
+.payment-alerts-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.payment-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+    background: #fff7fb;
+    border: 1px solid #ecd0de;
+    border-left: 4px solid #c95f94;
+    border-radius: 10px;
+}
+
+.payment-alert-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 50px;
+    height: 50px;
+    background: #f8dce9;
+    color: #c95f94;
+    border-radius: 50%;
+}
+
+.payment-alert-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.payment-alert-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.payment-alert-title h3 {
+    font-size: 17px;
+    font-weight: 700;
+    color: #a83d73;
+    margin: 0;
+}
+
+.payment-alert-status {
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: #f8dce9;
+    color: #a83d73;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.payment-alert-message {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+.payment-alert-details {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    margin-bottom: 12px;
+    font-size: 13px;
+    color: #94647d;
+}
+
+.payment-alert-details strong {
+    color: #593348;
+}
+
+.payment-alert-help {
+    color: #94647d;
+    font-size: 12px;
+}
+
+.alert-today {
+    background: #fffbeb;
+    border-color: #f3dfad;
+    border-left-color: #d5a12d;
+}
+
+.alert-today .payment-alert-icon,
+.alert-today .payment-alert-status {
+    background: #fff0c2;
+    color: #946200;
+}
+
+.alert-today .payment-alert-title h3 {
+    color: #946200;
+}
+
+.alert-overdue {
+    background: #fff5ed;
+    border-color: #f2d5bf;
+    border-left-color: #d97736;
+}
+
+.alert-overdue .payment-alert-icon,
+.alert-overdue .payment-alert-status {
+    background: #ffe8dc;
+    color: #b45309;
+}
+
+.alert-overdue .payment-alert-title h3 {
+    color: #b45309;
+}
+
+.payment-alerts-empty {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 20px;
+    background: #f0faf3;
+    border: 1px solid #d0ead7;
+    border-radius: 10px;
+    color: #287d46;
+}
+
+.payment-alerts-empty .payment-alert-icon {
+    background: #e4f5e9;
+    color: #287d46;
+}
+
+.payment-alerts-empty p {
+    font-size: 13px;
+    margin: 5px 0 0;
+}
+
+.payment-alerts-loading {
+    color: #94647d;
+    font-size: 14px;
+}
+
+@media (max-width: 600px) {
+
+    .payment-alerts-section {
+        padding: 16px;
+    }
+
+    .payment-alerts-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .payment-alert {
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .payment-alert-icon {
+        width: 42px;
+        height: 42px;
+    }
+
+    .payment-alert-details {
+        flex-direction: column;
+        gap: 6px;
+    }
+}

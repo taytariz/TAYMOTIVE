@@ -1,0 +1,476 @@
+
+/* Contenedor principal */
+
+.monthly-page {
+    max-width: 1300px;
+    margin: 0 auto;
+    color: #593348;
+}
+
+/* Encabezado */
+
+.monthly-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.monthly-heading h1 {
+    font-size: 30px;
+    font-weight: 700;
+    margin-bottom: 6px;
+}
+
+.monthly-heading p {
+    font-size: 15px;
+    color: #94647d;
+    margin-bottom: 0;
+}
+
+/* Estadisticas */
+
+.monthly-statistics {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.monthly-stat-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 9px;
+    min-width: 0;
+    padding: 20px;
+    background-color: #ffffff;
+    border: 1px solid #ecd0de;
+    border-radius: 12px;
+}
+
+.monthly-stat-card span {
+    font-size: 14px;
+    color: #94647d;
+}
+
+.monthly-stat-card strong {
+    font-size: 25px;
+    font-weight: 700;
+    color: #a83d73;
+    overflow-wrap: anywhere;
+}
+
+.monthly-stat-card small {
+    font-size: 12px;
+    color: #94647d;
+}
+
+.monthly-stat-card .paid-number {
+    color: #287d46;
+}
+
+.monthly-stat-card .overdue-number {
+    color: #b45309;
+}
+
+/* Iconos */
+
+.monthly-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 52px;
+    height: 52px;
+    background-color: #fff0f7;
+    border-radius: 50%;
+    color: #c95f94;
+}
+
+.monthly-icon ::deep svg {
+    width: 28px;
+    height: 28px;
+    stroke: currentColor;
+    fill: none;
+}
+
+/* Paneles */
+
+.monthly-panel {
+    padding: 24px;
+    margin-bottom: 24px;
+    background-color: #ffffff;
+    border: 1px solid #ecd0de;
+    border-radius: 14px;
+    box-shadow: 0 3px 12px rgba(89, 51, 72, 0.04);
+}
+
+.monthly-panel-heading {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.monthly-panel-heading h2 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #593348;
+    margin-bottom: 6px;
+}
+
+.monthly-panel-heading p {
+    font-size: 14px;
+    color: #94647d;
+    margin-bottom: 0;
+}
+
+/* Formulario */
+
+.monthly-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 20px;
+}
+
+.monthly-field {
+    min-width: 0;
+}
+
+.monthly-field label {
+    display: block;
+    margin-bottom: 7px;
+    color: #593348;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.monthly-field .form-control,
+.monthly-field .form-select {
+    min-height: 44px;
+    border-color: #ecd0de;
+    border-radius: 8px;
+    color: #593348;
+}
+
+.monthly-field .form-control:focus,
+.monthly-field .form-select:focus {
+    border-color: #c95f94;
+    box-shadow: 0 0 0 3px rgba(201, 95, 148, 0.12);
+}
+
+/* Botones */
+
+.monthly-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Avisos */
+
+.monthly-notice {
+    padding: 15px;
+    margin-bottom: 20px;
+    background-color: #fff0f7;
+    border: 1px solid #ecd0de;
+    border-radius: 9px;
+    color: #94647d;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+/* Filtros */
+
+.monthly-filters {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.monthly-filters .monthly-field {
+    flex: 1;
+    min-width: 150px;
+}
+
+.monthly-summary {
+    padding: 14px;
+    margin-bottom: 20px;
+    background-color: #fff0f7;
+    border: 1px solid #ecd0de;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+/* Tabla */
+
+.monthly-table {
+    width: 100%;
+    min-width: 780px;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.monthly-table thead {
+    background-color: #fff0f7;
+}
+
+.monthly-table th {
+    padding: 14px 12px;
+    border-bottom: 1px solid #ecd0de;
+    color: #a83d73;
+    font-weight: 600;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.monthly-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #f1e4eb;
+    color: #593348;
+    vertical-align: middle;
+}
+
+.monthly-table tbody tr:hover {
+    background-color: #fff7fb;
+}
+
+.monthly-username {
+    display: block;
+    margin-top: 4px;
+    color: #94647d;
+    font-size: 12px;
+}
+
+/* Estados */
+
+.payment-status {
+    display: inline-block;
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.status-paid {
+    background-color: #e4f5e9;
+    color: #287d46;
+}
+
+.status-pending {
+    background-color: #fff0f7;
+    color: #a83d73;
+}
+
+.status-overdue {
+    background-color: #fff0d9;
+    color: #b45309;
+}
+
+/* Estado vacio */
+
+.monthly-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 35px 20px;
+    text-align: center;
+}
+
+.monthly-empty .monthly-icon {
+    width: 70px;
+    height: 70px;
+    margin-bottom: 18px;
+}
+
+.monthly-empty h3 {
+    color: #593348;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.monthly-empty p {
+    color: #94647d;
+    font-size: 14px;
+}
+
+/* Ventana de confirmacion */
+
+.monthly-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1050;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background-color: rgba(59, 34, 48, 0.45);
+}
+
+.monthly-dialog {
+    width: 100%;
+    max-width: 460px;
+    max-height: 90vh;
+    overflow-y: auto;
+    padding: 28px;
+    background-color: #ffffff;
+    border: 1px solid #ecd0de;
+    border-radius: 16px;
+    box-shadow: 0 10px 35px rgba(59, 34, 48, 0.18);
+}
+
+.monthly-dialog > .monthly-icon {
+    width: 65px;
+    height: 65px;
+    margin: 0 auto 18px;
+}
+
+.monthly-dialog h2 {
+    margin-bottom: 16px;
+    color: #593348;
+    font-size: 22px;
+    font-weight: 700;
+    text-align: center;
+}
+
+.monthly-dialog p {
+    font-size: 14px;
+    color: #94647d;
+}
+
+.monthly-confirm-details {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 18px;
+    margin-bottom: 24px;
+    background-color: #fff7fb;
+    border: 1px solid #ecd0de;
+    border-radius: 10px;
+}
+
+.monthly-confirm-details span {
+    color: #94647d;
+    font-size: 13px;
+}
+
+.monthly-confirm-details strong {
+    margin-bottom: 10px;
+    color: #a83d73;
+    font-size: 16px;
+}
+
+.monthly-confirm-details strong:last-child {
+    margin-bottom: 0;
+}
+
+.monthly-dialog .monthly-actions {
+    justify-content: flex-end;
+}
+
+/* Informacion */
+
+.monthly-information {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 24px;
+    background: linear-gradient(
+        120deg,
+        #f8dce9,
+        #fff0f7
+    );
+    border: 1px solid #ecd0de;
+    border-radius: 14px;
+}
+
+.monthly-information h3 {
+    font-size: 19px;
+    font-weight: 700;
+    color: #a83d73;
+    margin-bottom: 8px;
+}
+
+.monthly-information p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #94647d;
+    margin-bottom: 0;
+}
+
+/* Diseno adaptable */
+
+@media (max-width: 1100px) {
+
+    .monthly-statistics {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+
+    .monthly-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .monthly-heading h1 {
+        font-size: 25px;
+    }
+
+    .monthly-statistics {
+        gap: 10px;
+    }
+
+    .monthly-stat-card {
+        padding: 14px;
+    }
+
+    .monthly-stat-card strong {
+        font-size: 20px;
+    }
+
+    .monthly-panel {
+        padding: 16px;
+    }
+
+    .monthly-panel-heading h2 {
+        font-size: 19px;
+    }
+
+    .monthly-form {
+        grid-template-columns: 1fr;
+    }
+
+    .monthly-filters {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .monthly-filters .monthly-field {
+        min-width: 0;
+    }
+
+    .monthly-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .monthly-dialog {
+        padding: 20px;
+    }
+
+    .monthly-information {
+        align-items: flex-start;
+        padding: 18px;
+    }
+}
+

@@ -1,0 +1,1177 @@
+
+@page "/pagos/mensualidades"
+
+@attribute [Authorize(Policy = "PaymentAdminOnly")]
+
+@using System.Globalization
+@using TaymotiveController.Data
+@using TaymotiveWeb.Services
+
+@inject DatabaseConnection DatabaseConnection
+@inject IUserRepository UserRepository
+@inject UsersController UsersController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Mensualidades | TAYMOTIVE</PageTitle>
+
+<div class="monthly-page">
+
+    <div class="monthly-heading">
+
+        <div>
+            <h1>Gestión de mensualidades</h1>
+
+            <p>
+                Administra los cobros mensuales
+                de los usuarios de TAYMOTIVE.
+            </p>
+        </div>
+
+        <button type="button"
+                class="tay-button"
+                disabled="@(isLoading || isSaving)"
+                @onclick="LoadPaymentsAsync">
+
+            Actualizar
+
+        </button>
+
+    </div>
+
+    @if (isLoading)
+    {
+        <div class="monthly-panel">
+            <p>Cargando mensualidades...</p>
+        </div>
+    }
+    else if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+    else
+    {
+        <div class="monthly-statistics">
+
+            <div class="monthly-stat-card">
+
+                <div class="monthly-icon">
+                    @RenderIcon("wallet")
+                </div>
+
+                <span>Total registrado</span>
+
+                <strong>
+                    @FormatMoney(TotalAmount)
+                </strong>
+
+                <small>
+                    @payments.Count mensualidades
+                </small>
+
+            </div>
+
+            <div class="monthly-stat-card">
+
+                <div class="monthly-icon">
+                    @RenderIcon("clock")
+                </div>
+
+                <span>Pendiente de cobro</span>
+
+                <strong>
+                    @FormatMoney(PendingAmount)
+                </strong>
+
+                <small>
+                    @PendingCount sin pagar
+                </small>
+
+            </div>
+
+            <div class="monthly-stat-card">
+
+                <div class="monthly-icon">
+                    @RenderIcon("check")
+                </div>
+
+                <span>Total pagado</span>
+
+                <strong class="paid-number">
+                    @FormatMoney(PaidAmount)
+                </strong>
+
+                <small>
+                    @PaidCount mensualidades pagadas
+                </small>
+
+            </div>
+
+            <div class="monthly-stat-card">
+
+                <div class="monthly-icon">
+                    @RenderIcon("calendar")
+                </div>
+
+                <span>Mensualidades vencidas</span>
+
+                <strong class="overdue-number">
+                    @OverdueCount
+                </strong>
+
+                <small>
+                    @FormatMoney(OverdueAmount)
+                </small>
+
+            </div>
+
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(message))
+        {
+            <div role="alert"
+                 class="@(isSuccess
+                     ? "alert alert-success"
+                     : "alert alert-danger")">
+
+                @message
+
+            </div>
+        }
+
+        <div class="monthly-panel">
+
+            <div class="monthly-panel-heading">
+
+                <div class="monthly-icon">
+                    @RenderIcon("plus")
+                </div>
+
+                <div>
+
+                    <h2>Generar mensualidades</h2>
+
+                    <p>
+                        Registra un nuevo cobro mensual.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="monthly-form">
+
+                <div class="monthly-field">
+
+                    <label for="payment-user">
+                        Asignar a
+                    </label>
+
+                    <select id="payment-user"
+                            class="form-select"
+                            disabled="@isSaving"
+                            @bind="selectedUserId">
+
+                        <option value="-1">
+                            Selecciona un usuario
+                        </option>
+
+                        <option value="0">
+                            Todos los usuarios activos
+                        </option>
+
+                        @foreach (User user in ActiveUsers)
+                        {
+                            <option value="@user.Id">
+
+                                @user.Name (@user.Username)
+
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <div class="monthly-field">
+
+                    <label for="payment-amount">
+                        Monto (CRC)
+                    </label>
+
+                    <input id="payment-amount"
+                           type="number"
+                           class="form-control"
+                           min="0.01"
+                           max="99999999.99"
+                           step="0.01"
+                           disabled="@isSaving"
+                           @bind="amount" />
+
+                </div>
+
+                <div class="monthly-field">
+
+                    <label for="billing-month">
+                        Mes de cobro
+                    </label>
+
+                    <input id="billing-month"
+                           type="month"
+                           class="form-control"
+                           disabled="@isSaving"
+                           @bind="billingMonth"
+                           @bind:format="yyyy-MM" />
+
+                </div>
+
+                <div class="monthly-field">
+
+                    <label for="due-date">
+                        Fecha de vencimiento
+                    </label>
+
+                    <input id="due-date"
+                           type="date"
+                           class="form-control"
+                           disabled="@isSaving"
+                           @bind="dueDate"
+                           @bind:format="yyyy-MM-dd" />
+
+                </div>
+
+            </div>
+
+            @if (selectedUserId == 0)
+            {
+                <div class="monthly-notice">
+
+                    Se generará una mensualidad para
+                    cada uno de los @ActiveUsers.Count
+                    usuarios activos.
+
+                    Las mensualidades existentes
+                    no serán reemplazadas.
+
+                </div>
+            }
+
+            <div class="monthly-actions">
+
+                <button type="button"
+                        class="tay-button"
+                        disabled="@(isSaving || showConfirmation)"
+                        @onclick="PrepareGeneration">
+
+                    Generar mensualidades
+
+                </button>
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        disabled="@isSaving"
+                        @onclick="ClearForm">
+
+                    Limpiar
+
+                </button>
+
+            </div>
+
+        </div>
+
+        <div class="monthly-panel">
+
+            <div class="monthly-panel-heading">
+
+                <div class="monthly-icon">
+                    @RenderIcon("calendar")
+                </div>
+
+                <div>
+
+                    <h2>Mensualidades registradas</h2>
+
+                    <p>
+                        Consulta el historial de cobros.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="monthly-filters">
+
+                <div class="monthly-field">
+
+                    <label for="payment-search">
+                        Buscar usuario
+                    </label>
+
+                    <input id="payment-search"
+                           type="text"
+                           class="form-control"
+                           placeholder="Nombre o usuario..."
+                           @bind="searchText"
+                           @bind:event="oninput" />
+
+                </div>
+
+                <div class="monthly-field">
+
+                    <label for="payment-status">
+                        Estado
+                    </label>
+
+                    <select id="payment-status"
+                            class="form-select"
+                            @bind="selectedStatus">
+
+                        <option value="all">
+                            Todos
+                        </option>
+
+                        <option value="Pagado">
+                            Pagados
+                        </option>
+
+                        <option value="Pendiente">
+                            Pendientes
+                        </option>
+
+                        <option value="Vencido">
+                            Vencidos
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <div class="monthly-field">
+
+                    <label for="month-filter">
+                        Mes de cobro
+                    </label>
+
+                    <select id="month-filter"
+                            class="form-select"
+                            @bind="selectedMonth">
+
+                        <option value="all">
+                            Todos los meses
+                        </option>
+
+                        @foreach (DateTime month in AvailableMonths)
+                        {
+                            <option value="@month.ToString("yyyy-MM")">
+
+                                @FormatMonth(month)
+
+                            </option>
+                        }
+
+                    </select>
+
+                </div>
+
+                <button type="button"
+                        class="btn btn-outline-secondary"
+                        @onclick="ClearFilters">
+
+                    Limpiar filtros
+
+                </button>
+
+            </div>
+
+            <div class="monthly-summary">
+
+                Mensualidades encontradas:
+                @FilteredPayments.Count
+
+            </div>
+
+            @if (FilteredPayments.Count == 0)
+            {
+                <div class="monthly-empty">
+
+                    <div class="monthly-icon">
+                        @RenderIcon("wallet")
+                    </div>
+
+                    <h3>No hay mensualidades</h3>
+
+                    <p>
+                        No existen registros que coincidan
+                        con los filtros seleccionados.
+                    </p>
+
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="monthly-table">
+
+                        <thead>
+
+                            <tr>
+                                <th>ID</th>
+                                <th>Usuario</th>
+                                <th>Mes de cobro</th>
+                                <th>Monto</th>
+                                <th>Vencimiento</th>
+                                <th>Estado</th>
+                            </tr>
+
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (MonthlyPayment payment
+                                in FilteredPayments)
+                            {
+                                <tr @key="payment.Id">
+
+                                    <td>@payment.Id</td>
+
+                                    <td>
+
+                                        <strong>
+                                            @GetUserName(payment.UserId)
+                                        </strong>
+
+                                        <small class="monthly-username">
+                                            @GetUsername(payment.UserId)
+                                        </small>
+
+                                    </td>
+
+                                    <td>
+                                        @FormatMonth(payment.BillingMonth)
+                                    </td>
+
+                                    <td>
+                                        @FormatMoney(payment.Amount)
+                                    </td>
+
+                                    <td>
+                                        @payment.DueDate.ToString("dd/MM/yyyy")
+                                    </td>
+
+                                    <td>
+
+                                        <span class="@GetStatusClass(payment)">
+
+                                            @payment.GetStatus()
+
+                                        </span>
+
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </div>
+
+        @if (showConfirmation)
+        {
+            <div class="monthly-overlay">
+
+                <section class="monthly-dialog"
+                         role="dialog"
+                         aria-modal="true"
+                         aria-labelledby="monthly-confirm-title">
+
+                    <div class="monthly-icon">
+                        @RenderIcon("wallet")
+                    </div>
+
+                    <h2 id="monthly-confirm-title">
+                        Confirmar mensualidades
+                    </h2>
+
+                    <p>
+                        Se registrará el siguiente cobro:
+                    </p>
+
+                    <div class="monthly-confirm-details">
+
+                        <span>Asignar a</span>
+
+                        <strong>
+                            @(selectedUserId == 0
+                                ? "Todos los usuarios activos"
+                                : GetUserName(selectedUserId))
+                        </strong>
+
+                        <span>Monto por usuario</span>
+
+                        <strong>
+                            @FormatMoney(amount)
+                        </strong>
+
+                        <span>Mes de cobro</span>
+
+                        <strong>
+                            @FormatMonth(billingMonth)
+                        </strong>
+
+                        <span>Fecha de vencimiento</span>
+
+                        <strong>
+                            @dueDate.ToString("dd/MM/yyyy")
+                        </strong>
+
+                    </div>
+
+                    <div class="monthly-actions">
+
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                disabled="@isSaving"
+                                @onclick="CancelGeneration">
+
+                            Cancelar
+
+                        </button>
+
+                        <button type="button"
+                                class="tay-button"
+                                disabled="@isSaving"
+                                @onclick="GeneratePaymentsAsync">
+
+                            @(isSaving
+                                ? "Guardando..."
+                                : "Confirmar")
+
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </div>
+        }
+
+        <div class="monthly-information">
+
+            <div class="monthly-icon">
+                @RenderIcon("check")
+            </div>
+
+            <div>
+
+                <h3>Control de mensualidades</h3>
+
+                <p>
+                    Mantén un registro organizado de
+                    los cobros mensuales. Los estados
+                    se calculan automáticamente según
+                    el pago y la fecha de vencimiento.
+                </p>
+
+            </div>
+
+        </div>
+    }
+
+</div>
+
+@code {
+
+    private MonthlyPaymentsController controller =
+        default!;
+
+    private List<MonthlyPayment> payments = new();
+
+    private List<User> users = new();
+
+    private Dictionary<int, User> userLookup = new();
+
+    private int selectedUserId = -1;
+
+    private decimal amount = 15000m;
+
+    private DateTime billingMonth =
+        new DateTime(
+            DateTime.Today.Year,
+            DateTime.Today.Month,
+            1
+        );
+
+    private DateTime dueDate =
+        DateTime.Today.AddDays(10);
+
+    private string searchText = string.Empty;
+
+    private string selectedStatus = "all";
+
+    private string selectedMonth = "all";
+
+    private string message = string.Empty;
+
+    private string errorMessage = string.Empty;
+
+    private bool isLoading = true;
+
+    private bool isSaving;
+
+    private bool isSuccess;
+
+    private bool showConfirmation;
+
+    private static readonly CultureInfo CostaRica =
+        CultureInfo.GetCultureInfo("es-CR");
+
+    private List<User> ActiveUsers =>
+        users.Where(user => user.IsActive).ToList();
+
+    private decimal TotalAmount =>
+        payments.Sum(payment => payment.Amount);
+
+    private decimal PaidAmount =>
+        payments
+            .Where(payment => payment.IsPaid)
+            .Sum(payment => payment.Amount);
+
+    private decimal PendingAmount =>
+        payments
+            .Where(payment => !payment.IsPaid)
+            .Sum(payment => payment.Amount);
+
+    private decimal OverdueAmount =>
+        payments
+            .Where(payment => payment.IsOverdue())
+            .Sum(payment => payment.Amount);
+
+    private int PaidCount =>
+        payments.Count(payment => payment.IsPaid);
+
+    private int PendingCount =>
+        payments.Count(payment => !payment.IsPaid);
+
+    private int OverdueCount =>
+        payments.Count(payment => payment.IsOverdue());
+
+    private List<DateTime> AvailableMonths =>
+        payments
+            .Select(payment => payment.BillingMonth.Date)
+            .Distinct()
+            .OrderByDescending(month => month)
+            .ToList();
+
+    private List<MonthlyPayment> FilteredPayments
+    {
+        get
+        {
+            IEnumerable<MonthlyPayment> result =
+                payments;
+
+            if (!string.IsNullOrWhiteSpace(searchText))
+            {
+                string search = searchText.Trim();
+
+                result = result.Where(payment =>
+                    GetUserName(payment.UserId).Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase
+                    ) ||
+                    GetUsername(payment.UserId).Contains(
+                        search,
+                        StringComparison.OrdinalIgnoreCase
+                    )
+                );
+            }
+
+            if (selectedStatus != "all")
+            {
+                result = result.Where(payment =>
+                    payment.GetStatus() == selectedStatus
+                );
+            }
+
+            if (selectedMonth != "all")
+            {
+                result = result.Where(payment =>
+                    payment.BillingMonth.ToString("yyyy-MM")
+                        == selectedMonth
+                );
+            }
+
+            return result
+                .OrderByDescending(
+                    payment => payment.BillingMonth
+                )
+                .ThenBy(
+                    payment => payment.DueDate
+                )
+                .ThenBy(
+                    payment => payment.Id
+                )
+                .ToList();
+        }
+    }
+
+    protected override async Task OnInitializedAsync()
+    {
+        IMonthlyPaymentRepository repository =
+            new MonthlyPaymentRepository(
+                DatabaseConnection
+            );
+
+        controller = new MonthlyPaymentsController(
+            repository,
+            UserRepository
+        );
+
+        await LoadPaymentsAsync();
+    }
+
+    private async Task<int> GetAdministratorIdAsync()
+    {
+        bool authorized =
+            await PaymentAdminAccess.IsAuthorizedAsync(
+                Authentication,
+                UsersController
+            );
+
+        if (!authorized)
+        {
+            return 0;
+        }
+
+        var state =
+            await Authentication
+                .GetAuthenticationStateAsync();
+
+        string? idValue =
+            state.User
+                .FindFirst(ClaimTypes.NameIdentifier)
+                ?.Value;
+
+        return int.TryParse(
+            idValue,
+            out int administratorId
+        )
+            ? administratorId
+            : 0;
+    }
+
+    private async Task LoadPaymentsAsync()
+    {
+        if (isSaving)
+        {
+            return;
+        }
+
+        isLoading = true;
+
+        errorMessage = string.Empty;
+
+        message = string.Empty;
+
+        showConfirmation = false;
+
+        try
+        {
+            int administratorId =
+                await GetAdministratorIdAsync();
+
+            if (administratorId <= 0)
+            {
+                DenyAccess();
+                return;
+            }
+
+            RefreshData(administratorId);
+        }
+        catch (UnauthorizedAccessException)
+        {
+            DenyAccess();
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            errorMessage =
+                "No fue posible cargar las mensualidades. " +
+                "Verifica la conexión e intenta nuevamente.";
+        }
+        finally
+        {
+            isLoading = false;
+        }
+    }
+
+    private void RefreshData(int administratorId)
+    {
+        users = controller.GetManagedUsers(
+            administratorId
+        );
+
+        userLookup = users.ToDictionary(
+            user => user.Id
+        );
+
+        payments = controller.GetPayments(
+            administratorId
+        );
+    }
+
+    private void PrepareGeneration()
+    {
+        message = string.Empty;
+
+        isSuccess = false;
+
+        if (isSaving || showConfirmation)
+        {
+            return;
+        }
+
+        if (selectedUserId < 0)
+        {
+            message =
+                "Selecciona un usuario o todos " +
+                "los usuarios activos.";
+
+            return;
+        }
+
+        if (selectedUserId == 0 &&
+            ActiveUsers.Count == 0)
+        {
+            message =
+                "No existen usuarios activos.";
+
+            return;
+        }
+
+        if (selectedUserId > 0 &&
+            !ActiveUsers.Any(
+                user => user.Id == selectedUserId
+            ))
+        {
+            message =
+                "El usuario seleccionado no está activo.";
+
+            return;
+        }
+
+        if (amount <= 0 ||
+            amount > 99999999.99m ||
+            decimal.Round(amount, 2) != amount)
+        {
+            message =
+                "Ingresa un monto válido, mayor que cero " +
+                "y con un máximo de dos decimales.";
+
+            return;
+        }
+
+        DateTime firstDay = new DateTime(
+            billingMonth.Year,
+            billingMonth.Month,
+            1
+        );
+
+        if (dueDate.Date < firstDay)
+        {
+            message =
+                "El vencimiento no puede ser anterior " +
+                "al mes de cobro.";
+
+            return;
+        }
+
+        showConfirmation = true;
+    }
+
+    private async Task GeneratePaymentsAsync()
+    {
+        if (isSaving || !showConfirmation)
+        {
+            return;
+        }
+
+        isSaving = true;
+
+        message = string.Empty;
+
+        isSuccess = false;
+
+        try
+        {
+            int administratorId =
+                await GetAdministratorIdAsync();
+
+            if (administratorId <= 0)
+            {
+                DenyAccess();
+                return;
+            }
+
+            if (selectedUserId == 0)
+            {
+                var result =
+                    controller.GenerateMonthlyPayments(
+                        administratorId,
+                        amount,
+                        billingMonth,
+                        dueDate
+                    );
+
+                isSuccess = true;
+
+                message =
+                    $"Mensualidades generadas: {result.Created}. " +
+                    $"Usuarios omitidos: {result.Skipped}.";
+            }
+            else
+            {
+                bool registered =
+                    controller.RegisterMonthlyPayment(
+                        administratorId,
+                        selectedUserId,
+                        amount,
+                        billingMonth,
+                        dueDate
+                    );
+
+                isSuccess = registered;
+
+                message = registered
+                    ? "Mensualidad registrada correctamente."
+                    : "No fue posible registrar la mensualidad. " +
+                      "Verifica el estado del usuario y si " +
+                      "ya existe un cobro para ese mes.";
+            }
+
+            try
+            {
+                RefreshData(administratorId);
+            }
+            catch (UnauthorizedAccessException)
+            {
+                DenyAccess();
+            }
+            catch (Exception ex)
+                when (ex is not NavigationException)
+            {
+                message +=
+                    " Presiona Actualizar para " +
+                    "recargar los registros.";
+            }
+        }
+        catch (UnauthorizedAccessException)
+        {
+            DenyAccess();
+        }
+        catch (ArgumentException ex)
+        {
+            message = ex.Message;
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            message =
+                "La operación no pudo finalizar. " +
+                "Actualiza la lista antes de volver " +
+                "a generar mensualidades.";
+        }
+        finally
+        {
+            showConfirmation = false;
+
+            isSaving = false;
+        }
+    }
+
+    private void DenyAccess()
+    {
+        Navigation.NavigateTo(
+            "/acceso-denegado",
+            forceLoad: true
+        );
+    }
+
+    private string GetUserName(int userId)
+    {
+        return userLookup.TryGetValue(
+            userId,
+            out User? user
+        )
+            ? user.Name
+            : $"Usuario #{userId}";
+    }
+
+    private string GetUsername(int userId)
+    {
+        return userLookup.TryGetValue(
+            userId,
+            out User? user
+        )
+            ? user.Username
+            : string.Empty;
+    }
+
+    private static string FormatMoney(decimal value)
+    {
+        return "₡" + value.ToString(
+            "N2",
+            CostaRica
+        );
+    }
+
+    private static string FormatMonth(DateTime value)
+    {
+        return CostaRica.TextInfo.ToTitleCase(
+            value.ToString(
+                "MMMM yyyy",
+                CostaRica
+            )
+        );
+    }
+
+    private static string GetStatusClass(
+        MonthlyPayment payment)
+    {
+        if (payment.IsPaid)
+        {
+            return "payment-status status-paid";
+        }
+
+        if (payment.IsOverdue())
+        {
+            return "payment-status status-overdue";
+        }
+
+        return "payment-status status-pending";
+    }
+
+    private void CancelGeneration()
+    {
+        if (!isSaving)
+        {
+            showConfirmation = false;
+        }
+    }
+
+    private void ClearForm()
+    {
+        selectedUserId = -1;
+
+        amount = 15000m;
+
+        billingMonth = new DateTime(
+            DateTime.Today.Year,
+            DateTime.Today.Month,
+            1
+        );
+
+        dueDate = DateTime.Today.AddDays(10);
+
+        message = string.Empty;
+
+        showConfirmation = false;
+    }
+
+    private void ClearFilters()
+    {
+        searchText = string.Empty;
+
+        selectedStatus = "all";
+
+        selectedMonth = "all";
+    }
+
+    private RenderFragment RenderIcon(string category) =>
+
+        @<svg xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              width="28"
+              height="28"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.8"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true">
+
+            @switch (category)
+            {
+                case "wallet":
+
+                    <rect x="3"
+                          y="5"
+                          width="18"
+                          height="15"
+                          rx="3" />
+
+                    <path d="M3 8V6a3 3 0 0 1 3-3h11" />
+
+                    <path d="M21 10h-5a3 3 0 0 0 0 6h5" />
+
+                    <circle cx="16"
+                            cy="13"
+                            r=".5" />
+
+                    break;
+
+                case "clock":
+
+                    <circle cx="12"
+                            cy="12"
+                            r="9" />
+
+                    <path d="M12 7v5l3 2" />
+
+                    break;
+
+                case "check":
+
+                    <circle cx="12"
+                            cy="12"
+                            r="9" />
+
+                    <path d="m8 12 3 3 5-6" />
+
+                    break;
+
+                case "calendar":
+
+                    <rect x="3"
+                          y="5"
+                          width="18"
+                          height="16"
+                          rx="2" />
+
+                    <path d="M7 3v4M17 3v4M3 10h18" />
+
+                    <path d="M8 14h2M14 14h2M8 17h2" />
+
+                    break;
+
+                default:
+
+                    <circle cx="12"
+                            cy="12"
+                            r="9" />
+
+                    <path d="M12 8v8M8 12h8" />
+
+                    break;
+            }
+
+        </svg>;
+}

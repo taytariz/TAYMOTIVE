@@ -1,4 +1,5 @@
 
+using System;
 using System.Collections.Generic;
 using TaymotiveModels.Models;
 
@@ -18,6 +19,11 @@ namespace TaymotiveController.Data
 
         bool AddPayment(
             MonthlyPayment payment
+        );
+
+        bool RegisterPayment(
+            int paymentId,
+            DateTime paymentDate
         );
     }
 }

@@ -142,6 +142,47 @@ namespace TaymotiveController.Data
             }
         }
 
+        public bool RegisterPayment(
+            int paymentId,
+            DateTime paymentDate)
+        {
+            if (paymentId <= 0 ||
+                paymentDate == default ||
+                paymentDate.Date > DateTime.Today)
+            {
+                return false;
+            }
+
+            const string query = @"
+                UPDATE MonthlyPayments
+                SET
+                    IsPaid = TRUE,
+                    PaymentDate = @PaymentDate
+                WHERE Id = @PaymentId
+                  AND IsPaid = FALSE
+                  AND PaymentDate IS NULL";
+
+            using var connection =
+                databaseConnection.GetConnection();
+
+            connection.Open();
+
+            using var command =
+                new MySqlCommand(query, connection);
+
+            command.Parameters.AddWithValue(
+                "@PaymentId",
+                paymentId
+            );
+
+            command.Parameters.AddWithValue(
+                "@PaymentDate",
+                paymentDate.Date
+            );
+
+            return command.ExecuteNonQuery() == 1;
+        }
+
         private List<MonthlyPayment> ReadPayments(
             string query,
             int? id = null)

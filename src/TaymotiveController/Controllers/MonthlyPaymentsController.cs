@@ -46,6 +46,22 @@ namespace TaymotiveController.Controllers
                 .ToList();
         }
 
+        public MonthlyPayment? GetPaymentById(
+            int administratorId,
+            int paymentId)
+        {
+            EnsureAuthorized(administratorId);
+
+            if (paymentId <= 0)
+            {
+                return null;
+            }
+
+            return paymentRepository.GetPaymentById(
+                paymentId
+            );
+        }
+
         public List<User> GetManagedUsers(
             int administratorId)
         {
@@ -100,7 +116,11 @@ namespace TaymotiveController.Controllers
             DateTime normalizedMonth = new DateTime(
                 billingMonth.Year,
                 billingMonth.Month,
-                1, 0, 0, 0, DateTimeKind.Unspecified
+                1,
+                0,
+                0,
+                0,
+                DateTimeKind.Unspecified
             );
 
             bool alreadyExists = paymentRepository
@@ -178,6 +198,61 @@ namespace TaymotiveController.Controllers
             return (created, skipped);
         }
 
+        public bool RegisterPayment(
+            int administratorId,
+            int paymentId,
+            DateTime paymentDate)
+        {
+            EnsureAuthorized(administratorId);
+
+            if (paymentId <= 0)
+            {
+                return false;
+            }
+
+            if (paymentDate == default)
+            {
+                throw new ArgumentException(
+                    "Debes indicar la fecha del pago."
+                );
+            }
+
+            if (paymentDate.Date > DateTime.Today)
+            {
+                throw new ArgumentException(
+                    "La fecha del pago no puede ser futura."
+                );
+            }
+
+            MonthlyPayment? payment =
+                paymentRepository.GetPaymentById(
+                    paymentId
+                );
+
+            if (payment == null ||
+                payment.IsPaid ||
+                payment.PaymentDate.HasValue)
+            {
+                return false;
+            }
+
+            User? user =
+                userRepository.GetUserById(
+                    payment.UserId
+                );
+
+            if (user == null ||
+                !IsNormalUser(user))
+            {
+                return false;
+            }
+
+            return paymentRepository.RegisterPayment(
+                paymentId,
+                paymentDate.Date
+            );
+        }
+
         private void EnsureAuthorized(
             int administratorId)
         {
@@ -193,7 +268,7 @@ namespace TaymotiveController.Controllers
                 !administrator.IsPaymentAdmin)
             {
                 throw new UnauthorizedAccessException(
-                    "OperaciÃ³n exclusiva del administrador de pagos."
+                    "Operación exclusiva del administrador de pagos."
                 );
             }
         }
@@ -220,8 +295,8 @@ namespace TaymotiveController.Controllers
                 decimal.Round(amount, 2) != amount)
             {
                 throw new ArgumentException(
-                    "Ingresa un monto vÃ¡lido, mayor que cero " +
-                    "y con un mÃ¡ximo de dos decimales."
+                    "Ingresa un monto válido, mayor que cero " +
+                    "y con un máximo de dos decimales."
                 );
             }
 
@@ -236,7 +311,11 @@ namespace TaymotiveController.Controllers
             DateTime firstDay = new DateTime(
                 billingMonth.Year,
                 billingMonth.Month,
-                1, 0, 0, 0, DateTimeKind.Unspecified
+                1,
+                0,
+                0,
+                0,
+                DateTimeKind.Unspecified
             );
 
             if (dueDate.Date < firstDay)
@@ -249,6 +328,3 @@ namespace TaymotiveController.Controllers
         }
     }
 }
-
-
-

@@ -104,6 +104,9 @@ builder.Services.AddAuthorization(options =>
 
     options.AddPolicy("PaymentAdminOnly", policy =>
         policy.RequireRole("PaymentAdmin"));
+
+    options.AddPolicy("TrainerOnly", policy =>
+        policy.RequireRole("Trainer"));
 });
 
 builder.Services.AddCascadingAuthenticationState();
@@ -167,7 +170,8 @@ app.MapPost("/auth/login", async (
 
     if (user.Role != "Admin" &&
         user.Role != "User" &&
-        user.Role != "PaymentAdmin")
+        user.Role != "PaymentAdmin" &&
+        user.Role != "Trainer")
     {
         return Results.Redirect("/login?error=1");
     }

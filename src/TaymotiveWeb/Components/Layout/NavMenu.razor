@@ -33,6 +33,11 @@
                 Entrenadores
             </NavLink>
 
+            <NavLink href="/admin/notificaciones-entrenadores"
+                     class="tay-nav-link">
+                Notificaciones de entrenadores
+            </NavLink>
+
             <NavLink href="/admin/rutinas"
                      class="tay-nav-link">
                 Rutinas
@@ -61,11 +66,6 @@
             <NavLink href="/admin/reportes"
                      class="tay-nav-link">
                 Reportes
-            </NavLink>
-
-            <NavLink href="/admin/notificaciones-entrenadores"
-                     class="tay-nav-link">
-                Notificaciones de entrenadores
             </NavLink>
 
         </Authorized>
@@ -175,6 +175,23 @@
             <NavLink href="/pagos/estado-usuarios"
                      class="tay-nav-link">
                 Activar y desactivar usuarios
+            </NavLink>
+
+        </Authorized>
+
+    </AuthorizeView>
+
+    <AuthorizeView Roles="Trainer">
+
+        <Authorized>
+
+            <p class="tay-menu-title">
+                MI PANEL DE ENTRENADOR
+            </p>
+
+            <NavLink href="/entrenador"
+                     class="tay-nav-link">
+                Panel del entrenador
             </NavLink>
 
         </Authorized>

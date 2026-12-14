@@ -1,0 +1,577 @@
+
+@page "/entrenador"
+
+@attribute [Authorize(Policy = "TrainerOnly")]
+
+@using TaymotiveController.Data
+
+@inject DatabaseConnection Database
+@inject IUserRepository UserRepository
+@inject TrainersController TrainersController
+@inject RoutinesController RoutinesController
+@inject MeasurementsController MeasurementsController
+@inject RoutineProgressController ProgressController
+@inject NotificationsController NotificationsController
+@inject AuthenticationStateProvider Authentication
+@inject NavigationManager Navigation
+
+<PageTitle>Mi panel | TAYMOTIVE</PageTitle>
+
+<div class="coach-page">
+
+    @if (!string.IsNullOrWhiteSpace(errorMessage))
+    {
+        <div class="alert alert-danger">
+            @errorMessage
+        </div>
+    }
+
+    @if (trainer != null)
+    {
+        <div class="coach-heading">
+
+            <h1>¡Bienvenido, @trainer.Name!</h1>
+
+            <p>Panel de seguimiento del entrenador</p>
+
+        </div>
+
+        <div class="coach-statistics">
+
+            <div class="coach-card">
+                <span>Usuarios asignados</span>
+                <strong>@assignedUsers.Count</strong>
+            </div>
+
+            <div class="coach-card">
+                <span>Rutinas asignadas</span>
+                <strong>@routines.Count</strong>
+            </div>
+
+            <div class="coach-card">
+                <span>Notificaciones</span>
+                <strong>@notifications.Count</strong>
+            </div>
+
+        </div>
+
+        <div class="coach-tabs">
+
+            @foreach (string tab in tabs)
+            {
+                <button class="@(activeTab == tab ? "coach-tab active" : "coach-tab")"
+                        @onclick="() => ChangeTab(tab)">
+
+                    @tab
+
+                </button>
+            }
+
+        </div>
+
+        <div class="coach-panel">
+
+            @if (activeTab == "Mi perfil")
+            {
+                <h2>Mi perfil</h2>
+
+                <div class="coach-profile">
+
+                    <div>
+                        <span>Nombre completo</span>
+                        <strong>@trainer.Name</strong>
+                    </div>
+
+                    <div>
+                        <span>Especialidad</span>
+                        <strong>@trainer.Specialty</strong>
+                    </div>
+
+                    <div>
+                        <span>Edad</span>
+                        <strong>@trainer.Age años</strong>
+                    </div>
+
+                    <div>
+                        <span>Peso</span>
+                        <strong>@trainer.Weight.ToString("F2") kg</strong>
+                    </div>
+
+                    <div>
+                        <span>Altura</span>
+                        <strong>@trainer.Height.ToString("F2") m</strong>
+                    </div>
+
+                    <div>
+                        <span>Entrenador personal</span>
+                        <strong>
+                            @(trainer.IsPersonalTrainer ? "Sí" : "No")
+                        </strong>
+                    </div>
+
+                </div>
+            }
+
+            @if (activeTab == "Mis usuarios")
+            {
+                <h2>Usuarios asignados</h2>
+
+                <div class="table-responsive">
+
+                    <table class="table">
+
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Objetivo</th>
+                                <th>Rutinas asignadas</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var user in assignedUsers)
+                            {
+                                <tr>
+                                    <td>@user.Name</td>
+                                    <td>@user.Goal</td>
+                                    <td>
+                                        @user.Routines.Count(r => r.TrainerId == trainer.Id)
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                @if (assignedUsers.Count == 0)
+                {
+                    <p>No tienes usuarios asignados.</p>
+                }
+            }
+
+            @if (activeTab == "Rutinas")
+            {
+                <h2>Rutinas asignadas</h2>
+
+                <div class="table-responsive">
+
+                    <table class="table">
+
+                        <thead>
+                            <tr>
+                                <th>Rutina</th>
+                                <th>Duración</th>
+                                <th>Series</th>
+                                <th>Repeticiones</th>
+                                <th>Vencimiento</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var routine in routines)
+                            {
+                                <tr>
+                                    <td>@routine.Name</td>
+                                    <td>@routine.Duration min</td>
+                                    <td>@routine.Sets</td>
+                                    <td>@routine.Repetitions</td>
+                                    <td>
+                                        @routine.EndDate.ToString("dd/MM/yyyy")
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+                @if (routines.Count == 0)
+                {
+                    <p>No tienes rutinas asignadas.</p>
+                }
+            }
+
+            @if (activeTab == "Mediciones" ||
+                 activeTab == "Progreso")
+            {
+                <h2>@activeTab de usuarios</h2>
+
+                <label>Seleccionar usuario</label>
+
+                <select class="form-select mb-3"
+                        @bind="selectedUserId"
+                        @bind:after="LoadUserData">
+
+                    <option value="0">
+                        Seleccione un usuario
+                    </option>
+
+                    @foreach (var user in assignedUsers)
+                    {
+                        <option value="@user.Id">
+                            @user.Name
+                        </option>
+                    }
+
+                </select>
+
+                @if (selectedUserId > 0 &&
+                     activeTab == "Mediciones")
+                {
+                    <div class="table-responsive">
+
+                        <table class="table">
+
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Peso</th>
+                                    <th>Altura</th>
+                                    <th>IMC</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @foreach (var measurement in measurements)
+                                {
+                                    <tr>
+                                        <td>
+                                            @measurement.MeasurementDate.ToString("dd/MM/yyyy")
+                                        </td>
+                                        <td>
+                                            @measurement.Weight.ToString("F2") kg
+                                        </td>
+                                        <td>
+                                            @measurement.Height.ToString("F2") m
+                                        </td>
+                                        <td>
+                                            @measurement.BMI.ToString("F2")
+                                        </td>
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    @if (measurements.Count == 0)
+                    {
+                        <p>No existen mediciones registradas.</p>
+                    }
+                }
+
+                @if (selectedUserId > 0 &&
+                     activeTab == "Progreso")
+                {
+                    <div class="table-responsive">
+
+                        <table class="table">
+
+                            <thead>
+                                <tr>
+                                    <th>Ejercicio</th>
+                                    <th>Peso</th>
+                                    <th>Fecha</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+
+                                @foreach (var progress in progressRecords)
+                                {
+                                    <tr>
+                                        <td>@progress.ExerciseName</td>
+                                        <td>
+                                            @progress.Weight.ToString("F2") kg
+                                        </td>
+                                        <td>
+                                            @progress.ProgressDate.ToString("dd/MM/yyyy")
+                                        </td>
+                                    </tr>
+                                }
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                    @if (progressRecords.Count == 0)
+                    {
+                        <p>No existen registros de progreso.</p>
+                    }
+                }
+            }
+
+            @if (activeTab == "Notificaciones")
+            {
+                <h2>Mis notificaciones</h2>
+
+                @foreach (var notification in notifications)
+                {
+                    <article class="coach-notification">
+
+                        <span>@notification.Type</span>
+
+                        <h3>@notification.Message</h3>
+
+                        <p>
+                            @notification.Date.ToString("dd/MM/yyyy")
+                        </p>
+
+                    </article>
+                }
+
+                @if (notifications.Count == 0)
+                {
+                    <p>No tienes notificaciones pendientes.</p>
+                }
+            }
+
+        </div>
+
+        <button class="tay-button"
+                @onclick="Refresh">
+
+            Actualizar información
+
+        </button>
+    }
+
+</div>
+
+@code {
+
+    private Trainer? trainer;
+
+    private List<User> assignedUsers = new();
+
+    private List<Routine> routines = new();
+
+    private List<Measurement> measurements = new();
+
+    private List<RoutineProgress> progressRecords = new();
+
+    private List<Notification> notifications = new();
+
+    private readonly string[] tabs =
+    {
+        "Mi perfil",
+        "Mis usuarios",
+        "Rutinas",
+        "Mediciones",
+        "Progreso",
+        "Notificaciones"
+    };
+
+    private string activeTab = "Mi perfil";
+
+    private string errorMessage = string.Empty;
+
+    private int selectedUserId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Refresh();
+    }
+
+    private async Task<int> GetTrainerId()
+    {
+        var state =
+            await Authentication.GetAuthenticationStateAsync();
+
+        if (state.User.Identity?.IsAuthenticated != true ||
+            !state.User.IsInRole("Trainer") ||
+            !int.TryParse(
+                state.User.FindFirst(ClaimTypes.NameIdentifier)?.Value,
+                out int userId))
+        {
+            return 0;
+        }
+
+        var controller = new TrainerAccountsController(
+            Database,
+            UserRepository);
+
+        return controller.GetTrainerId(userId);
+    }
+
+    private void ClearData()
+    {
+        trainer = null;
+
+        assignedUsers.Clear();
+        routines.Clear();
+        measurements.Clear();
+        progressRecords.Clear();
+        notifications.Clear();
+
+        selectedUserId = 0;
+    }
+
+    private void DenyAccess()
+    {
+        ClearData();
+
+        Navigation.NavigateTo(
+            "/acceso-denegado",
+            forceLoad: true);
+    }
+
+    private async Task Refresh()
+    {
+        errorMessage = string.Empty;
+
+        ClearData();
+
+        try
+        {
+            int trainerId = await GetTrainerId();
+
+            if (trainerId <= 0)
+            {
+                DenyAccess();
+                return;
+            }
+
+            trainer = TrainersController.GetTrainerById(
+                trainerId);
+
+            if (trainer == null)
+            {
+                DenyAccess();
+                return;
+            }
+
+            assignedUsers = UserRepository.GetUsers()
+                .Where(user =>
+                    user.Role == "User" &&
+                    user.IsActive &&
+                    user.Routines.Any(routine =>
+                        routine.TrainerId == trainerId))
+                .Select(user => new User
+                {
+                    Id = user.Id,
+                    Name = user.Name,
+                    Goal = user.Goal,
+                    Routines = user.Routines
+                        .Where(routine =>
+                            routine.TrainerId == trainerId)
+                        .ToList()
+                })
+                .OrderBy(user => user.Name)
+                .ToList();
+
+            routines = assignedUsers
+                .SelectMany(user => user.Routines)
+                .OrderBy(routine => routine.EndDate)
+                .ToList();
+
+            notifications = NotificationsController
+                .GetTrainerTimeline(trainerId)
+                .Where(notification =>
+                    assignedUsers.Any(user =>
+                        user.Id == notification.UserId))
+                .ToList();
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            ClearData();
+
+            errorMessage =
+                "No fue posible consultar la información.";
+        }
+    }
+
+    private async Task ChangeTab(string tab)
+    {
+        await Refresh();
+
+        activeTab = tab;
+    }
+
+    private async Task LoadUserData()
+    {
+        measurements.Clear();
+
+        progressRecords.Clear();
+
+        errorMessage = string.Empty;
+
+        try
+        {
+            int trainerId = await GetTrainerId();
+
+            if (trainerId <= 0 ||
+                trainer?.Id != trainerId)
+            {
+                DenyAccess();
+                return;
+            }
+
+            if (selectedUserId <= 0)
+            {
+                return;
+            }
+
+            var user = UserRepository.GetUserById(
+                selectedUserId);
+
+            if (user == null ||
+                !user.IsActive ||
+                user.Role != "User")
+            {
+                selectedUserId = 0;
+                return;
+            }
+
+            var allowedRoutineIds = RoutinesController
+                .GetRoutinesByUser(user.Id)
+                .Where(routine =>
+                    routine.TrainerId == trainerId)
+                .Select(routine => routine.Id)
+                .ToHashSet();
+
+            if (allowedRoutineIds.Count == 0)
+            {
+                selectedUserId = 0;
+
+                errorMessage =
+                    "El usuario ya no está asignado al entrenador.";
+
+                return;
+            }
+
+            measurements = MeasurementsController
+                .GetMeasurementsByUser(user.Id)
+                .ToList();
+
+            progressRecords = ProgressController
+                .GetProgressByUser(user.Id)
+                .Where(progress =>
+                    allowedRoutineIds.Contains(
+                        progress.RoutineId))
+                .ToList();
+        }
+        catch (Exception ex)
+            when (ex is not NavigationException)
+        {
+            measurements.Clear();
+            progressRecords.Clear();
+
+            errorMessage =
+                "No fue posible consultar los registros.";
+        }
+    }
+}

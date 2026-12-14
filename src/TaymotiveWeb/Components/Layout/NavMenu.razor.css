@@ -1,1 +1,76 @@
 /* Los estilos del menu se encuentran en wwwroot/app.css. */
+.tay-menu-brand {
+    padding: 24px 16px;
+    text-align: center;
+}
+
+.tay-menu-brand h2 {
+    color: #c95f94;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin: 0 0 5px;
+}
+
+.tay-menu-brand small {
+    color: #94647d;
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.tay-navigation {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px 12px;
+}
+
+.tay-menu-title {
+    color: #94647d;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    margin: 20px 8px 8px;
+}
+
+.tay-navigation ::deep .tay-nav-link {
+    display: block;
+    padding: 12px 15px;
+    color: #593348;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    border-radius: 8px;
+    transition: background 0.2s ease;
+}
+
+.tay-navigation ::deep .tay-nav-link:hover {
+    background: #f8dce9;
+    color: #a83d73;
+}
+
+.tay-navigation ::deep .tay-nav-link.active {
+    background: #c95f94;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+@media (max-width: 768px) {
+
+    .tay-menu-brand {
+        padding: 18px 10px;
+    }
+
+    .tay-menu-brand h2 {
+        font-size: 20px;
+    }
+
+    .tay-navigation {
+        padding: 8px;
+    }
+
+    .tay-navigation ::deep .tay-nav-link {
+        padding: 10px 12px;
+        font-size: 13px;
+    }
+}

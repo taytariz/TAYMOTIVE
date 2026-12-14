@@ -1,11 +1,15 @@
+
 @page "/admin/entrenadores"
 
 @attribute [Authorize(Roles = "Admin")]
 
 @using TaymotiveWeb.Services
+@using TaymotiveController.Data
 
 @inject TrainersController TrainersController
 @inject UsersController UsersController
+@inject DatabaseConnection Database
+@inject IUserRepository UserRepository
 @inject AuthenticationStateProvider Authentication
 @inject NavigationManager Navigation
 
@@ -45,6 +49,10 @@
         <strong>
             Total de entrenadores: @trainers.Count
         </strong>
+
+        <span>
+            Con cuenta de acceso: @accounts.Count
+        </span>
 
         <input class="form-control"
                placeholder="Buscar entrenador..."
@@ -122,7 +130,85 @@
 
             </div>
 
-            <div class="admin-toolbar">
+            <hr />
+
+            <h4>Credenciales de acceso</h4>
+
+            @if (editingId > 0 &&
+                 accounts.ContainsKey(editingId))
+            {
+                <div class="alert alert-success">
+
+                    Este entrenador ya tiene una cuenta.
+
+                </div>
+
+                <div class="admin-form-grid">
+
+                    <div>
+
+                        <label>Nombre de usuario</label>
+
+                        <input class="form-control"
+                               value="@username"
+                               readonly />
+
+                    </div>
+
+                </div>
+            }
+            else
+            {
+                <p class="text-muted">
+
+                    Crea las credenciales que utilizará
+                    el entrenador para iniciar sesión.
+
+                </p>
+
+                <div class="admin-form-grid">
+
+                    <div>
+
+                        <label>Nombre de usuario</label>
+
+                        <input class="form-control"
+                               maxlength="100"
+                               autocomplete="off"
+                               placeholder="Ejemplo: entrenador01"
+                               @bind="username" />
+
+                    </div>
+
+                    <div>
+
+                        <label>Contraseña</label>
+
+                        <input type="password"
+                               class="form-control"
+                               maxlength="100"
+                               autocomplete="new-password"
+                               placeholder="Mínimo 8 caracteres"
+                               @bind="password" />
+
+                    </div>
+
+                    <div>
+
+                        <label>Confirmar contraseña</label>
+
+                        <input type="password"
+                               class="form-control"
+                               maxlength="100"
+                               autocomplete="new-password"
+                               @bind="confirmPassword" />
+
+                    </div>
+
+                </div>
+            }
+
+            <div class="admin-toolbar mt-3">
 
                 <button class="tay-button"
                         @onclick="SaveTrainer">
@@ -171,6 +257,7 @@
                     <th>Altura</th>
                     <th>Especialidad</th>
                     <th>Personal</th>
+                    <th>Usuario</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
@@ -180,15 +267,40 @@
                 @foreach (Trainer trainer in FilteredTrainers)
                 {
                     <tr>
+
                         <td>@trainer.Id</td>
+
                         <td>@trainer.Name</td>
+
                         <td>@trainer.Age</td>
+
                         <td>@trainer.Weight.ToString("F2") kg</td>
+
                         <td>@trainer.Height.ToString("F2") m</td>
+
                         <td>@trainer.Specialty</td>
 
                         <td>
                             @(trainer.IsPersonalTrainer ? "Sí" : "No")
+                        </td>
+
+                        <td>
+
+                            @if (accounts.TryGetValue(
+                                trainer.Id,
+                                out string? accountUsername))
+                            {
+                                <span class="badge bg-success">
+                                    @accountUsername
+                                </span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">
+                                    Sin cuenta
+                                </span>
+                            }
+
                         </td>
 
                         <td>
@@ -204,6 +316,7 @@
                             </button>
 
                         </td>
+
                     </tr>
                 }
 
@@ -224,33 +337,68 @@
 
     private List<Trainer> trainers = new();
 
+    private Dictionary<int, string> accounts = new();
+
+    private TrainerAccountsController AccountsController =
+        default!;
+
     private string search = string.Empty;
+
     private string message = string.Empty;
+
     private string messageClass = string.Empty;
 
     private bool showForm;
+
     private int editingId;
+
     private int deleteId;
 
     private string name = string.Empty;
+
     private int age = 25;
+
     private double weight = 65;
+
     private double height = 1.65;
+
     private string specialty = string.Empty;
+
     private bool isPersonalTrainer;
+
+    private string username = string.Empty;
+
+    private string password = string.Empty;
+
+    private string confirmPassword = string.Empty;
 
     private IEnumerable<Trainer> FilteredTrainers =>
         trainers.Where(trainer =>
             string.IsNullOrWhiteSpace(search) ||
+
             trainer.Name.Contains(
                 search,
                 StringComparison.OrdinalIgnoreCase) ||
+
             trainer.Specialty.Contains(
                 search,
-                StringComparison.OrdinalIgnoreCase));
+                StringComparison.OrdinalIgnoreCase) ||
+
+            (accounts.TryGetValue(
+                trainer.Id,
+                out string? accountUsername) &&
+
+             accountUsername.Contains(
+                 search,
+                 StringComparison.OrdinalIgnoreCase)));
 
     protected override async Task OnInitializedAsync()
     {
+        AccountsController =
+            new TrainerAccountsController(
+                Database,
+                UserRepository);
+
         await LoadTrainers();
     }
 
@@ -263,7 +411,11 @@
         if (!authorized)
         {
             trainers.Clear();
+
+            accounts.Clear();
+
             Cancel();
+
             deleteId = 0;
 
             Navigation.NavigateTo(
@@ -274,6 +426,20 @@
         return authorized;
     }
 
+    private async Task<int> GetAdministratorId()
+    {
+        var state =
+            await Authentication.GetAuthenticationStateAsync();
+
+        return int.TryParse(
+            state.User.FindFirst(
+                ClaimTypes.NameIdentifier)?.Value,
+            out int administratorId)
+
+            ? administratorId
+            : 0;
+    }
+
     private async Task LoadTrainers()
     {
         if (!await CheckAccess())
@@ -281,9 +447,28 @@
             return;
         }
 
-        trainers = TrainersController.GetTrainers()
-            .OrderBy(trainer => trainer.Id)
-            .ToList();
+        try
+        {
+            int administratorId =
+                await GetAdministratorId();
+
+            trainers = TrainersController.GetTrainers()
+                .OrderBy(trainer => trainer.Id)
+                .ToList();
+
+            accounts = AccountsController.GetAccounts(
+                administratorId);
+        }
+        catch
+        {
+            trainers.Clear();
+
+            accounts.Clear();
+
+            ShowMessage(
+                "No se pudo cargar la información.",
+                false);
+        }
     }
 
     private void NewTrainer()
@@ -291,7 +476,9 @@
         Cancel();
 
         message = string.Empty;
+
         deleteId = 0;
+
         showForm = true;
     }
 
@@ -307,20 +494,43 @@
 
         if (trainer == null)
         {
-            ShowMessage("Entrenador no encontrado.", false);
+            ShowMessage(
+                "Entrenador no encontrado.",
+                false);
+
             return;
         }
 
+        accounts = AccountsController.GetAccounts(
+            await GetAdministratorId());
+
+        Cancel();
+
         editingId = trainer.Id;
+
         name = trainer.Name;
+
         age = trainer.Age;
+
         weight = trainer.Weight;
+
         height = trainer.Height;
+
         specialty = trainer.Specialty;
+
         isPersonalTrainer = trainer.IsPersonalTrainer;
 
+        username = accounts.TryGetValue(
+            trainer.Id,
+            out string? accountUsername)
+
+            ? accountUsername
+            : string.Empty;
+
         message = string.Empty;
+
         deleteId = 0;
+
         showForm = true;
     }
 
@@ -348,47 +558,125 @@
             return;
         }
 
-        bool result;
-
-        if (editingId == 0)
+        try
         {
-            result = TrainersController.RegisterTrainer(
-                name,
-                age,
-                weight,
-                height,
-                specialty,
-                isPersonalTrainer);
+            int administratorId =
+                await GetAdministratorId();
+
+            accounts = AccountsController.GetAccounts(
+                administratorId);
+
+            bool requiresAccount =
+                editingId == 0 ||
+                !accounts.ContainsKey(editingId);
+
+            if (requiresAccount &&
+                (string.IsNullOrWhiteSpace(username) ||
+                 username.Trim().Length < 4 ||
+                 string.IsNullOrWhiteSpace(password) ||
+                 password.Length < 8 ||
+                 password != confirmPassword))
+            {
+                ShowMessage(
+                    "Verifica el usuario y las contraseñas.",
+                    false);
+
+                return;
+            }
+
+            bool result;
+
+            if (editingId == 0)
+            {
+                result =
+                    AccountsController.RegisterTrainerWithAccount(
+                        administratorId,
+                        name,
+                        age,
+                        weight,
+                        height,
+                        specialty,
+                        isPersonalTrainer,
+                        username,
+                        password);
+            }
+            else
+            {
+                result = TrainersController.UpdateTrainer(
+                    editingId,
+                    name,
+                    age,
+                    weight,
+                    height,
+                    specialty,
+                    isPersonalTrainer);
+
+                if (result && requiresAccount)
+                {
+                    result = AccountsController.CreateAccount(
+                        administratorId,
+                        editingId,
+                        username,
+                        password);
+
+                    if (!result)
+                    {
+                        ShowMessage(
+                            "Los datos del entrenador se actualizaron, " +
+                            "pero no se pudo crear la cuenta. " +
+                            "Verifica el nombre de usuario.",
+                            false);
+
+                        await LoadTrainers();
+
+                        return;
+                    }
+                }
+            }
+
+            ShowMessage(
+                result
+                    ? "Entrenador guardado correctamente."
+                    : "No se pudo guardar. Verifica los datos y el usuario.",
+                result);
+
+            if (result)
+            {
+                Cancel();
+
+                await LoadTrainers();
+            }
         }
-        else
+        catch
         {
-            result = TrainersController.UpdateTrainer(
-                editingId,
-                name,
-                age,
-                weight,
-                height,
-                specialty,
-                isPersonalTrainer);
+            ShowMessage(
+                "Ocurrió un error al guardar el entrenador.",
+                false);
         }
-
-        ShowMessage(
-            result
-                ? "Entrenador guardado correctamente."
-                : "No se pudo guardar el entrenador.",
-            result);
-
-        if (result)
+        finally
         {
-            Cancel();
-            await LoadTrainers();
+            password = string.Empty;
+
+            confirmPassword = string.Empty;
         }
     }
 
     private void RequestDelete(int id)
     {
         Cancel();
+
         message = string.Empty;
+
+        if (accounts.ContainsKey(id))
+        {
+            ShowMessage(
+                "No se puede eliminar un entrenador " +
+                "que tiene una cuenta de acceso asociada.",
+                false);
+
+            return;
+        }
+
         deleteId = id;
     }
 
@@ -399,18 +687,43 @@
             return;
         }
 
-        bool result =
-            TrainersController.DeleteTrainer(deleteId);
+        try
+        {
+            accounts = AccountsController.GetAccounts(
+                await GetAdministratorId());
 
-        deleteId = 0;
+            if (accounts.ContainsKey(deleteId))
+            {
+                deleteId = 0;
 
-        ShowMessage(
-            result
-                ? "Entrenador eliminado correctamente."
-                : "No se pudo eliminar el entrenador.",
-            result);
+                ShowMessage(
+                    "El entrenador tiene una cuenta asociada.",
+                    false);
 
-        await LoadTrainers();
+                return;
+            }
+
+            bool result =
+                TrainersController.DeleteTrainer(deleteId);
+
+            deleteId = 0;
+
+            ShowMessage(
+                result
+                    ? "Entrenador eliminado correctamente."
+                    : "No se pudo eliminar el entrenador.",
+                result);
+
+            await LoadTrainers();
+        }
+        catch
+        {
+            deleteId = 0;
+
+            ShowMessage(
+                "No se pudo eliminar el entrenador.",
+                false);
+        }
     }
 
     private void CancelDelete()
@@ -421,13 +734,26 @@
     private void Cancel()
     {
         showForm = false;
+
         editingId = 0;
+
         name = string.Empty;
+
         age = 25;
+
         weight = 65;
+
         height = 1.65;
+
         specialty = string.Empty;
+
         isPersonalTrainer = false;
+
+        username = string.Empty;
+
+        password = string.Empty;
+
+        confirmPassword = string.Empty;
     }
 
     private void ShowMessage(string text, bool success)

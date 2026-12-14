@@ -1,0 +1,50 @@
+﻿TAYMOTIVE V2
+RESULTADOS DE PRUEBAS UNITARIAS
+
+Fecha: 12/12/2026
+
+Herramientas utilizadas:
+- xUnit
+- Moq
+- Coverlet
+- SonarAnalyzer.CSharp
+
+RESULTADOS
+
+Pruebas iniciales: 460
+Pruebas nuevas: 198
+Total de pruebas: 658
+Pruebas aprobadas: 658
+Pruebas fallidas: 0
+Pruebas omitidas: 0
+
+COBERTURA DE CONTROLADORES
+
+Lineas totales: 2599
+Lineas cubiertas: 2287
+Lineas pendientes: 312
+
+Cobertura inicial: 52.14%
+Cobertura final: 88%
+Incremento: 35.86 puntos porcentuales
+
+Cobertura minima requerida: 60%
+Cobertura para puntos adicionales: 80%
+
+COMPILACION
+
+Resultado: Exitosa
+Errores: 0
+Advertencias reportadas: 0
+
+LIMITACIONES
+
+TrainerAccountsController no cuenta con cobertura
+automatizada en esta ejecucion debido a su dependencia
+directa de MySQL.
+
+CONCLUSION
+
+El proyecto supera los requisitos de cobertura
+establecidos y todas las pruebas ejecutadas fueron
+aprobadas correctamente.

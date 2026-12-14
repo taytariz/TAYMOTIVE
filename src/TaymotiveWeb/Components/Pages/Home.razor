@@ -1,4 +1,4 @@
-﻿@page "/"
+@page "/"
 
 @attribute [Authorize]
 
@@ -116,6 +116,27 @@
 
     </Authorized>
 
+</AuthorizeView>
+
+
+<AuthorizeView Roles="Trainer">
+    <Authorized>
+        <div class="tay-card">
+
+            <h2>Mi panel de entrenador</h2>
+
+            <p>
+                Consulta tus usuarios, rutinas,
+                mediciones, progreso y notificaciones.
+            </p>
+
+            <a href="/entrenador"
+               class="tay-button">
+                Ir a mi panel
+            </a>
+
+        </div>
+    </Authorized>
 </AuthorizeView>
 
 @code {
